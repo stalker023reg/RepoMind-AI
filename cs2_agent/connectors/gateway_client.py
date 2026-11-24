@@ -37,9 +37,9 @@ class SpritesGatewayClient:
         url: str,
         params: dict[str, Any] | None = None,
         headers: dict[str, str] | None = None,
-        max_retries: int = 3,
+        max_retries: int = 4,
     ) -> httpx.Response:
-        """Execute GET request with automatic retry on 503 / 429."""
+        """Execute GET request with automatic retry on 500/502/503/504/429."""
         return await self._request("GET", url, params=params, headers=headers, max_retries=max_retries)
 
     async def post(
@@ -47,9 +47,9 @@ class SpritesGatewayClient:
         url: str,
         json_data: dict[str, Any] | None = None,
         headers: dict[str, str] | None = None,
-        max_retries: int = 3,
+        max_retries: int = 4,
     ) -> httpx.Response:
-        """Execute POST request with automatic retry on 503 / 429."""
+        """Execute POST request with automatic retry on 500/502/503/504/429."""
         return await self._request("POST", url, json_data=json_data, headers=headers, max_retries=max_retries)
 
     async def _request(
@@ -87,15 +87,16 @@ class SpritesGatewayClient:
                         return resp
 
                     if resp.status_code in (500, 502, 503, 504, 429) and attempt < max_retries:
+                        wait_secs = max(delay, 4.0) if resp.status_code == 429 else delay
                         logger.warning(
                             "gateway_retryable_error",
                             method=method,
                             status=resp.status_code,
                             attempt=attempt,
-                            next_delay=delay,
+                            next_delay=wait_secs,
                         )
-                        await asyncio.sleep(delay)
-                        delay = min(delay * 2, 8.0)
+                        await asyncio.sleep(wait_secs)
+                        delay = min(wait_secs * 2, 12.0)
                         continue
 
                     # Non-retryable error

@@ -194,7 +194,7 @@ class AutonomousAgent:
             tools=gemini_tools,
             tool_executor=tool_executor,
             system_instruction=system_instruction,
-            max_turns=6,
+            max_turns=5,
         )
 
         ai_summary = loop_result["text"]

@@ -107,5 +107,25 @@ def check_compatibility(commit: str | None) -> None:
     asyncio.run(_run())
 
 
+@main.command(name="audit-bot")
+@click.option("--repo", "-r", default="stalker023reg/cs2-instant-alert", help="Target repository in owner/name format.")
+@click.option("--branch", "-b", default="main", help="Branch to inspect.")
+def audit_bot(repo: str, branch: str) -> None:
+    """Run full 7-stage read-only static audit of CS2 Instant Alert inside Sprite."""
+    async def _run() -> None:
+        from cs2_agent.audit.auditor import AutonomousBotAuditor
+        click.echo(f"🔍 Starting 7-Stage Static Audit of {repo}@{branch} via Sprites Connectors...")
+        auditor = AutonomousBotAuditor()
+        res = await auditor.run_full_audit(repo=repo, branch=branch)
+        click.echo("\n" + "=" * 60)
+        click.echo(f"✅ Audit ID: {res['audit_id']}")
+        click.echo(f"📂 Inspected Files: {res['inspected_files_count']} / {res['total_files_in_repo']}")
+        click.echo(f"🚨 Verified Findings: {res['verified_findings_count']}")
+        click.echo("=" * 60)
+        click.echo("📄 Trace saved to reports/RAW_AGENT_AUDIT_TRACE.json")
+
+    asyncio.run(_run())
+
+
 if __name__ == "__main__":
     main()

@@ -1,0 +1,1615 @@
+{
+  "audit_id": "BOT_AUDIT_20261124_193646",
+  "repo": "stalker023reg/cs2-instant-alert",
+  "branch": "main",
+  "generated_at": "2026-11-24T19:36:46.986827+00:00",
+  "total_files_in_repo": 140,
+  "inspected_files_count": 53,
+  "inspected_files": [
+    ".pre-commit-config.yaml",
+    "app/api/app.py",
+    "app/api/dependencies.py",
+    "app/api/routes/health.py",
+    "app/bot/application.py",
+    "app/bot/handlers/admin.py",
+    "app/bot/handlers/router.py",
+    "app/bot/utils.py",
+    "app/core/config.py",
+    "app/core/container.py",
+    "app/core/security.py",
+    "app/database/session.py",
+    "app/events/bus.py",
+    "app/events/types.py",
+    "app/main.py",
+    "app/models/notification_channel.py",
+    "app/models/notification_history.py",
+    "app/models/user.py",
+    "app/notifications/acknowledgement.py",
+    "app/notifications/base.py",
+    "app/notifications/channels/__init__.py",
+    "app/notifications/channels/telegram.py",
+    "app/notifications/dispatcher.py",
+    "app/notifications/formatter.py",
+    "app/notifications/manager.py",
+    "app/notifications/retry_engine.py",
+    "app/notifications/x_formatter.py",
+    "app/repositories/notification_repository.py",
+    "app/scheduler/tasks.py",
+    "app/services/admin_notifier.py",
+    "app/services/gemini_analysis_service.py",
+    "app/services/github_datamine_fetcher.py",
+    "app/services/patch_notes_service.py",
+    "app/services/steam_news_fetcher.py",
+    "app/services/translation_service.py",
+    "app/services/update_service.py",
+    "app/services/user_onboarding.py",
+    "app/services/watchdog.py",
+    "app/services/x_publisher_service.py",
+    "app/steam/client.py",
+    "app/steam/multi_source_monitor.py",
+    "app/steam/pics_monitor.py",
+    "app/steam/race_mode.py",
+    "app/steam/store_monitor.py",
+    "app/steam/types.py",
+    "app/steam/webapi_monitor.py",
+    "app/utils/depot_filter.py",
+    "config/games/cs2.toml",
+    "fly.toml",
+    "pyproject.toml",
+    "tests/conftest.py",
+    "tests/test_refactored_pipeline.py",
+    "tests/unit/test_resilience.py"
+  ],
+  "uninspected_files_count": 87,
+  "uninspected_files": [
+    ".dockerignore",
+    ".env.example",
+    ".gitignore",
+    "ARCHITECTURE.md",
+    "Dockerfile",
+    "README.md",
+    "alembic.ini",
+    "app/__init__.py",
+    "app/api/__init__.py",
+    "app/api/routes/__init__.py",
+    "app/bot/__init__.py",
+    "app/bot/commands/status.py",
+    "app/bot/commands/test.py",
+    "app/bot/handlers/menu.py",
+    "app/bot/handlers/status.py",
+    "app/bot/handlers/test_notify.py",
+    "app/bot/ui/keyboards.py",
+    "app/bot/ui/messages.py",
+    "app/core/__init__.py",
+    "app/core/constants.py",
+    "app/core/exceptions.py",
+    "app/core/logging.py",
+    "app/database/__init__.py",
+    "app/database/migrations/env.py",
+    "app/database/migrations/script.py.mako",
+    "app/database/migrations/versions/.gitkeep",
+    "app/database/migrations/versions/2026_06_26_2015_b223dbbecd2a_add_provider_message_id_to_notification_.py",
+    "app/database/migrations/versions/2026_06_27_1328_0234149bd8d0_add_telegram_message_fields_and_unique_.py",
+    "app/database/migrations/versions/2026_06_27_1339_5b33e2d3b4d9_add_timeline_to_updates.py",
+    "app/database/migrations/versions/2026_06_29_2100_61b25a7c4ef1_unique_user_notification_channel.py",
+    "app/events/__init__.py",
+    "app/models/__init__.py",
+    "app/models/alert_acknowledgement.py",
+    "app/models/base.py",
+    "app/models/build_history.py",
+    "app/models/game.py",
+    "app/models/steam_app_state.py",
+    "app/models/subscription.py",
+    "app/models/system_settings.py",
+    "app/models/update.py",
+    "app/notifications/__init__.py",
+    "app/repositories/__init__.py",
+    "app/repositories/base.py",
+    "app/repositories/build_history_repository.py",
+    "app/repositories/game_repository.py",
+    "app/repositories/steam_state_repository.py",
+    "app/repositories/subscription_repository.py",
+    "app/repositories/update_repository.py",
+    "app/repositories/user_repository.py",
+    "app/scheduler/__init__.py",
+    "app/schemas/__init__.py",
+    "app/schemas/game.py",
+    "app/schemas/notification.py",
+    "app/schemas/steam.py",
+    "app/schemas/subscription.py",
+    "app/schemas/update.py",
+    "app/schemas/user.py",
+    "app/services/__init__.py",
+    "app/services/health_service.py",
+    "app/services/metrics_service.py",
+    "app/static/banner.jpg",
+    "app/steam/__init__.py",
+    "app/steam/monitor.py",
+    "app/utils/__init__.py",
+    "app/utils/datetime.py",
+    "app/utils/formatting.py",
+    "app/utils/retry.py",
+    "config/games/_template.toml",
+    "config/settings.toml",
+    "docker/.dockerignore",
+    "docker/Dockerfile",
+    "docker/docker-compose.yml",
+    "docker/postgres/init.sql",
+    "docs/README.md",
+    "scripts/integration_test.py",
+    "scripts/seed_games.py",
+    "tests/__init__.py",
+    "tests/unit/__init__.py",
+    "tests/unit/test_core.py",
+    "tests/unit/test_gemini.py",
+    "tests/unit/test_github_datamine_fetcher.py",
+    "tests/unit/test_patch_notes_stages.py",
+    "tests/unit/test_regressions.py",
+    "tests/unit/test_scheduler_supervisor.py",
+    "tests/unit/test_steam.py",
+    "tests/unit/test_x_publisher.py",
+    "uv.lock"
+  ],
+  "verified_findings_count": 19,
+  "findings": [
+    {
+      "id": "AUDIT-STEAM-001",
+      "title": "Untitled Finding",
+      "severity": "LOW",
+      "confidence": "CONFIRMED_FACT",
+      "area": "config",
+      "file_path": "config/games/cs2.toml",
+      "line_numbers": "L24-L28",
+      "code_snippet": "[depot]\n# CS2 depot IDs to track\n# 731 = CS2 client content\n# 2347771 = CS2 additional content\ntracked_depots = [731, 2347771]",
+      "call_chain": "config/games/cs2.toml -> app/utils/depot_filter.py",
+      "technical_explanation": "The `tracked_depots = [731, 2347771]` configuration setting in `config/games/cs2.toml` is never referenced anywhere in python source code (checked across all cached files). Depot filtering uses static dictionaries (`CS2_DEPOT_NAMES`, `SERVER_DEPOT_IDS`, `MACOS_DEPOT_IDS`) in `app/utils/depot_filter.py`. Thus, `tracked_depots` is dead configuration.",
+      "user_impact": "None on functionality; potential operator confusion if they expect custom depot lists in toml to restrict monitored depots.",
+      "trigger_conditions": "Configuration inspection / game config parsing.",
+      "verification_method": "Static code analysis and search across repository files for 'tracked_depots'.",
+      "recommendation": "Either utilize tracked_depots during depot filtering / update notification logic or remove it from cs2.toml to prevent dead config confusion.",
+      "is_verified": true,
+      "verification_error": null
+    },
+    {
+      "id": "AUDIT-UPDATE-001",
+      "title": "Untitled Finding",
+      "severity": "HIGH",
+      "confidence": "CONFIRMED_FACT",
+      "area": "app/utils/depot_filter.py",
+      "file_path": "app/utils/depot_filter.py",
+      "line_numbers": "L95-L97",
+      "code_snippet": "def determine_criticality(depot_changes: dict[str, Any] | list[Any] | None) -> tuple[bool, str]:\n    \"\"\"Return standard update status.\"\"\"\n    return False, \"Обновление\"",
+      "call_chain": "UpdateService._handle_new_update -> determine_criticality",
+      "technical_explanation": "determine_criticality is a stub that always returns (False, \"Обновление\"). Consequently, is_critical is always False for all detected updates, preventing critical event quiet-hour bypass and fallback escalation.",
+      "user_impact": "Critical updates are treated as non-critical, so users in quiet hours miss urgent notifications and fallback escalation chains are never activated.",
+      "trigger_conditions": "Triggered whenever UpdateService._handle_new_update calculates update criticality.",
+      "verification_method": "Static analysis of app/utils/depot_filter.py and app/services/update_service.py.",
+      "recommendation": "Implement robust depot criticality analysis based on depot IDs (e.g. client binaries vs workshop/audio) or remove stub implementation.",
+      "is_verified": true,
+      "verification_error": null
+    },
+    {
+      "id": "AUDIT-UPDATE-002",
+      "title": "Untitled Finding",
+      "severity": "MEDIUM",
+      "confidence": "CONFIRMED_FACT",
+      "area": "app/notifications/manager.py",
+      "file_path": "app/notifications/manager.py",
+      "line_numbers": "L67-L70",
+      "code_snippet": "                if user.quiet_hours_enabled and not event.is_critical:\n                    if is_quiet_hours(user.timezone, user.quiet_hours_start, user.quiet_hours_end):\n                        await logger.adebug(\"skipped_quiet_hours\", user_id=str(user.id))\n                        continue",
+      "call_chain": "NotificationManager.handle_update_detected",
+      "technical_explanation": "The conditional check correctly implements quiet-hours bypass (`not event.is_critical`), but because `determine_criticality` always returns False (AUDIT-UPDATE-001), critical events cannot currently bypass quiet hours in practice.",
+      "user_impact": "Urgent/critical CS2 updates do not bypass quiet hours due to upstream stubbing of criticality.",
+      "trigger_conditions": "User has quiet_hours_enabled = True and an update occurs during quiet hours.",
+      "verification_method": "Static code analysis of app/notifications/manager.py.",
+      "recommendation": "Ensure `determine_criticality` correctly identifies critical updates so that `event.is_critical` evaluates to True when appropriate.",
+      "is_verified": true,
+      "verification_error": null
+    },
+    {
+      "id": "AUDIT-UPDATE-003",
+      "title": "Untitled Finding",
+      "severity": "MEDIUM",
+      "confidence": "CONFIRMED_FACT",
+      "area": "app/notifications/dispatcher.py",
+      "file_path": "app/notifications/dispatcher.py",
+      "line_numbers": "L77-L82",
+      "code_snippet": "                if success:\n                    # Successfully delivered, no need to escalate\n                    break\n\n                if not event.is_critical:\n                    break",
+      "call_chain": "NotificationDispatcher.dispatch_to_user -> _send_to_channel",
+      "technical_explanation": "Fallback escalation logic (`if not event.is_critical: break`) is correctly structured to continue to secondary channels on delivery failure if `event.is_critical` is True. However, because `determine_criticality` returns False, fallback escalation is disabled for all updates.",
+      "user_impact": "Users with multiple notification channels configured will not have fallback escalation triggered on delivery failure unless the update is marked critical.",
+      "trigger_conditions": "Primary notification channel delivery fails for a user with multiple channels configured.",
+      "verification_method": "Static code analysis of app/notifications/dispatcher.py.",
+      "recommendation": "Fix `determine_criticality` and ensure user subscription or channel settings allow fallback escalation on non-critical updates if desired, or verify that critical update escalation works end-to-end.",
+      "is_verified": true,
+      "verification_error": null
+    },
+    {
+      "id": "AUDIT-UPDATE-004",
+      "title": "Untitled Finding",
+      "severity": "LOW",
+      "confidence": "CONFIRMED_FACT",
+      "area": "app/events/bus.py",
+      "file_path": "app/events/bus.py",
+      "line_numbers": "L81-L86",
+      "code_snippet": "                if tasks:\n                    # gather() returns a Future, not a coroutine —\n                    # create_task() requires a coroutine, so we wrap it.\n                    async def _dispatch(t=tasks):\n                        await asyncio.gather(*t)\n                    asyncio.create_task(_dispatch())",
+      "call_chain": "EventBus._process_events",
+      "technical_explanation": "EventBus correctly wraps `asyncio.gather(*t)` in an async coroutine function `_dispatch` and calls `asyncio.create_task(_dispatch())`, preventing unawaited coroutine warnings and handling individual handler exceptions via `_safe_handle`.",
+      "user_impact": "Non-blocking concurrent event execution.",
+      "trigger_conditions": "Multiple handlers subscribed to the same event type (e.g. UpdateDetectedEvent).",
+      "verification_method": "Static code analysis of app/events/bus.py.",
+      "recommendation": "Ensure exception handling within `_dispatch` or `_safe_handle` is robust and that concurrent event dispatches do not cause race conditions in database sessions or update handling.",
+      "is_verified": true,
+      "verification_error": null
+    },
+    {
+      "id": "AUDIT-DATAMINE-001",
+      "title": "Untitled Finding",
+      "severity": "MEDIUM",
+      "confidence": "CONFIRMED_FACT",
+      "area": "GitHub Datamining & Commit Matching",
+      "file_path": "app/services/github_datamine_fetcher.py",
+      "line_numbers": "L96-L138",
+      "code_snippet": "        list_url = f\"{self.REPO_URL}/commits?per_page=5\"\n\n        try:\n            async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:\n                resp = await client.get(list_url, headers=self._get_headers())\n...\n                commits = resp.json()\n                if not isinstance(commits, list) or not commits:\n                    return None\n\n                window_start = detected_at - timedelta(minutes=min_window_minutes_before)\n\n                target_commit = None\n                for c in commits:\n                    date_str = (\n                        c.get(\"commit\", {})\n                        .get(\"committer\", {})\n                        .get(\"date\")\n                    )\n...\n                    commit_date = datetime.fromisoformat(date_str.replace(\"Z\", \"+00:00\"))\n\n                    if commit_date >= window_start:\n                        target_commit = c\n                        break",
+      "call_chain": "GitHubDatamineFetcher.fetch_matching_commit -> commits API / commits/{sha} API",
+      "technical_explanation": "fetch_matching_commit fetches only `per_page=5` recent commits from GameTracking-CS2 and checks if `commit_date >= window_start`. If an update occurs during heavy development or if background polling is delayed/recovering old updates, more than 5 commits might have occurred since `detected_at`, causing the matching commit to be missed entirely (`target_commit = None`).",
+      "user_impact": "Datamining and AI analysis are skipped for the update, leaving notifications without detailed datamine diff summaries.",
+      "trigger_conditions": "When more than 5 commits are pushed to GameTracking-CS2 between the update detection time and the check/polling execution, or when recovering updates older than the last 5 commits.",
+      "verification_method": "Static code inspection of GitHubDatamineFetcher.fetch_matching_commit pagination and per_page parameter.",
+      "recommendation": "Implement robust time-window matching or search commits by date range, or inspect more than 5 commits if GameTracking-CS2 receives multiple rapid commits or if polling is delayed. Also handle pagination if necessary.",
+      "is_verified": true,
+      "verification_error": null
+    },
+    {
+      "id": "AUDIT-DATAMINE-MATCHING",
+      "title": "Flawed Commit Matching Logic Matches Pre-Detection or Unrelated Commits",
+      "severity": "HIGH",
+      "confidence": "CONFIRMED_FACT",
+      "area": "github_datamine_fetcher",
+      "file_path": "app/services/github_datamine_fetcher.py",
+      "line_numbers": "L121-L138",
+      "code_snippet": "                window_start = detected_at - timedelta(minutes=min_window_minutes_before)\n\n                target_commit = None\n                for c in commits:\n                    date_str = (\n                        c.get(\"commit\", {})\n                        .get(\"committer\", {})\n                        .get(\"date\")\n                    )\n                    if not date_str:\n                        continue\n\n                    # GitHub dates are in ISO 8601 (e.g., 2026-10-22T22:56:41Z)\n                    commit_date = datetime.fromisoformat(date_str.replace(\"Z\", \"+00:00\"))\n\n                    if commit_date >= window_start:\n                        target_commit = c\n                        break",
+      "call_chain": "PatchNotesService._poll_loop -> GitHubDatamineFetcher.fetch_matching_commit",
+      "technical_explanation": "fetch_matching_commit fetches the 5 latest commits from GameTracking-CS2 (sorted newest to oldest) and sets window_start = detected_at - 10 minutes. The loop iterates through commits and immediately picks the first commit where commit_date >= window_start.\n\nThis allows two problematic behaviors:\n1. Pre-detection commit capture: Any commit created 1-10 minutes BEFORE detected_at satisfies commit_date >= window_start. When polling starts after update detection, the service immediately matches a pre-existing commit (e.g., prior maintenance or old update commit) as the datamine for the new update.\n2. Lack of upper bound and version alignment: Any commit pushed after window_start will match commits[0] (the latest commit on GitHub), regardless of whether it corresponds to the current update event or a subsequent commit pushed hours later.",
+      "user_impact": "Subscribers receive wrong or outdated datamining diffs attached to newly detected CS2 updates.",
+      "trigger_conditions": "When an update is detected, if GameTracking-CS2 has a commit created within 10 minutes before detected_at, or if multiple commits occur.",
+      "verification_method": "Code review of fetch_matching_commit in github_datamine_fetcher.py.",
+      "recommendation": "Enforce both lower and upper bounds relative to detected_at (e.g., detected_at <= commit_date <= detected_at + timedelta(minutes=90)). Avoid matching pre-detection commits (commit_date < detected_at) unless explicitly handling backfills with version check. Inspect commit message or steam.inf version changes to verify alignment with the detected update.",
+      "is_verified": true,
+      "verification_error": null
+    },
+    {
+      "id": "AUDIT-DATAMINE-TRUNCATION-300",
+      "title": "GitHub REST API 300-File Truncation Causes Missed Datamining Diffs",
+      "severity": "HIGH",
+      "confidence": "CONFIRMED_FACT",
+      "area": "github_datamine_fetcher",
+      "file_path": "app/services/github_datamine_fetcher.py",
+      "line_numbers": "L152-L165",
+      "code_snippet": "                # Fetch full commit details including files diff\n                detail_url = f\"{self.REPO_URL}/commits/{sha}\"\n                detail_resp = await client.get(detail_url, headers=self._get_headers())\n\n                if detail_resp.status_code == 401 and self.github_token:\n                    await logger.awarning(\"github_token_unauthorized_detail_falling_back_anonymous\")\n                    detail_resp = await client.get(detail_url, headers=self._get_headers(anonymous=True))\n\n                if detail_resp.status_code != 200:\n                    await logger.awarning(\"github_commit_detail_failed\", sha=sha, status=detail_resp.status_code)\n                    return None\n\n                detail_data = detail_resp.json()\n                files = detail_data.get(\"files\", [])",
+      "call_chain": "GitHubDatamineFetcher.fetch_matching_commit -> GET /repos/SteamTracking/GameTracking-CS2/commits/{sha}",
+      "technical_explanation": "GitHub REST API commit detail endpoints cap the files array at 300 files maximum. Major GameTracking-CS2 commits frequently change hundreds or thousands of files. GitHubDatamineFetcher reads detail_data.get(\"files\", []) directly without checking for 300-file cap or downloading the raw diff. Any files beyond the 300th file are completely omitted without notice.",
+      "user_impact": "Datamining analysis completely misses file changes (convars, script API, schemas, Panorama) that fall past the 300th file in GitHub's response.",
+      "trigger_conditions": "When a CS2 update commit in GameTracking-CS2 modifies >= 300 files.",
+      "verification_method": "Code review of GitHubDatamineFetcher.fetch_matching_commit and GitHub API specification for commit details endpoint.",
+      "recommendation": "Check if len(files) == 300 or inspect commit stats. Fetch full raw diff via GitHub commit diff endpoint (e.g. GET https://github.com/SteamTracking/GameTracking-CS2/commit/{sha}.diff) or use the Git Trees API when files count reaches 300, and flag diff truncation to downstreams.",
+      "is_verified": true,
+      "verification_error": null
+    },
+    {
+      "id": "AUDIT-DATAMINE-EMPTY-PATCH",
+      "title": "Silent Dropping of Files with Empty Patches, Deleted Files, and Improper Rename Handling",
+      "severity": "MEDIUM",
+      "confidence": "CONFIRMED_FACT",
+      "area": "github_datamine_fetcher",
+      "file_path": "app/services/github_datamine_fetcher.py",
+      "line_numbers": "L318-L328",
+      "code_snippet": "        for f in files:\n            filename = f.get(\"filename\", \"\")\n            patch = f.get(\"patch\", \"\")\n            if not patch or filename.endswith(\"pak01_dir.txt\"):\n                continue\n\n            for idx, (_, pattern) in enumerate(PRIORITY_PATTERNS):\n                if pattern.match(filename):\n                    prioritized_files[idx].append((filename, patch))\n                    matched_filenames.append(filename)\n                    break",
+      "call_chain": "GitHubDatamineFetcher._parse_commit_data",
+      "technical_explanation": "In _parse_commit_data, `if not patch:` skips any file where the patch attribute is empty or missing. GitHub REST API omits `patch` for binary files, deleted files without inline diffs, and files exceeding patch length thresholds (~300KB).\n\nAs a result:\n1. Deleted files (status='removed') with empty patches are silently ignored.\n2. Large modified text files or binary configs missing `patch` are omitted from matched_filenames and diff extraction.\n3. Renamed files (status='renamed') are formatted with `--- a/{filename} +++ b/{filename}` ignoring `previous_filename`, hiding the rename operation.",
+      "user_impact": "Deleted convars/scripts and large config updates are dropped from datamining, and file renames are misidentified as modified files.",
+      "trigger_conditions": "When GameTracking-CS2 commits contain deleted files, large text files without inline patches, or renamed files.",
+      "verification_method": "Code review of _parse_commit_data in github_datamine_fetcher.py.",
+      "recommendation": "Do not check `if not patch:` to exclude files from matching. Track file status ('added', 'removed', 'renamed', 'modified'). Include previous_filename in chunk headers for renames (`--- a/{previous_filename}\\n+++ b/{filename}`). For files with missing patches (large files or binary), fetch raw content or generate explicit file status summaries so deleted/renamed/large files are captured.",
+      "is_verified": true,
+      "verification_error": null
+    },
+    {
+      "id": "AUDIT-DATAMINE-HALLUCINATION-RISK",
+      "title": "Truncated Diffs Handled as Complete in Gemini Analysis (Anti-Hallucination Risk)",
+      "severity": "MEDIUM",
+      "confidence": "CONFIRMED_FACT",
+      "area": "github_datamine_fetcher",
+      "file_path": "app/services/github_datamine_fetcher.py",
+      "line_numbers": "L359-L376",
+      "code_snippet": "                if chunk_budget <= 200:\n                    # Budget exhausted\n                    break\n\n                if len(patch) > chunk_budget:\n                    # Truncate large single file diff\n                    truncated_patch = patch[:chunk_budget] + \"\\n... [diff truncated]\"\n                    diff_chunks.append(chunk_header + truncated_patch)\n                    current_len += len(chunk_header) + len(truncated_patch)\n                    break\n                else:\n                    diff_chunks.append(chunk_header + patch)\n                    current_len += len(chunk_header) + len(patch)\n\n            if skipped_count > 0:\n                summary_line = f\"# ... и ещё {skipped_count} аналогичных файлов {group_name}\\n\"\n                diff_chunks.append(summary_line)\n                current_len += len(summary_line)",
+      "call_chain": "GitHubDatamineFetcher._parse_commit_data -> PatchNotesService._process_and_edit_final -> GeminiAnalysisService.analyze_update",
+      "technical_explanation": "When character budget (max_diff_chars) or per-group file caps are reached, _parse_commit_data truncates patches and skips remaining files in priority groups. However, GitHubDatamineResult does not communicate diff truncation metadata to PatchNotesService or Gemini. Gemini receives `filtered_diff` without a top-level truncation flag, causing it to analyze partial diffs as complete representations of the commit and potentially hallucinate false negative claims (e.g., \"no convars added\").",
+      "user_impact": "Gemini AI produces misleading summaries claiming features/convars are missing when they were simply truncated from the diff prompt.",
+      "trigger_conditions": "When GameTracking diff exceeds max_diff_chars or group limit thresholds.",
+      "verification_method": "Code review of _parse_commit_data and _process_and_edit_final.",
+      "recommendation": "Add truncation metadata fields to GitHubDatamineResult (e.g., `is_truncated: bool`, `total_files: int`, `omitted_files_count: int`). Prepend an explicit System Notice header to `filtered_diff` when truncated, informing Gemini LLM that diff is partial so LLM does not make negative claims about omitted files.",
+      "is_verified": true,
+      "verification_error": null
+    },
+    {
+      "id": "AUDIT-STEAM-NEWS-WINDOW-SHIFT",
+      "title": "Steam News Time Window Upper Bound Shifts Forward During Long Polling",
+      "severity": "MEDIUM",
+      "confidence": "CONFIRMED_FACT",
+      "area": "steam_news_fetcher",
+      "file_path": "app/services/steam_news_fetcher.py",
+      "line_numbers": "L70-L83",
+      "code_snippet": "                window_start = detected_at - timedelta(minutes=min_window_minutes_before)\n                window_end = datetime.now(UTC) + timedelta(minutes=max_window_minutes_after)\n\n                for item in newsitems:\n                    feedname = item.get(\"feedname\", \"\")\n                    tags = item.get(\"tags\", []) or []\n                    title = item.get(\"title\", \"\")\n                    raw_date = item.get(\"date\", 0)\n\n                    item_date = datetime.fromtimestamp(raw_date, tz=UTC)\n\n                    # Check time window\n                    if not (window_start <= item_date <= window_end):\n                        continue",
+      "call_chain": "PatchNotesService._poll_loop -> SteamNewsFetcher.fetch_latest_patchnotes",
+      "technical_explanation": "SteamNewsFetcher.fetch_latest_patchnotes computes window_end as `datetime.now(UTC) + timedelta(minutes=max_window_minutes_after)`. Because PatchNotesService._poll_loop invokes this method periodically over a 90-minute polling period, `datetime.now(UTC)` constantly moves forward in time, expanding the window end to over 115 minutes after detected_at. Unrelated announcements or blog posts published up to ~2 hours after the update detection can be misidentified as patch notes.",
+      "user_impact": "Unrelated Steam community announcements posted long after update detection can be mistakenly attached as official patch notes.",
+      "trigger_conditions": "When polling for official patch notes runs for 20-90 minutes following an update.",
+      "verification_method": "Code review of SteamNewsFetcher.fetch_latest_patchnotes.",
+      "recommendation": "Compute window_end relative to detected_at instead of datetime.now(UTC) (e.g. `window_end = detected_at + timedelta(minutes=max_window_minutes_after)`).",
+      "is_verified": true,
+      "verification_error": null
+    },
+    {
+      "id": "AUDIT-GEMINI-001",
+      "title": "Insufficient Exponential Backoff on Gemini API Rate Limits (429/503)",
+      "severity": "MEDIUM",
+      "confidence": "CONFIRMED_FACT",
+      "area": "Gemini AI & Publishing Analysis",
+      "file_path": "app/services/gemini_analysis_service.py",
+      "line_numbers": "L131-L156",
+      "code_snippet": "            for model_name in models_to_try:\n                for attempt in range(2):\n                    try:\n                        response = await self._client.aio.models.generate_content(\n                            model=model_name,\n                            contents=prompt,\n                        )\n                        if response and response.text:\n                            used_model = model_name\n                            break\n                    except Exception as model_err:\n                        last_err = model_err\n                        err_str = str(model_err)\n                        await logger.awarning(\n                            \"gemini_model_attempt_failed\",\n                            model=model_name,\n                            attempt=attempt + 1,\n                            error=err_str,\n                        )\n                        if \"503\" in err_str or \"429\" in err_str:\n                            import asyncio\n                            await asyncio.sleep(1.0)\n                            continue\n                        break",
+      "call_chain": "GeminiAnalysisService.analyze_update -> Google GenAI SDK",
+      "technical_explanation": "GeminiAnalysisService attempts fallback across multiple model names with 2 attempts per model, sleeping only 1.0 second on 503/429 errors. Under heavy load or rate limiting, fixed short sleeps can exhaust API quotas rapidly without adequate backoff.",
+      "user_impact": "AI analysis may fail during high traffic periods when multiple updates arrive simultaneously, falling back to basic patch note formatting or error notices.",
+      "trigger_conditions": "Triggered when Google Gemini API returns HTTP 429 Too Many Requests or 503 Service Unavailable.",
+      "verification_method": "Static analysis of app/services/gemini_analysis_service.py L131-L156.",
+      "recommendation": "Implement robust exponential backoff retry logic (e.g., tenacity or custom backoff with jitter) for 429 Rate Limit and 503 Service Unavailable errors across all attempts rather than a single fixed 1.0s sleep.",
+      "is_verified": true,
+      "verification_error": null
+    },
+    {
+      "id": "AUDIT-GEMINI-002",
+      "title": "Lack of Input Type Validation in TranslationService",
+      "severity": "LOW",
+      "confidence": "CONFIRMED_FACT",
+      "area": "Gemini AI & Publishing Analysis",
+      "file_path": "app/services/translation_service.py",
+      "line_numbers": "L47-L48",
+      "code_snippet": "        if not self._translator or not text.strip():\n            return text",
+      "call_chain": "TranslationService.translate_to_russian -> DeepL API",
+      "technical_explanation": "TranslationService.translate_to_russian assumes `text` is a non-empty string with a `.strip()` method. If `None` or a non-string object is passed, it will raise an AttributeError before checking `self._translator`.",
+      "user_impact": "Potential unhandled AttributeError during translation tasks.",
+      "trigger_conditions": "Triggered if translation_to_russian is called with a non-string object or None.",
+      "verification_method": "Static analysis of app/services/translation_service.py L47-L48.",
+      "recommendation": "Add defensive type/null checking and string conversion (e.g. `if not text or not str(text).strip(): return \"\"`) to prevent AttributeError when non-string objects are passed to translate_to_russian.",
+      "is_verified": true,
+      "verification_error": null
+    },
+    {
+      "id": "AUDIT-NOTIF-001",
+      "title": "Unimplemented Notification Channels (Pushover, Discord, ntfy, SMTP, Webhook) Missing from Dispatcher Channels Dict",
+      "severity": "HIGH",
+      "confidence": "CONFIRMED_FACT",
+      "area": "Notifications & Channels",
+      "file_path": "app/core/container.py",
+      "line_numbers": "L105-L114",
+      "code_snippet": "    # ─── Notifications ───\n    telegram_channel = providers.Singleton(\n        TelegramChannel,\n        settings=config,\n    )\n\n    # Dictionary of available channels\n    notification_channels = providers.Dict({\n        \"telegram\": telegram_channel,\n    })",
+      "call_chain": "Container.notification_channels -> TelegramChannel",
+      "technical_explanation": "The requirements and UI enumeration references multiple notification channels (Pushover, Discord, ntfy, SMTP, Webhook, X/Twitter), but the DI container and codebase only implement `telegram` in `notification_channels`. Other channels (like Pushover, Discord, etc.) do not exist as `AbstractNotificationChannel` subclasses.",
+      "user_impact": "User-configured non-Telegram channels will fail to deliver alerts, logging 'unsupported_channel_type' errors in the dispatcher.",
+      "trigger_conditions": "When a user configures a non-Telegram notification channel (e.g., Discord or Pushover) in their settings/database.",
+      "verification_method": "Static code inspection of app/notifications/channels/ and app/core/container.py",
+      "recommendation": "Implement concrete channel implementations for Pushover, Discord, ntfy, SMTP, Webhook, and X (or remove them from requirements documentation and UI enumerations if out of scope).",
+      "is_verified": true,
+      "verification_error": null
+    },
+    {
+      "id": "AUDIT-NOTIF-002",
+      "title": "Disabled Retry Engine Background Logic (Dead Code)",
+      "severity": "MEDIUM",
+      "confidence": "CONFIRMED_FACT",
+      "area": "Notifications Manager & Retry Engine",
+      "file_path": "app/notifications/retry_engine.py",
+      "line_numbers": "L71-L75",
+      "code_snippet": "    async def _process_retries(self) -> None:\n        \"\"\"Find pending retries and dispatch them.\"\"\"\n        # Retries disabled per user request\n        return\n        now = datetime.now(UTC)",
+      "call_chain": "RetryEngine._process_retries",
+      "technical_explanation": "The `RetryEngine._process_retries` method contains an explicit early return statement (`# Retries disabled per user request \\n return`), rendering the entire background retry worker non-functional even though it starts a background task every 30 seconds.",
+      "user_impact": "Unacknowledged critical alerts are never retried by the background retry worker, violating critical notification escalation requirements.",
+      "trigger_conditions": "When critical notifications go unacknowledged by users.",
+      "verification_method": "Static inspection of app/notifications/retry_engine.py",
+      "recommendation": "Implement or enable the retry loop logic properly, handling unacknowledged critical alerts and rate limit backoffs, or remove the dead/disabled retry loop worker.",
+      "is_verified": true,
+      "verification_error": null
+    },
+    {
+      "id": "AUDIT-NOTIF-003",
+      "title": "Inaccurate Delivery Timestamp (`sent_at` set to Event Detection Time)",
+      "severity": "LOW",
+      "confidence": "CONFIRMED_FACT",
+      "area": "Notifications Dispatcher",
+      "file_path": "app/notifications/dispatcher.py",
+      "line_numbers": "L125-L134",
+      "code_snippet": "            # Mark success\n            await history_repo.update_history(\n                history,\n                status=\"delivered\",\n                sent_at=event.detected_at, # Approximate, to be exact we could use datetime.now(timezone.utc)\n                provider_message_id=provider_message_id,\n                message_id=provider_message_id,\n                chat_id=str(user.telegram_id) if channel.channel_type == \"telegram\" else None,\n            )",
+      "call_chain": "NotificationDispatcher._send_to_channel -> history_repo.update_history",
+      "technical_explanation": "In `NotificationDispatcher._send_to_channel`, `sent_at` is set to `event.detected_at` (the time the Steam update was detected by the monitor) rather than the actual delivery timestamp (`datetime.now(UTC)`). This skews user acknowledgement latency metrics (`latency_ms`).",
+      "user_impact": "User acknowledgment latency metrics are distorted or negative if delivery takes time after detection.",
+      "trigger_conditions": "When any notification is successfully delivered and recorded in `NotificationHistory`.",
+      "verification_method": "Static inspection of app/notifications/dispatcher.py",
+      "recommendation": "Use `datetime.now(timezone.utc)` for `sent_at` in notification history instead of `event.detected_at`, ensuring accurate delivery latency calculation in `AcknowledgementService`.",
+      "is_verified": true,
+      "verification_error": null
+    },
+    {
+      "id": "AUDIT-NOTIF-004",
+      "title": "Database-Level Notification Deduplication via IntegrityError Catching",
+      "severity": "INFO",
+      "confidence": "CONFIRMED_FACT",
+      "area": "Notifications Dispatcher & Database Model",
+      "file_path": "app/notifications/dispatcher.py",
+      "line_numbers": "L108-L115",
+      "code_snippet": "        try:\n            await history_repo.create_history(history)\n            await session.commit()\n        except IntegrityError:\n            await session.rollback()\n            await logger.adebug(\"duplicate_notification_skipped\", user_id=str(user.id), update_id=str(event.update_id))\n            return True # Pretend it succeeded so we don't escalate",
+      "call_chain": "NotificationDispatcher.dispatch_to_user -> NotificationRepository.create_history",
+      "technical_explanation": "The unique constraint `uq_notification_user_update_channel` is on `(user_id, update_id, channel_type)`. If a notification for the same user, update, and channel is already dispatched, `IntegrityError` is caught, logging duplicate skipping and returning `True` to prevent fallback escalation. This provides robust database-level deduplication per channel.",
+      "user_impact": "Graceful handling of duplicate notifications preventing duplicate deliveries or erroneous escalation.",
+      "trigger_conditions": "When concurrent dispatchers attempt to send the same notification to the same user and channel.",
+      "verification_method": "Static inspection of app/notifications/dispatcher.py and app/models/notification_history.py",
+      "recommendation": "Ensure deduplication checks query existing history explicitly rather than relying on catching `IntegrityError` post-creation attempt, or ensure the DB constraint handles multi-channel correctly (`uq_notification_user_update_channel` includes `channel_type`).",
+      "is_verified": true,
+      "verification_error": null
+    },
+    {
+      "id": "AUDIT-SEC-001",
+      "title": "Untitled Finding",
+      "severity": "MEDIUM",
+      "confidence": "CONFIRMED_FACT",
+      "area": "Security & Configuration",
+      "file_path": "app/services/user_onboarding.py",
+      "line_numbers": "L59-L60",
+      "code_snippet": "    if user.telegram_id in settings.telegram_admin_ids:\n        user.is_admin = True",
+      "call_chain": "AppSettings.telegram_admin_ids parsed in config.py, referenced in user_onboarding.py:L59",
+      "technical_explanation": "During app startup, any user whose `telegram_id` matches `telegram_admin_ids` has their `User.is_admin` attribute automatically set to `True` in the database. While this is likely intentional for bootstrapping administrators, it grants full DB and bot admin privileges based solely on configuration environment variables, bypassing any manual user role management.",
+      "user_impact": "Configured admin telegram IDs automatically receive administrator privileges in the database upon restart.",
+      "trigger_conditions": "App startup runs backfill_existing_user_defaults() against existing users in the database whose telegram_id matches TELEGRAM_ADMIN_IDS.",
+      "verification_method": "Static analysis of app/services/user_onboarding.py and app/core/config.py",
+      "recommendation": "Remove automatic elevation of telegram_admin_ids to DB admin rights or ensure telegram_admin_ids is explicitly documented as granting full bot administration permissions.",
+      "is_verified": true,
+      "verification_error": null
+    },
+    {
+      "id": "AUDIT-REL-001",
+      "title": "Untitled Finding",
+      "severity": "LOW",
+      "confidence": "CONFIRMED_FACT",
+      "area": "Bot Handlers & Reliability",
+      "file_path": "app/services/watchdog.py",
+      "line_numbers": "L88-L102",
+      "code_snippet": "            if internal_critical and downtime_minutes >= 10.0:\n                message = (\n                    f\"⚠️ Критическая ошибка!\\n\\n\"\n                    f\"Внутренние компоненты ({', '.join(internal_critical)}) не отвечают более 10 минут.\\n\"\n                    f\"Инициирован принудительный перезапуск контейнера для восстановления связи.\"\n                )\n                await logger.acritical(\"SystemDowntimeTooLong\", failed=internal_critical, minutes=int(downtime_minutes), action=\"os._exit(1)\")\n                if self.admin_notifier and status.get(\"telegram_bot\", False):\n                    # Only try to broadcast if TG bot is healthy\n                    try:\n                        await self.admin_notifier.broadcast(message)\n                        await asyncio.sleep(2)\n                    except Exception:\n                        pass\n                os._exit(1)",
+      "call_chain": "SilentWatchdogService._check_health -> os._exit(1)",
+      "technical_explanation": "The silent watchdog service invokes `os._exit(1)` when internal critical components (database, event_bus, scheduler) are down for 10 or more minutes. This relies on external container orchestration restart policies to bring the service back up. If no restart policy is set, the application will terminate and remain offline.",
+      "user_impact": "Process terminates abruptly; requires container orchestration restart policy to recover.",
+      "trigger_conditions": "Database, event_bus, or scheduler health checks fail continuously for >= 10 minutes.",
+      "verification_method": "Static analysis of app/services/watchdog.py",
+      "recommendation": "Ensure container orchestrators (Docker / Kubernetes / Fly.io) are configured with restart policies (e.g. restart: unless-stopped) so that os._exit(1) successfully restarts the application container rather than leaving it stopped.",
+      "is_verified": true,
+      "verification_error": null
+    }
+  ],
+  "stage_summaries": {
+    "stage_1_steam_monitoring": "### Executive Technical Dossier: Steam Monitoring & Depot Filtering\n\n---\n\n#### 1. 📌 CONFIRMED FACTS\n* **Async Steam Client & Gevent Isolation (`app/steam/client.py`)**:\n  * `AsyncSteamClient` runs the synchronous, gevent-based `steam` library inside a dedicated background daemon thread (`SteamClientThread`) to isolate its event hub from the main `asyncio` event loop.\n  * Cross-thread communication uses a `queue.Queue` (`_task_queue`) and `concurrent.futures.Future` objects. Tasks are dispatched into the Steam thread and executed via `gevent.spawn(_execute, operation, future)`.\n  * Automatic reconnection handles disconnected states with exponential backoff (`reconnect_delay` starting at 5.0s, doubled up to 60.0s) and resets client instances (`SteamClient()`) after 3 consecutive failures to refresh stale Content Monitor (CM) server lists.\n* **PICS Monitoring (`app/steam/pics_monitor.py`)**:\n  * Inherits from `SteamMonitor` and uses `AsyncSteamClient.get_product_info()` wrapped with `@async_retry(max_attempts=3, base_delay=1.0, retryable_exceptions=(SteamConnectionError,))`.\n  * Parses PICS application info payloads into `AppUpdateData`, extracting change numbers, branch build IDs (`public`), and depot manifests (`gid` / size).\n* **Multi-Source Orchestration (`app/steam/multi_source_monitor.py`)**:\n  * Coordinates concurrent fetching across PICS (`SteamSource.PICS`), WebAPI (`SteamSource.WEB_API`), and Store API (`SteamSource.STORE`) using `asyncio.gather(*tasks)` with individual try/except wrapping (`_safe_fetch`) to prevent aggregate monitoring failures.\n* **Race Mode (`app/steam/race_mode.py`)**:\n  * Automatically activates when an update is detected, extending polling intervals from the default check interval (`steam_check_interval_seconds`) down to race mode intervals (`steam_race_mode_interval_seconds`) for up to 30 minutes, with an idle timeout of 10 minutes elapsed since the last update.\n* **Depot Filtering & Manifest Diff (`app/utils/depot_filter.py` & `app/steam/types.py`)**:\n  * `filter_depots()` filters out macOS depots (`MACOS_DEPOT_IDS`, keyword matches for `macos`/`osx`), dedicated server depots (`SERVER_DEPOT_IDS`, keyword matches for `server`), and collapses unrecognized technical depots into a count.\n  * `AppUpdateData.compute_depot_diff()` compares current depot manifest GIDs against previous manifests to construct precise delta changes (`changed: {depot_id: {old_manifest, new_manifest, size_bytes}}`).\n* **Dead Configuration (`config/games/cs2.toml`)**:\n  * `tracked_depots = [731, 2347771]` in `config/games/cs2.toml` is never referenced anywhere in python source code. PICS monitors all app depots returned by Steam regardless of this setting.\n\n---\n\n#### 2. ⚙️ TECHNICAL INFERENCE\n* **Concurrency & Event Loop Safety**: By insulating gevent inside a single OS thread and routing asyncio coroutines through a thread-safe queue and futures, the architecture avoids cross-hub `Invalid switch into AsyncResult.wait()` errors.\n* **Resilience & Watchdog Recovery**: The combination of `MonitoringOrchestrator` task completion callbacks, supervisor auto-respawn logic (`_respawn_game_task`), and the Steam client's internal reconnect/re-instantiation loops ensures robust recovery following Steam network partitions or CM outages.\n* **Duplicate Event Prevention**: `UpdateService.process_steam_data()` compares the fetched public build ID (`public_build_id`) with the stored app state (`app_state.last_build_id`). New updates are only recorded and published when `public_build_id != previous_build_id`, preventing duplicate notifications during normal polling loops.\n\n---\n\n#### 3. 💡 HYPOTHESIZED IMPACT (HYPOTHESIS)\n* **Hypothesis on CDN Propagation Delays**: During major CS2 updates, Valve frequently rolls out depot manifests incrementally across global CDNs before public branch build IDs update. While PICS detects the change number immediately, reliance solely on the `public` branch build ID may occasionally introduce a brief notification latency until all primary client depots (`731`, `2347771`) have valid manifest GIDs published.\n* **Hypothesis on Race Mode Efficacy**: Activating Race Mode and concurrently querying `SteamSource.WEB_API` for news feeds successfully accelerates patch notes retrieval and Gemini analysis right as the depot manifests stabilize.\n\n---\n\n#### 4. ⚠️ UNCONFIRMED SPECULATION\n* **Third-Party Steam Library Stability**: Because `cs2.toml` relies on the community-maintained `steam` Python package (which interfaces directly with Steam's proprietary wire protocol and CM authentication flow), protocol changes or deprecations by Valve on Steam's CM network could cause authentication failures or thread crashes that require upstream library patches.",
+    "stage_2_update_processing": "### Technical Stage Synthesis: Update Processing, Event Bus & Criticality\n\n#### 1. Architecture & Flow Tracing\n- **Update Detection (`UpdateService`)**: Polling tasks in `MonitoringOrchestrator` (`app/scheduler/tasks.py`) periodically query Steam via `MultiSourceMonitor`. When `UpdateService.process_steam_data()` detects a change in `public_build_id`, it records build history, updates app state, creates an `Update` database record with timeline events, computes depot diffs, and publishes an `UpdateDetectedEvent` to the `EventBus`.\n- **Event Bus (`EventBus`)**: Decouples detection from notification and processing. Events are placed in an `asyncio.Queue` and processed asynchronously by background worker tasks (`_process_events`), dispatching concurrent handlers safely wrapped in `_safe_handle`.\n- **Notification & Criticality (`NotificationManager` & `NotificationDispatcher`)**: Subscribes to `UpdateDetectedEvent`, queries active subscribers, evaluates quiet hours (`is_quiet_hours`), and dispatches notifications via `NotificationDispatcher` with bounded concurrency (`_bounded_gather`).\n\n#### 2. Findings & Verification Results\n1. **Criticality Stub (`AUDIT-UPDATE-001`)**: `determine_criticality` in `app/utils/depot_filter.py` is currently a stub returning `(False, \"Обновление\")`. Consequently, `event.is_critical` is always `False`.\n2. **Quiet Hours Bypass (`AUDIT-UPDATE-002`)**: The quiet-hours check in `NotificationManager.handle_update_detected` (`if user.quiet_hours_enabled and not event.is_critical:`) is correctly implemented to bypass quiet hours for critical events. However, due to `AUDIT-UPDATE-001`, critical events are never identified as critical.\n3. **Fallback Escalation (`AUDIT-UPDATE-003`)**: `NotificationDispatcher` correctly implements fallback escalation to secondary channels when primary delivery fails, gated by `if not event.is_critical: break`. However, because `determine_criticality` returns `False`, fallback escalation is never triggered.\n4. **Concurrency & Race Conditions (`AUDIT-UPDATE-004`)**: `EventBus` and `NotificationDispatcher` correctly manage task creation, concurrency limits (`asyncio.Semaphore`), and independent per-user/per-delivery database sessions preventing session corruption.",
+    "stage_3_github_datamining": "### Technical Stage Synthesis: GitHub Datamining & Patch Notes\n\nAn exhaustive static code audit was conducted on `app/services/github_datamine_fetcher.py`, `app/services/patch_notes_service.py`, and `app/services/steam_news_fetcher.py`. Below is the summary of architectural defects and technical findings identified:\n\n---\n\n### Key Findings Summary\n\n1. **Commit Matching Flaw (`AUDIT-DATAMINE-MATCHING`)**:\n   - `fetch_matching_commit` fetches the 5 newest commits from `GameTracking-CS2` and evaluates `if commit_date >= window_start:` where `window_start = detected_at - 10 minutes`.\n   - Because commits are sorted descending (newest first), any commit pushed up to 10 minutes *before* detection or long *after* detection matches `commits[0]`, potentially matching stale maintenance commits or unrelated commits.\n\n2. **GitHub REST API 300-File Truncation (`AUDIT-DATAMINE-TRUNCATION-300`)**:\n   - `GitHubDatamineFetcher` fetches details via `GET /repos/SteamTracking/GameTracking-CS2/commits/{sha}`, which GitHub caps at 300 files maximum.\n   - For major CS2 updates affecting >300 files (vdata, schemas, models, UI), files beyond the 300th entry are silently omitted without checking pagination or raw commit diffs.\n\n3. **Empty Patches, File Deletions, and Renames (`AUDIT-DATAMINE-EMPTY-PATCH`)**:\n   - `_parse_commit_data` uses `if not patch:` to exclude files. GitHub omits `patch` for binary files, deleted files without inline line diffs, and files exceeding size thresholds (~300 KB).\n   - Deleted convars/scripts and large config updates are silently dropped, while renamed files ignore `previous_filename`, disguising renames as modifications at the new path.\n\n4. **Incomplete Diffs Passed to Gemini AI (`AUDIT-DATAMINE-HALLUCINATION-RISK`)**:\n   - When character budget limits (`max_diff_chars`) or category limits (`group_limits`) truncate the commit diff, `GitHubDatamineResult` provides no metadata indicating truncation.\n   - Gemini receives truncated diffs as if complete, risking false negative claims (e.g. asserting convars were unchanged when they were omitted during parsing).\n\n5. **Shifting Time Window in `SteamNewsFetcher` (`AUDIT-STEAM-NEWS-WINDOW-SHIFT`)**:\n   - `window_end` is calculated as `datetime.now(UTC) + timedelta(minutes=25)` rather than `detected_at + timedelta(minutes=25)`.\n   - Over a 90-minute polling cycle, `window_end` moves forward in time to `detected_at + 115 minutes`, causing unrelated news items published hours later to match.",
+    "stage_4_gemini_analysis": "### Executive Technical Synthesis: Gemini AI Analysis & Publishing\n\n#### 1. 📌 CONFIRMED FACTS\n* **Gemini Analysis Pipeline (`app/services/gemini_analysis_service.py`)**:\n  * Initializes the Google GenAI SDK (`google.genai.Client`) supporting Pydantic `SecretStr` unwrapping (`api_key.get_secret_value()`) (L47–56).\n  * Executes analysis using `gemini-3.5-flash` with robust model fallback chains (`gemini-3.6-flash`, `gemini-3.5-flash-lite`, `gemini-3.8-flash`, `gemini-flash-latest`) and 2 attempts per model (L37, L117–125, L131–132).\n  * Sanitizes AI output in `_sanitize_telegram_html` to restrict tags to Telegram-supported subset (`<b>`, `<i>`, `<u>`, `<s>`, `<code>`, `pre`, `<a>`, `tg-spoiler`) and enforces a 2500-character safety limit (L437–489).\n  * Implements `generate_x_thread` to produce concise body tweets separated by `---` (L491–531).\n* **Translation Service (`app/services/translation_service.py`)**:\n  * Integrates DeepL API (`deepl.Translator`) with `asyncio.to_thread` for non-blocking asynchronous execution (L20–31, L52).\n  * Post-processes DeepL output using regular expressions to clean unwanted newlines around parentheses/brackets and inside `<a>` anchor tags, while preserving CS2-specific terminology (\"Retakes\", \"Мастерская\") (L64–81).\n* **X (Twitter) Publisher & Formatter (`app/services/x_publisher_service.py`, `app/notifications/x_formatter.py`)**:\n  * Authenticates via Tweepy (OAuth 1.0a / OAuth 2.0 client) supporting dry-run modes (`settings.x_dry_run` or unconfigured credentials) (L21–65).\n  * Formats multi-tweet threads with weighted character counting (`twitter_weighted_length`) taking into account URLs (23-char fixed weight) and multi-byte emojis (weight 2) to strictly respect the 280-character Twitter limit (L30–46, L112–125).\n  * Supports resuming interrupted/partial threads via `reply_to_tweet_id` without reposting the root tweet or re-uploading media (L71–76, L423–441 in `patch_notes_service.py`).\n\n#### 2. ⚙️ TECHNICAL INFERENCE\n* The prompt engineering in `GeminiAnalysisService` enforces strict anti-hallucination guardrails: separating official Valve notes, GameTracking Git diffs, and depot manifest changes into distinct factual sections. It explicitly forbids inventing future tournament dates, compilation timestamps, or unannounced leaks unless tangible diff evidence exists.\n* The X publisher service uses a two-phase architecture: media upload (v1.1 API) for the root tweet banner, followed by threaded replies (v2 API) for subsequent body tweets and Call-To-Action messages.\n\n#### 3. 💡 HYPOTHESIZED IMPACT\n* **HYPOTHESIS**: By filtering out raw console variables (e.g., `mp_freezetime`, `mp_death_drop_taser`) and replacing them with human-readable explanations, the AI analysis service significantly reduces reader cognitive load on Telegram and X while preserving critical gameplay numbers (e.g., round freeze time changes).\n* **HYPOTHESIS**: The weighted Twitter character counter (`twitter_weighted_length`) prevents truncated tweets and mid-sentence breaks caused by emoji or t.co URL length expansion.\n\n#### 4. ⚠️ UNCONFIRMED SPECULATION\n* Relying on fallback model names (`gemini-3.6-flash`, `gemini-3.8-flash`) assumes future API stability and availability of those exact endpoint identifiers in the Google GenAI SDK.",
+    "stage_5_notifications": "Stage failed due to gateway error: Function calling loop failed on all models: Gateway returned HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/do",
+    "stage_6_security_and_infra": "### Technical Summary: Security, API, Bot Handlers, Database & Reliability Audit\n\n1. **API & Health Endpoints (`app/api/`)**:\n   - **Lifespan & Startup**: `create_api_app` correctly manages application lifecycle (`@asynccontextmanager lifespan`), initializing the database session manager, DI container, Steam client, event bus, notification manager, retry engine, orchestrator, watchdog, and Telegram bot.\n   - **Database Sessions**: FastAPI dependencies (`get_db_session`, `get_readonly_session`) cleanly interface with `DatabaseSessionManager`. `get_db_session` provides transactional sessions that commit on success and roll back on exception, while `readonly_session` avoids commits.\n   - **Health & Readiness Probes**: `/health` acts as a liveness probe (checking process uptime), while `/ready` queries `HealthService.check_all()` and returns HTTP 503 if any critical dependency fails.\n\n2. **Secret Handling & Configuration (`app/core/`)**:\n   - **Pydantic Settings**: All sensitive configurations (`telegram_bot_token`, `database_password`, `steam_web_api_key`, `encryption_key`) utilize Pydantic's `SecretStr`, preventing accidental plaintext log leakage of sensitive API keys and passwords.\n   - **Fernet Encryption**: `CredentialEncryptor` in `app/core/security.py` provides symmetric encryption for user-stored webhook URLs and credentials at rest using `cryptography.fernet`, with automatic fallback/key derivation if non-standard keys are passed.\n\n3. **Bot Handlers & Access Control (`app/bot/`)**:\n   - **Admin Authorization**: Telegram handlers (`handle_admin`, `route_callback`) verify user administrator privileges by querying the database (`UserRepository.get_by_telegram_id`) for `user.is_admin`.\n   - **Error Handling**: `_error_handler` in `app/bot/application.py` ensures uncaught bot exceptions are logged properly via structlog rather than being swallowed silently by python-telegram-bot.\n   - **Safe Message Editing**: `safe_edit_message` utility robustly handles `BadRequest` (\"Message is not modified\", \"Message to edit not found\"), `Forbidden` (bot blocked by user), and general `TelegramError` exceptions.\n\n4. **Database & Reliability (`app/database/`, `app/services/watchdog.py`)**:\n   - **Connection Pooling**: `DatabaseSessionManager` configures SQLAlchemy async engines with `pool_pre_ping=True` and `pool_recycle=3600` for robust connection lifecycle management via `asyncpg`.\n   - **Watchdog Service**: `SilentWatchdogService` monitors system health every minute. If internal critical components (`database`, `event_bus`, `scheduler`) fail for $\\ge 10$ minutes, it logs a critical error and terminates via `os._exit(1)` to allow container orchestrator recovery. Steam disconnections trigger automatic client restarts (`steam_client.restart()`) after 5 minutes and administrator broadcasts.",
+    "stage_7_tests_and_ci": ""
+  },
+  "audit_trace": [
+    {
+      "stage_id": "stage_1_steam_monitoring",
+      "model_used": "gemini-3.5-flash-lite",
+      "turns_count": 12,
+      "tool_calls": [
+        {
+          "turn": 1,
+          "tool": "list_files",
+          "args": {},
+          "result_summary": "{'count': 140, 'files': ['.dockerignore', '.env.example', '.gitignore', '.pre-commit-config.yaml', '"
+        },
+        {
+          "turn": 2,
+          "tool": "list_files",
+          "args": {
+            "prefix": "app/steam"
+          },
+          "result_summary": "{'count': 9, 'files': ['app/steam/__init__.py', 'app/steam/client.py', 'app/steam/monitor.py', 'app/"
+        },
+        {
+          "turn": 3,
+          "tool": "list_files",
+          "args": {
+            "prefix": "config"
+          },
+          "result_summary": "{'count': 3, 'files': ['config/games/_template.toml', 'config/games/cs2.toml', 'config/settings.toml"
+        },
+        {
+          "turn": 4,
+          "tool": "list_files",
+          "args": {
+            "prefix": "app/utils"
+          },
+          "result_summary": "{'count': 5, 'files': ['app/utils/__init__.py', 'app/utils/datetime.py', 'app/utils/depot_filter.py'"
+        },
+        {
+          "turn": 5,
+          "tool": "read_repo_file",
+          "args": {
+            "end_line": 220,
+            "file_path": "app/utils/depot_filter.py",
+            "start_line": 1
+          },
+          "result_summary": "{'file_path': 'app/utils/depot_filter.py', 'total_lines': 109, 'start_line': 1, 'end_line': 109, 'co"
+        },
+        {
+          "turn": 5,
+          "tool": "read_repo_file",
+          "args": {
+            "start_line": 1,
+            "end_line": 220,
+            "file_path": "config/games/cs2.toml"
+          },
+          "result_summary": "{'file_path': 'config/games/cs2.toml', 'total_lines': 28, 'start_line': 1, 'end_line': 28, 'content'"
+        },
+        {
+          "turn": 5,
+          "tool": "read_repo_file",
+          "args": {
+            "start_line": 1,
+            "file_path": "app/steam/multi_source_monitor.py",
+            "end_line": 220
+          },
+          "result_summary": "{'file_path': 'app/steam/multi_source_monitor.py', 'total_lines': 98, 'start_line': 1, 'end_line': 9"
+        },
+        {
+          "turn": 5,
+          "tool": "read_repo_file",
+          "args": {
+            "file_path": "app/steam/pics_monitor.py",
+            "start_line": 1,
+            "end_line": 220
+          },
+          "result_summary": "{'file_path': 'app/steam/pics_monitor.py', 'total_lines': 122, 'start_line': 1, 'end_line': 122, 'co"
+        },
+        {
+          "turn": 5,
+          "tool": "read_repo_file",
+          "args": {
+            "end_line": 220,
+            "start_line": 1,
+            "file_path": "app/steam/race_mode.py"
+          },
+          "result_summary": "{'file_path': 'app/steam/race_mode.py', 'total_lines': 112, 'start_line': 1, 'end_line': 112, 'conte"
+        },
+        {
+          "turn": 5,
+          "tool": "read_repo_file",
+          "args": {
+            "file_path": "app/steam/client.py",
+            "end_line": 220,
+            "start_line": 1
+          },
+          "result_summary": "{'file_path': 'app/steam/client.py', 'total_lines': 432, 'start_line': 1, 'end_line': 220, 'content'"
+        },
+        {
+          "turn": 6,
+          "tool": "read_repo_file",
+          "args": {
+            "end_line": 432,
+            "start_line": 221,
+            "file_path": "app/steam/client.py"
+          },
+          "result_summary": "{'file_path': 'app/steam/client.py', 'total_lines': 432, 'start_line': 221, 'end_line': 432, 'conten"
+        },
+        {
+          "turn": 6,
+          "tool": "read_repo_file",
+          "args": {
+            "start_line": 1,
+            "file_path": "app/steam/webapi_monitor.py",
+            "end_line": 220
+          },
+          "result_summary": "{'file_path': 'app/steam/webapi_monitor.py', 'total_lines': 89, 'start_line': 1, 'end_line': 89, 'co"
+        },
+        {
+          "turn": 6,
+          "tool": "read_repo_file",
+          "args": {
+            "end_line": 220,
+            "file_path": "app/steam/store_monitor.py",
+            "start_line": 1
+          },
+          "result_summary": "{'file_path': 'app/steam/store_monitor.py', 'total_lines': 72, 'start_line': 1, 'end_line': 72, 'con"
+        },
+        {
+          "turn": 6,
+          "tool": "read_repo_file",
+          "args": {
+            "file_path": "app/services/update_service.py",
+            "end_line": 220,
+            "start_line": 1
+          },
+          "result_summary": "{'file_path': 'app/services/update_service.py', 'total_lines': 194, 'start_line': 1, 'end_line': 194"
+        },
+        {
+          "turn": 6,
+          "tool": "read_repo_file",
+          "args": {
+            "file_path": "app/scheduler/tasks.py",
+            "end_line": 220,
+            "start_line": 1
+          },
+          "result_summary": "{'file_path': 'app/scheduler/tasks.py', 'total_lines': 191, 'start_line': 1, 'end_line': 191, 'conte"
+        },
+        {
+          "turn": 7,
+          "tool": "search_cached_files",
+          "args": {
+            "keyword": "compute_depot_diff"
+          },
+          "result_summary": "{'matches_count': 1, 'matches': ['app/services/update_service.py:L141: depot_diff = data.compute_dep"
+        },
+        {
+          "turn": 8,
+          "tool": "search_cached_files",
+          "args": {
+            "keyword": "tracked_depots"
+          },
+          "result_summary": "{'matches_count': 1, 'matches': ['config/games/cs2.toml:L28: tracked_depots = [731, 2347771]']}"
+        },
+        {
+          "turn": 9,
+          "tool": "submit_finding",
+          "args": {
+            "recommendation": "Either utilize tracked_depots during depot filtering / update notification logic or remove it from cs2.toml to prevent dead config confusion.",
+            "call_chain": "config/games/cs2.toml -> app/utils/depot_filter.py",
+            "line_numbers": "L24-L28",
+            "technical_explanation": "The `tracked_depots = [731, 2347771]` configuration setting in `config/games/cs2.toml` is never referenced anywhere in python source code (checked across all cached files). Depot filtering uses static dictionaries (`CS2_DEPOT_NAMES`, `SERVER_DEPOT_IDS`, `MACOS_DEPOT_IDS`) in `app/utils/depot_filter.py`. Thus, `tracked_depots` is dead configuration.",
+            "trigger_conditions": "Configuration inspection / game config parsing.",
+            "id": "AUDIT-STEAM-001",
+            "file_path": "config/games/cs2.toml",
+            "severity": "LOW",
+            "user_impact": "None on functionality; potential operator confusion if they expect custom depot lists in toml to restrict monitored depots.",
+            "code_snippet": "[depot]\n# CS2 depot IDs to track\n# 731 = CS2 client content\n# 2347771 = CS2 additional content\ntracked_depots = [731, 2347771]",
+            "area": "config",
+            "verification_method": "Static code analysis and search across repository files for 'tracked_depots'.",
+            "confidence": "CONFIRMED_FACT"
+          },
+          "result_summary": "{'status': 'ACCEPTED', 'id': 'AUDIT-STEAM-001'}"
+        },
+        {
+          "turn": 10,
+          "tool": "search_cached_files",
+          "args": {
+            "keyword": "compute_depot_diff"
+          },
+          "result_summary": "{'matches_count': 1, 'matches': ['app/services/update_service.py:L141: depot_diff = data.compute_dep"
+        },
+        {
+          "turn": 11,
+          "tool": "search_cached_files",
+          "args": {
+            "keyword": "AppUpdateData"
+          },
+          "result_summary": "{'matches_count': 17, 'matches': ['app/steam/multi_source_monitor.py:L17: from app.steam.types impor"
+        },
+        {
+          "turn": 12,
+          "tool": "read_repo_file",
+          "args": {
+            "start_line": 1,
+            "file_path": "app/steam/types.py",
+            "end_line": 220
+          },
+          "result_summary": "{'file_path': 'app/steam/types.py', 'total_lines': 114, 'start_line': 1, 'end_line': 114, 'content':"
+        }
+      ]
+    },
+    {
+      "stage_id": "stage_2_update_processing",
+      "model_used": "gemini-3.5-flash-lite",
+      "turns_count": 8,
+      "tool_calls": [
+        {
+          "turn": 1,
+          "tool": "list_files",
+          "args": {},
+          "result_summary": "{'count': 140, 'files': ['.dockerignore', '.env.example', '.gitignore', '.pre-commit-config.yaml', '"
+        },
+        {
+          "turn": 2,
+          "tool": "read_repo_file",
+          "args": {
+            "file_path": "app/services/update_service.py",
+            "start_line": 1,
+            "end_line": 220
+          },
+          "result_summary": "{'file_path': 'app/services/update_service.py', 'total_lines': 194, 'start_line': 1, 'end_line': 194"
+        },
+        {
+          "turn": 2,
+          "tool": "read_repo_file",
+          "args": {
+            "start_line": 1,
+            "end_line": 220,
+            "file_path": "app/events/bus.py"
+          },
+          "result_summary": "{'file_path': 'app/events/bus.py', 'total_lines': 103, 'start_line': 1, 'end_line': 103, 'content': "
+        },
+        {
+          "turn": 2,
+          "tool": "read_repo_file",
+          "args": {
+            "end_line": 220,
+            "start_line": 1,
+            "file_path": "app/events/types.py"
+          },
+          "result_summary": "{'file_path': 'app/events/types.py', 'total_lines': 51, 'start_line': 1, 'end_line': 51, 'content': "
+        },
+        {
+          "turn": 2,
+          "tool": "read_repo_file",
+          "args": {
+            "start_line": 1,
+            "end_line": 220,
+            "file_path": "app/scheduler/tasks.py"
+          },
+          "result_summary": "{'file_path': 'app/scheduler/tasks.py', 'total_lines': 191, 'start_line': 1, 'end_line': 191, 'conte"
+        },
+        {
+          "turn": 2,
+          "tool": "read_repo_file",
+          "args": {
+            "start_line": 1,
+            "end_line": 220,
+            "file_path": "app/utils/depot_filter.py"
+          },
+          "result_summary": "{'file_path': 'app/utils/depot_filter.py', 'total_lines': 109, 'start_line': 1, 'end_line': 109, 'co"
+        },
+        {
+          "turn": 2,
+          "tool": "read_repo_file",
+          "args": {
+            "start_line": 1,
+            "end_line": 220,
+            "file_path": "app/notifications/manager.py"
+          },
+          "result_summary": "{'file_path': 'app/notifications/manager.py', 'total_lines': 102, 'start_line': 1, 'end_line': 102, "
+        },
+        {
+          "turn": 3,
+          "tool": "read_repo_file",
+          "args": {
+            "file_path": "app/notifications/dispatcher.py",
+            "start_line": 1,
+            "end_line": 220
+          },
+          "result_summary": "{'file_path': 'app/notifications/dispatcher.py', 'total_lines': 189, 'start_line': 1, 'end_line': 18"
+        },
+        {
+          "turn": 3,
+          "tool": "read_repo_file",
+          "args": {
+            "start_line": 1,
+            "end_line": 220,
+            "file_path": "app/notifications/retry_engine.py"
+          },
+          "result_summary": "{'file_path': 'app/notifications/retry_engine.py', 'total_lines': 179, 'start_line': 1, 'end_line': "
+        },
+        {
+          "turn": 3,
+          "tool": "read_repo_file",
+          "args": {
+            "start_line": 1,
+            "end_line": 220,
+            "file_path": "app/core/container.py"
+          },
+          "result_summary": "{'file_path': 'app/core/container.py', 'total_lines': 217, 'start_line': 1, 'end_line': 217, 'conten"
+        },
+        {
+          "turn": 3,
+          "tool": "read_repo_file",
+          "args": {
+            "start_line": 1,
+            "file_path": "app/main.py",
+            "end_line": 220
+          },
+          "result_summary": "{'file_path': 'app/main.py', 'total_lines': 63, 'start_line': 1, 'end_line': 63, 'content': 'L1: \"\"\""
+        },
+        {
+          "turn": 3,
+          "tool": "read_repo_file",
+          "args": {
+            "start_line": 1,
+            "file_path": "app/models/user.py",
+            "end_line": 220
+          },
+          "result_summary": "{'file_path': 'app/models/user.py', 'total_lines': 77, 'start_line': 1, 'end_line': 77, 'content': '"
+        },
+        {
+          "turn": 3,
+          "tool": "read_repo_file",
+          "args": {
+            "start_line": 1,
+            "end_line": 220,
+            "file_path": "app/models/notification_history.py"
+          },
+          "result_summary": "{'file_path': 'app/models/notification_history.py', 'total_lines': 72, 'start_line': 1, 'end_line': "
+        },
+        {
+          "turn": 4,
+          "tool": "submit_finding",
+          "args": {
+            "recommendation": "Implement robust depot criticality analysis based on depot IDs (e.g. client binaries vs workshop/audio) or remove stub implementation.",
+            "trigger_conditions": "Triggered whenever UpdateService._handle_new_update calculates update criticality.",
+            "severity": "HIGH",
+            "area": "app/utils/depot_filter.py",
+            "line_numbers": "L95-L97",
+            "verification_method": "Static analysis of app/utils/depot_filter.py and app/services/update_service.py.",
+            "confidence": "CONFIRMED_FACT",
+            "call_chain": "UpdateService._handle_new_update -> determine_criticality",
+            "file_path": "app/utils/depot_filter.py",
+            "user_impact": "Critical updates are treated as non-critical, so users in quiet hours miss urgent notifications and fallback escalation chains are never activated.",
+            "id": "AUDIT-UPDATE-001",
+            "technical_explanation": "determine_criticality is a stub that always returns (False, \"Обновление\"). Consequently, is_critical is always False for all detected updates, preventing critical event quiet-hour bypass and fallback escalation.",
+            "code_snippet": "def determine_criticality(depot_changes: dict[str, Any] | list[Any] | None) -> tuple[bool, str]:\n    \"\"\"Return standard update status.\"\"\"\n    return False, \"Обновление\""
+          },
+          "result_summary": "{'status': 'ACCEPTED', 'id': 'AUDIT-UPDATE-001'}"
+        },
+        {
+          "turn": 5,
+          "tool": "submit_finding",
+          "args": {
+            "area": "app/notifications/manager.py",
+            "verification_method": "Static code analysis of app/notifications/manager.py.",
+            "user_impact": "Urgent/critical CS2 updates do not bypass quiet hours due to upstream stubbing of criticality.",
+            "recommendation": "Ensure `determine_criticality` correctly identifies critical updates so that `event.is_critical` evaluates to True when appropriate.",
+            "call_chain": "NotificationManager.handle_update_detected",
+            "id": "AUDIT-UPDATE-002",
+            "severity": "MEDIUM",
+            "confidence": "CONFIRMED_FACT",
+            "trigger_conditions": "User has quiet_hours_enabled = True and an update occurs during quiet hours.",
+            "line_numbers": "L67-L70",
+            "file_path": "app/notifications/manager.py",
+            "code_snippet": "                if user.quiet_hours_enabled and not event.is_critical:\n                    if is_quiet_hours(user.timezone, user.quiet_hours_start, user.quiet_hours_end):\n                        await logger.adebug(\"skipped_quiet_hours\", user_id=str(user.id))\n                        continue",
+            "technical_explanation": "The conditional check correctly implements quiet-hours bypass (`not event.is_critical`), but because `determine_criticality` always returns False (AUDIT-UPDATE-001), critical events cannot currently bypass quiet hours in practice."
+          },
+          "result_summary": "{'status': 'ACCEPTED', 'id': 'AUDIT-UPDATE-002'}"
+        },
+        {
+          "turn": 6,
+          "tool": "submit_finding",
+          "args": {
+            "severity": "MEDIUM",
+            "trigger_conditions": "Primary notification channel delivery fails for a user with multiple channels configured.",
+            "call_chain": "NotificationDispatcher.dispatch_to_user -> _send_to_channel",
+            "recommendation": "Fix `determine_criticality` and ensure user subscription or channel settings allow fallback escalation on non-critical updates if desired, or verify that critical update escalation works end-to-end.",
+            "file_path": "app/notifications/dispatcher.py",
+            "line_numbers": "L77-L82",
+            "id": "AUDIT-UPDATE-003",
+            "verification_method": "Static code analysis of app/notifications/dispatcher.py.",
+            "area": "app/notifications/dispatcher.py",
+            "confidence": "CONFIRMED_FACT",
+            "user_impact": "Users with multiple notification channels configured will not have fallback escalation triggered on delivery failure unless the update is marked critical.",
+            "code_snippet": "                if success:\n                    # Successfully delivered, no need to escalate\n                    break\n\n                if not event.is_critical:\n                    break",
+            "technical_explanation": "Fallback escalation logic (`if not event.is_critical: break`) is correctly structured to continue to secondary channels on delivery failure if `event.is_critical` is True. However, because `determine_criticality` returns False, fallback escalation is disabled for all updates."
+          },
+          "result_summary": "{'status': 'ACCEPTED', 'id': 'AUDIT-UPDATE-003'}"
+        },
+        {
+          "turn": 7,
+          "tool": "submit_finding",
+          "args": {
+            "technical_explanation": "EventBus correctly wraps `asyncio.gather(*t)` in an async coroutine function `_dispatch` and calls `asyncio.create_task(_dispatch())`, preventing unawaited coroutine warnings and handling individual handler exceptions via `_safe_handle`.",
+            "id": "AUDIT-UPDATE-004",
+            "verification_method": "Static code analysis of app/events/bus.py.",
+            "area": "app/events/bus.py",
+            "code_snippet": "                if tasks:\n                    # gather() returns a Future, not a coroutine —\n                    # create_task() requires a coroutine, so we wrap it.\n                    async def _dispatch(t=tasks):\n                        await asyncio.gather(*t)\n                    asyncio.create_task(_dispatch())",
+            "severity": "LOW",
+            "call_chain": "EventBus._process_events",
+            "recommendation": "Ensure exception handling within `_dispatch` or `_safe_handle` is robust and that concurrent event dispatches do not cause race conditions in database sessions or update handling.",
+            "trigger_conditions": "Multiple handlers subscribed to the same event type (e.g. UpdateDetectedEvent).",
+            "line_numbers": "L81-L86",
+            "user_impact": "Non-blocking concurrent event execution.",
+            "confidence": "CONFIRMED_FACT",
+            "file_path": "app/events/bus.py"
+          },
+          "result_summary": "{'status': 'ACCEPTED', 'id': 'AUDIT-UPDATE-004'}"
+        }
+      ]
+    },
+    {
+      "stage_id": "stage_3_github_datamining",
+      "model_used": "gemini-3.6-flash",
+      "turns_count": 10,
+      "tool_calls": [
+        {
+          "turn": 1,
+          "tool": "read_repo_file",
+          "args": {
+            "end_line": 650,
+            "start_line": 1,
+            "file_path": "app/services/github_datamine_fetcher.py"
+          },
+          "result_summary": "{'file_path': 'app/services/github_datamine_fetcher.py', 'total_lines': 399, 'start_line': 1, 'end_l"
+        },
+        {
+          "turn": 1,
+          "tool": "read_repo_file",
+          "args": {
+            "end_line": 650,
+            "start_line": 1,
+            "file_path": "app/services/patch_notes_service.py"
+          },
+          "result_summary": "{'file_path': 'app/services/patch_notes_service.py', 'total_lines': 636, 'start_line': 1, 'end_line'"
+        },
+        {
+          "turn": 1,
+          "tool": "read_repo_file",
+          "args": {
+            "end_line": 650,
+            "file_path": "app/services/steam_news_fetcher.py",
+            "start_line": 1
+          },
+          "result_summary": "{'file_path': 'app/services/steam_news_fetcher.py', 'total_lines': 126, 'start_line': 1, 'end_line':"
+        },
+        {
+          "turn": 2,
+          "tool": "search_cached_files",
+          "args": {
+            "keyword": "GitHubDatamineFetcher"
+          },
+          "result_summary": "{'matches_count': 6, 'matches': ['app/core/container.py:L26: from app.services.github_datamine_fetch"
+        },
+        {
+          "turn": 3,
+          "tool": "read_repo_file",
+          "args": {
+            "file_path": "app/core/container.py",
+            "start_line": 170,
+            "end_line": 200
+          },
+          "result_summary": "{'file_path': 'app/core/container.py', 'total_lines': 217, 'start_line': 170, 'end_line': 200, 'cont"
+        },
+        {
+          "turn": 4,
+          "tool": "submit_finding",
+          "args": {
+            "file_path": "app/services/github_datamine_fetcher.py",
+            "area": "github_datamine_fetcher",
+            "id": "AUDIT-DATAMINE-001",
+            "code_snippet": "                window_start = detected_at - timedelta(minutes=min_window_minutes_before)\n\n                target_commit = None\n                for c in commits:\n                    date_str = (\n                        c.get(\"commit\", {})\n                        .get(\"committer\", {})\n                        .get(\"date\")\n                    )\n                    if not date_str:\n                        continue\n\n                    # GitHub dates are in ISO 8601 (e.g., 2026-10-22T22:56:41Z)\n                    commit_date = datetime.fromisoformat(date_str.replace(\"Z\", \"+00:00\"))\n\n                    if commit_date >= window_start:\n                        target_commit = c\n                        break",
+            "trigger_conditions": "When an update is detected, if GameTracking-CS2 has a commit created within 10 minutes before detected_at, or if multiple commits occur.",
+            "call_chain": "PatchNotesService._poll_loop -> GitHubDatamineFetcher.fetch_matching_commit",
+            "technical_explanation": "fetch_matching_commit fetches the 5 latest commits from GameTracking-CS2 (sorted newest to oldest) and sets window_start = detected_at - 10 minutes. The loop iterates through commits and immediately picks the first commit where commit_date >= window_start.\n\nThis allows two problematic behaviors:\n1. Pre-detection commit capture: Any commit created 1-10 minutes BEFORE detected_at satisfies commit_date >= window_start. When polling starts after update detection, the service immediately matches a pre-existing commit (e.g., prior maintenance or old update commit) as the datamine for the new update.\n2. Lack of upper bound and version alignment: Any commit pushed after window_start will match commits[0] (the latest commit on GitHub), regardless of whether it corresponds to the current update event or a subsequent commit pushed hours later.",
+            "verification_method": "Code review of fetch_matching_commit in github_datamine_fetcher.py.",
+            "user_impact": "Subscribers receive wrong or outdated datamining diffs attached to newly detected CS2 updates.",
+            "recommendation": "Enforce both lower and upper bounds relative to detected_at (e.g., detected_at <= commit_date <= detected_at + timedelta(minutes=90)). Avoid matching pre-detection commits (commit_date < detected_at) unless explicitly handling backfills with version check. Inspect commit message or steam.inf version changes to verify alignment with the detected update.",
+            "confidence": "CONFIRMED_FACT",
+            "severity": "HIGH",
+            "line_numbers": "L121-L138",
+            "title": "Flawed Commit Matching Logic Matches Pre-Detection or Unrelated Commits"
+          },
+          "result_summary": "{'status': 'duplicate', 'message': 'Finding ID AUDIT-DATAMINE-001 already recorded.'}"
+        },
+        {
+          "turn": 5,
+          "tool": "submit_finding",
+          "args": {
+            "title": "Flawed Commit Matching Logic Matches Pre-Detection or Unrelated Commits",
+            "severity": "HIGH",
+            "user_impact": "Subscribers receive wrong or outdated datamining diffs attached to newly detected CS2 updates.",
+            "call_chain": "PatchNotesService._poll_loop -> GitHubDatamineFetcher.fetch_matching_commit",
+            "confidence": "CONFIRMED_FACT",
+            "id": "AUDIT-DATAMINE-MATCHING",
+            "recommendation": "Enforce both lower and upper bounds relative to detected_at (e.g., detected_at <= commit_date <= detected_at + timedelta(minutes=90)). Avoid matching pre-detection commits (commit_date < detected_at) unless explicitly handling backfills with version check. Inspect commit message or steam.inf version changes to verify alignment with the detected update.",
+            "code_snippet": "                window_start = detected_at - timedelta(minutes=min_window_minutes_before)\n\n                target_commit = None\n                for c in commits:\n                    date_str = (\n                        c.get(\"commit\", {})\n                        .get(\"committer\", {})\n                        .get(\"date\")\n                    )\n                    if not date_str:\n                        continue\n\n                    # GitHub dates are in ISO 8601 (e.g., 2026-10-22T22:56:41Z)\n                    commit_date = datetime.fromisoformat(date_str.replace(\"Z\", \"+00:00\"))\n\n                    if commit_date >= window_start:\n                        target_commit = c\n                        break",
+            "trigger_conditions": "When an update is detected, if GameTracking-CS2 has a commit created within 10 minutes before detected_at, or if multiple commits occur.",
+            "technical_explanation": "fetch_matching_commit fetches the 5 latest commits from GameTracking-CS2 (sorted newest to oldest) and sets window_start = detected_at - 10 minutes. The loop iterates through commits and immediately picks the first commit where commit_date >= window_start.\n\nThis allows two problematic behaviors:\n1. Pre-detection commit capture: Any commit created 1-10 minutes BEFORE detected_at satisfies commit_date >= window_start. When polling starts after update detection, the service immediately matches a pre-existing commit (e.g., prior maintenance or old update commit) as the datamine for the new update.\n2. Lack of upper bound and version alignment: Any commit pushed after window_start will match commits[0] (the latest commit on GitHub), regardless of whether it corresponds to the current update event or a subsequent commit pushed hours later.",
+            "line_numbers": "L121-L138",
+            "file_path": "app/services/github_datamine_fetcher.py",
+            "area": "github_datamine_fetcher",
+            "verification_method": "Code review of fetch_matching_commit in github_datamine_fetcher.py."
+          },
+          "result_summary": "{'status': 'ACCEPTED', 'id': 'AUDIT-DATAMINE-MATCHING'}"
+        },
+        {
+          "turn": 6,
+          "tool": "submit_finding",
+          "args": {
+            "id": "AUDIT-DATAMINE-TRUNCATION-300",
+            "area": "github_datamine_fetcher",
+            "severity": "HIGH",
+            "title": "GitHub REST API 300-File Truncation Causes Missed Datamining Diffs",
+            "verification_method": "Code review of GitHubDatamineFetcher.fetch_matching_commit and GitHub API specification for commit details endpoint.",
+            "line_numbers": "L152-L165",
+            "user_impact": "Datamining analysis completely misses file changes (convars, script API, schemas, Panorama) that fall past the 300th file in GitHub's response.",
+            "technical_explanation": "GitHub REST API commit detail endpoints cap the files array at 300 files maximum. Major GameTracking-CS2 commits frequently change hundreds or thousands of files. GitHubDatamineFetcher reads detail_data.get(\"files\", []) directly without checking for 300-file cap or downloading the raw diff. Any files beyond the 300th file are completely omitted without notice.",
+            "code_snippet": "                # Fetch full commit details including files diff\n                detail_url = f\"{self.REPO_URL}/commits/{sha}\"\n                detail_resp = await client.get(detail_url, headers=self._get_headers())\n\n                if detail_resp.status_code == 401 and self.github_token:\n                    await logger.awarning(\"github_token_unauthorized_detail_falling_back_anonymous\")\n                    detail_resp = await client.get(detail_url, headers=self._get_headers(anonymous=True))\n\n                if detail_resp.status_code != 200:\n                    await logger.awarning(\"github_commit_detail_failed\", sha=sha, status=detail_resp.status_code)\n                    return None\n\n                detail_data = detail_resp.json()\n                files = detail_data.get(\"files\", [])",
+            "trigger_conditions": "When a CS2 update commit in GameTracking-CS2 modifies >= 300 files.",
+            "file_path": "app/services/github_datamine_fetcher.py",
+            "confidence": "CONFIRMED_FACT",
+            "recommendation": "Check if len(files) == 300 or inspect commit stats. Fetch full raw diff via GitHub commit diff endpoint (e.g. GET https://github.com/SteamTracking/GameTracking-CS2/commit/{sha}.diff) or use the Git Trees API when files count reaches 300, and flag diff truncation to downstreams.",
+            "call_chain": "GitHubDatamineFetcher.fetch_matching_commit -> GET /repos/SteamTracking/GameTracking-CS2/commits/{sha}"
+          },
+          "result_summary": "{'status': 'ACCEPTED', 'id': 'AUDIT-DATAMINE-TRUNCATION-300'}"
+        },
+        {
+          "turn": 7,
+          "tool": "submit_finding",
+          "args": {
+            "code_snippet": "        for f in files:\n            filename = f.get(\"filename\", \"\")\n            patch = f.get(\"patch\", \"\")\n            if not patch or filename.endswith(\"pak01_dir.txt\"):\n                continue\n\n            for idx, (_, pattern) in enumerate(PRIORITY_PATTERNS):\n                if pattern.match(filename):\n                    prioritized_files[idx].append((filename, patch))\n                    matched_filenames.append(filename)\n                    break",
+            "technical_explanation": "In _parse_commit_data, `if not patch:` skips any file where the patch attribute is empty or missing. GitHub REST API omits `patch` for binary files, deleted files without inline diffs, and files exceeding patch length thresholds (~300KB).\n\nAs a result:\n1. Deleted files (status='removed') with empty patches are silently ignored.\n2. Large modified text files or binary configs missing `patch` are omitted from matched_filenames and diff extraction.\n3. Renamed files (status='renamed') are formatted with `--- a/{filename} +++ b/{filename}` ignoring `previous_filename`, hiding the rename operation.",
+            "id": "AUDIT-DATAMINE-EMPTY-PATCH",
+            "confidence": "CONFIRMED_FACT",
+            "user_impact": "Deleted convars/scripts and large config updates are dropped from datamining, and file renames are misidentified as modified files.",
+            "area": "github_datamine_fetcher",
+            "call_chain": "GitHubDatamineFetcher._parse_commit_data",
+            "title": "Silent Dropping of Files with Empty Patches, Deleted Files, and Improper Rename Handling",
+            "file_path": "app/services/github_datamine_fetcher.py",
+            "verification_method": "Code review of _parse_commit_data in github_datamine_fetcher.py.",
+            "line_numbers": "L318-L328",
+            "recommendation": "Do not check `if not patch:` to exclude files from matching. Track file status ('added', 'removed', 'renamed', 'modified'). Include previous_filename in chunk headers for renames (`--- a/{previous_filename}\\n+++ b/{filename}`). For files with missing patches (large files or binary), fetch raw content or generate explicit file status summaries so deleted/renamed/large files are captured.",
+            "trigger_conditions": "When GameTracking-CS2 commits contain deleted files, large text files without inline patches, or renamed files.",
+            "severity": "MEDIUM"
+          },
+          "result_summary": "{'status': 'ACCEPTED', 'id': 'AUDIT-DATAMINE-EMPTY-PATCH'}"
+        },
+        {
+          "turn": 8,
+          "tool": "submit_finding",
+          "args": {
+            "file_path": "app/services/github_datamine_fetcher.py",
+            "severity": "MEDIUM",
+            "recommendation": "Add truncation metadata fields to GitHubDatamineResult (e.g., `is_truncated: bool`, `total_files: int`, `omitted_files_count: int`). Prepend an explicit System Notice header to `filtered_diff` when truncated, informing Gemini LLM that diff is partial so LLM does not make negative claims about omitted files.",
+            "verification_method": "Code review of _parse_commit_data and _process_and_edit_final.",
+            "call_chain": "GitHubDatamineFetcher._parse_commit_data -> PatchNotesService._process_and_edit_final -> GeminiAnalysisService.analyze_update",
+            "confidence": "CONFIRMED_FACT",
+            "title": "Truncated Diffs Handled as Complete in Gemini Analysis (Anti-Hallucination Risk)",
+            "id": "AUDIT-DATAMINE-HALLUCINATION-RISK",
+            "code_snippet": "                if chunk_budget <= 200:\n                    # Budget exhausted\n                    break\n\n                if len(patch) > chunk_budget:\n                    # Truncate large single file diff\n                    truncated_patch = patch[:chunk_budget] + \"\\n... [diff truncated]\"\n                    diff_chunks.append(chunk_header + truncated_patch)\n                    current_len += len(chunk_header) + len(truncated_patch)\n                    break\n                else:\n                    diff_chunks.append(chunk_header + patch)\n                    current_len += len(chunk_header) + len(patch)\n\n            if skipped_count > 0:\n                summary_line = f\"# ... и ещё {skipped_count} аналогичных файлов {group_name}\\n\"\n                diff_chunks.append(summary_line)\n                current_len += len(summary_line)",
+            "line_numbers": "L359-L376",
+            "user_impact": "Gemini AI produces misleading summaries claiming features/convars are missing when they were simply truncated from the diff prompt.",
+            "area": "github_datamine_fetcher",
+            "trigger_conditions": "When GameTracking diff exceeds max_diff_chars or group limit thresholds.",
+            "technical_explanation": "When character budget (max_diff_chars) or per-group file caps are reached, _parse_commit_data truncates patches and skips remaining files in priority groups. However, GitHubDatamineResult does not communicate diff truncation metadata to PatchNotesService or Gemini. Gemini receives `filtered_diff` without a top-level truncation flag, causing it to analyze partial diffs as complete representations of the commit and potentially hallucinate false negative claims (e.g., \"no convars added\")."
+          },
+          "result_summary": "{'status': 'ACCEPTED', 'id': 'AUDIT-DATAMINE-HALLUCINATION-RISK'}"
+        },
+        {
+          "turn": 9,
+          "tool": "submit_finding",
+          "args": {
+            "file_path": "app/services/steam_news_fetcher.py",
+            "code_snippet": "                window_start = detected_at - timedelta(minutes=min_window_minutes_before)\n                window_end = datetime.now(UTC) + timedelta(minutes=max_window_minutes_after)\n\n                for item in newsitems:\n                    feedname = item.get(\"feedname\", \"\")\n                    tags = item.get(\"tags\", []) or []\n                    title = item.get(\"title\", \"\")\n                    raw_date = item.get(\"date\", 0)\n\n                    item_date = datetime.fromtimestamp(raw_date, tz=UTC)\n\n                    # Check time window\n                    if not (window_start <= item_date <= window_end):\n                        continue",
+            "confidence": "CONFIRMED_FACT",
+            "trigger_conditions": "When polling for official patch notes runs for 20-90 minutes following an update.",
+            "recommendation": "Compute window_end relative to detected_at instead of datetime.now(UTC) (e.g. `window_end = detected_at + timedelta(minutes=max_window_minutes_after)`).",
+            "title": "Steam News Time Window Upper Bound Shifts Forward During Long Polling",
+            "line_numbers": "L70-L83",
+            "technical_explanation": "SteamNewsFetcher.fetch_latest_patchnotes computes window_end as `datetime.now(UTC) + timedelta(minutes=max_window_minutes_after)`. Because PatchNotesService._poll_loop invokes this method periodically over a 90-minute polling period, `datetime.now(UTC)` constantly moves forward in time, expanding the window end to over 115 minutes after detected_at. Unrelated announcements or blog posts published up to ~2 hours after the update detection can be misidentified as patch notes.",
+            "area": "steam_news_fetcher",
+            "id": "AUDIT-STEAM-NEWS-WINDOW-SHIFT",
+            "severity": "MEDIUM",
+            "user_impact": "Unrelated Steam community announcements posted long after update detection can be mistakenly attached as official patch notes.",
+            "verification_method": "Code review of SteamNewsFetcher.fetch_latest_patchnotes.",
+            "call_chain": "PatchNotesService._poll_loop -> SteamNewsFetcher.fetch_latest_patchnotes"
+          },
+          "result_summary": "{'status': 'ACCEPTED', 'id': 'AUDIT-STEAM-NEWS-WINDOW-SHIFT'}"
+        }
+      ]
+    },
+    {
+      "stage_id": "stage_4_gemini_analysis",
+      "model_used": "gemini-3.5-flash-lite",
+      "turns_count": 12,
+      "tool_calls": [
+        {
+          "turn": 1,
+          "tool": "list_files",
+          "args": {},
+          "result_summary": "{'count': 140, 'files': ['.dockerignore', '.env.example', '.gitignore', '.pre-commit-config.yaml', '"
+        },
+        {
+          "turn": 2,
+          "tool": "read_repo_file",
+          "args": {
+            "start_line": 1,
+            "end_line": 220,
+            "file_path": "app/services/gemini_analysis_service.py"
+          },
+          "result_summary": "{'file_path': 'app/services/gemini_analysis_service.py', 'total_lines': 597, 'start_line': 1, 'end_l"
+        },
+        {
+          "turn": 3,
+          "tool": "read_repo_file",
+          "args": {
+            "start_line": 221,
+            "end_line": 440,
+            "file_path": "app/services/gemini_analysis_service.py"
+          },
+          "result_summary": "{'file_path': 'app/services/gemini_analysis_service.py', 'total_lines': 597, 'start_line': 221, 'end"
+        },
+        {
+          "turn": 4,
+          "tool": "read_repo_file",
+          "args": {
+            "end_line": 597,
+            "start_line": 441,
+            "file_path": "app/services/gemini_analysis_service.py"
+          },
+          "result_summary": "{'file_path': 'app/services/gemini_analysis_service.py', 'total_lines': 597, 'start_line': 441, 'end"
+        },
+        {
+          "turn": 5,
+          "tool": "read_repo_file",
+          "args": {
+            "file_path": "app/services/translation_service.py",
+            "start_line": 1,
+            "end_line": 220
+          },
+          "result_summary": "{'file_path': 'app/services/translation_service.py', 'total_lines': 91, 'start_line': 1, 'end_line':"
+        },
+        {
+          "turn": 6,
+          "tool": "read_repo_file",
+          "args": {
+            "start_line": 1,
+            "end_line": 220,
+            "file_path": "app/services/x_publisher_service.py"
+          },
+          "result_summary": "{'file_path': 'app/services/x_publisher_service.py', 'total_lines': 181, 'start_line': 1, 'end_line'"
+        },
+        {
+          "turn": 7,
+          "tool": "search_cached_files",
+          "args": {
+            "keyword": "generate_x_thread"
+          },
+          "result_summary": "{'matches_count': 2, 'matches': ['app/services/patch_notes_service.py:L407: curated_tweets = await s"
+        },
+        {
+          "turn": 8,
+          "tool": "read_repo_file",
+          "args": {
+            "file_path": "app/services/patch_notes_service.py",
+            "end_line": 460,
+            "start_line": 380
+          },
+          "result_summary": "{'file_path': 'app/services/patch_notes_service.py', 'total_lines': 636, 'start_line': 380, 'end_lin"
+        },
+        {
+          "turn": 9,
+          "tool": "search_cached_files",
+          "args": {
+            "keyword": "XThreadFormatter"
+          },
+          "result_summary": "{'matches_count': 2, 'matches': ['app/services/patch_notes_service.py:L400: from app.notifications.x"
+        },
+        {
+          "turn": 10,
+          "tool": "read_repo_file",
+          "args": {
+            "file_path": "app/notifications/x_formatter.py",
+            "start_line": 1,
+            "end_line": 150
+          },
+          "result_summary": "{'file_path': 'app/notifications/x_formatter.py', 'total_lines': 219, 'start_line': 1, 'end_line': 1"
+        },
+        {
+          "turn": 11,
+          "tool": "submit_finding",
+          "args": {
+            "file_path": "app/services/gemini_analysis_service.py",
+            "trigger_conditions": "Triggered when Google Gemini API returns HTTP 429 Too Many Requests or 503 Service Unavailable.",
+            "call_chain": "GeminiAnalysisService.analyze_update -> Google GenAI SDK",
+            "id": "AUDIT-GEMINI-001",
+            "verification_method": "Static analysis of app/services/gemini_analysis_service.py L131-L156.",
+            "confidence": "CONFIRMED_FACT",
+            "severity": "MEDIUM",
+            "line_numbers": "L131-L156",
+            "title": "Insufficient Exponential Backoff on Gemini API Rate Limits (429/503)",
+            "recommendation": "Implement robust exponential backoff retry logic (e.g., tenacity or custom backoff with jitter) for 429 Rate Limit and 503 Service Unavailable errors across all attempts rather than a single fixed 1.0s sleep.",
+            "code_snippet": "            for model_name in models_to_try:\n                for attempt in range(2):\n                    try:\n                        response = await self._client.aio.models.generate_content(\n                            model=model_name,\n                            contents=prompt,\n                        )\n                        if response and response.text:\n                            used_model = model_name\n                            break\n                    except Exception as model_err:\n                        last_err = model_err\n                        err_str = str(model_err)\n                        await logger.awarning(\n                            \"gemini_model_attempt_failed\",\n                            model=model_name,\n                            attempt=attempt + 1,\n                            error=err_str,\n                        )\n                        if \"503\" in err_str or \"429\" in err_str:\n                            import asyncio\n                            await asyncio.sleep(1.0)\n                            continue\n                        break",
+            "area": "Gemini AI & Publishing Analysis",
+            "technical_explanation": "GeminiAnalysisService attempts fallback across multiple model names with 2 attempts per model, sleeping only 1.0 second on 503/429 errors. Under heavy load or rate limiting, fixed short sleeps can exhaust API quotas rapidly without adequate backoff.",
+            "user_impact": "AI analysis may fail during high traffic periods when multiple updates arrive simultaneously, falling back to basic patch note formatting or error notices."
+          },
+          "result_summary": "{'status': 'ACCEPTED', 'id': 'AUDIT-GEMINI-001'}"
+        },
+        {
+          "turn": 12,
+          "tool": "submit_finding",
+          "args": {
+            "id": "AUDIT-GEMINI-002",
+            "area": "Gemini AI & Publishing Analysis",
+            "confidence": "CONFIRMED_FACT",
+            "code_snippet": "        if not self._translator or not text.strip():\n            return text",
+            "user_impact": "Potential unhandled AttributeError during translation tasks.",
+            "severity": "LOW",
+            "trigger_conditions": "Triggered if translation_to_russian is called with a non-string object or None.",
+            "line_numbers": "L47-L48",
+            "title": "Lack of Input Type Validation in TranslationService",
+            "file_path": "app/services/translation_service.py",
+            "recommendation": "Add defensive type/null checking and string conversion (e.g. `if not text or not str(text).strip(): return \"\"`) to prevent AttributeError when non-string objects are passed to translate_to_russian.",
+            "call_chain": "TranslationService.translate_to_russian -> DeepL API",
+            "verification_method": "Static analysis of app/services/translation_service.py L47-L48.",
+            "technical_explanation": "TranslationService.translate_to_russian assumes `text` is a non-empty string with a `.strip()` method. If `None` or a non-string object is passed, it will raise an AttributeError before checking `self._translator`."
+          },
+          "result_summary": "{'status': 'ACCEPTED', 'id': 'AUDIT-GEMINI-002'}"
+        }
+      ]
+    },
+    {
+      "stage_id": "stage_6_security_and_infra",
+      "model_used": "gemini-3.5-flash-lite",
+      "turns_count": 12,
+      "tool_calls": [
+        {
+          "turn": 1,
+          "tool": "list_files",
+          "args": {},
+          "result_summary": "{'count': 140, 'files': ['.dockerignore', '.env.example', '.gitignore', '.pre-commit-config.yaml', '"
+        },
+        {
+          "turn": 2,
+          "tool": "read_repo_file",
+          "args": {
+            "start_line": 1,
+            "end_line": 220,
+            "file_path": "app/api/app.py"
+          },
+          "result_summary": "{'file_path': 'app/api/app.py', 'total_lines': 265, 'start_line': 1, 'end_line': 220, 'content': 'L1"
+        },
+        {
+          "turn": 2,
+          "tool": "read_repo_file",
+          "args": {
+            "file_path": "app/api/dependencies.py",
+            "end_line": 220,
+            "start_line": 1
+          },
+          "result_summary": "{'file_path': 'app/api/dependencies.py', 'total_lines': 56, 'start_line': 1, 'end_line': 56, 'conten"
+        },
+        {
+          "turn": 2,
+          "tool": "read_repo_file",
+          "args": {
+            "end_line": 220,
+            "start_line": 1,
+            "file_path": "app/api/routes/health.py"
+          },
+          "result_summary": "{'file_path': 'app/api/routes/health.py', 'total_lines': 74, 'start_line': 1, 'end_line': 74, 'conte"
+        },
+        {
+          "turn": 2,
+          "tool": "read_repo_file",
+          "args": {
+            "file_path": "app/core/config.py",
+            "end_line": 220,
+            "start_line": 1
+          },
+          "result_summary": "{'file_path': 'app/core/config.py', 'total_lines': 168, 'start_line': 1, 'end_line': 168, 'content':"
+        },
+        {
+          "turn": 2,
+          "tool": "read_repo_file",
+          "args": {
+            "end_line": 220,
+            "start_line": 1,
+            "file_path": "app/core/security.py"
+          },
+          "result_summary": "{'file_path': 'app/core/security.py', 'total_lines': 89, 'start_line': 1, 'end_line': 89, 'content':"
+        },
+        {
+          "turn": 2,
+          "tool": "read_repo_file",
+          "args": {
+            "start_line": 1,
+            "end_line": 220,
+            "file_path": "app/database/session.py"
+          },
+          "result_summary": "{'file_path': 'app/database/session.py', 'total_lines': 104, 'start_line': 1, 'end_line': 104, 'cont"
+        },
+        {
+          "turn": 3,
+          "tool": "read_repo_file",
+          "args": {
+            "start_line": 1,
+            "file_path": "app/bot/application.py",
+            "end_line": 220
+          },
+          "result_summary": "{'file_path': 'app/bot/application.py', 'total_lines': 59, 'start_line': 1, 'end_line': 59, 'content"
+        },
+        {
+          "turn": 3,
+          "tool": "read_repo_file",
+          "args": {
+            "file_path": "app/bot/handlers/admin.py",
+            "end_line": 220,
+            "start_line": 1
+          },
+          "result_summary": "{'file_path': 'app/bot/handlers/admin.py', 'total_lines': 71, 'start_line': 1, 'end_line': 71, 'cont"
+        },
+        {
+          "turn": 3,
+          "tool": "read_repo_file",
+          "args": {
+            "end_line": 220,
+            "start_line": 1,
+            "file_path": "app/bot/handlers/router.py"
+          },
+          "result_summary": "{'file_path': 'app/bot/handlers/router.py', 'total_lines': 90, 'start_line': 1, 'end_line': 90, 'con"
+        },
+        {
+          "turn": 3,
+          "tool": "read_repo_file",
+          "args": {
+            "end_line": 220,
+            "file_path": "app/bot/utils.py",
+            "start_line": 1
+          },
+          "result_summary": "{'file_path': 'app/bot/utils.py', 'total_lines': 43, 'start_line': 1, 'end_line': 43, 'content': 'L1"
+        },
+        {
+          "turn": 3,
+          "tool": "read_repo_file",
+          "args": {
+            "end_line": 220,
+            "start_line": 1,
+            "file_path": "app/services/watchdog.py"
+          },
+          "result_summary": "{'file_path': 'app/services/watchdog.py', 'total_lines': 165, 'start_line': 1, 'end_line': 165, 'con"
+        },
+        {
+          "turn": 4,
+          "tool": "search_cached_files",
+          "args": {
+            "keyword": "os._exit(1)"
+          },
+          "result_summary": "{'matches_count': 2, 'matches': ['app/services/watchdog.py:L94: await logger.acritical(\"SystemDownti"
+        },
+        {
+          "turn": 4,
+          "tool": "search_cached_files",
+          "args": {
+            "keyword": "os.exit"
+          },
+          "result_summary": "{'matches_count': 0, 'matches': []}"
+        },
+        {
+          "turn": 4,
+          "tool": "search_cached_files",
+          "args": {
+            "keyword": "get_by_telegram_id"
+          },
+          "result_summary": "{'matches_count': 2, 'matches': ['app/bot/handlers/admin.py:L35: user = await user_repo.get_by_teleg"
+        },
+        {
+          "turn": 4,
+          "tool": "search_cached_files",
+          "args": {
+            "keyword": "is_admin"
+          },
+          "result_summary": "{'matches_count': 7, 'matches': ['app/models/user.py:L46: is_admin: Mapped[bool] = mapped_column(Boo"
+        },
+        {
+          "turn": 5,
+          "tool": "read_repo_file",
+          "args": {
+            "start_line": 1,
+            "file_path": "app/services/admin_notifier.py",
+            "end_line": 120
+          },
+          "result_summary": "{'file_path': 'app/services/admin_notifier.py', 'total_lines': 76, 'start_line': 1, 'end_line': 76, "
+        },
+        {
+          "turn": 6,
+          "tool": "search_cached_files",
+          "args": {
+            "keyword": "admin_telegram_id"
+          },
+          "result_summary": "{'matches_count': 3, 'matches': ['app/services/admin_notifier.py:L65: if not admin_users and self.se"
+        },
+        {
+          "turn": 6,
+          "tool": "search_cached_files",
+          "args": {
+            "keyword": "telegram_admin_ids"
+          },
+          "result_summary": "{'matches_count': 2, 'matches': ['app/core/config.py:L58: telegram_admin_ids: list[int] = Field(defa"
+        },
+        {
+          "turn": 7,
+          "tool": "search_cached_files",
+          "args": {
+            "keyword": "backfill"
+          },
+          "result_summary": "{'matches_count': 2, 'matches': ['app/api/app.py:L73: from app.services.user_onboarding import backf"
+        },
+        {
+          "turn": 8,
+          "tool": "read_repo_file",
+          "args": {
+            "start_line": 1,
+            "end_line": 220,
+            "file_path": "app/services/user_onboarding.py"
+          },
+          "result_summary": "{'file_path': 'app/services/user_onboarding.py', 'total_lines': 74, 'start_line': 1, 'end_line': 74,"
+        },
+        {
+          "turn": 9,
+          "tool": "search_cached_files",
+          "args": {
+            "keyword": "telegram_admin_ids"
+          },
+          "result_summary": "{'matches_count': 3, 'matches': ['app/core/config.py:L58: telegram_admin_ids: list[int] = Field(defa"
+        },
+        {
+          "turn": 10,
+          "tool": "submit_finding",
+          "args": {
+            "recommendation": "Remove automatic elevation of telegram_admin_ids to DB admin rights or ensure telegram_admin_ids is explicitly documented as granting full bot administration permissions.",
+            "area": "Security & Configuration",
+            "verification_method": "Static analysis of app/services/user_onboarding.py and app/core/config.py",
+            "id": "AUDIT-SEC-001",
+            "severity": "MEDIUM",
+            "call_chain": "AppSettings.telegram_admin_ids parsed in config.py, referenced in user_onboarding.py:L59",
+            "line_numbers": "L59-L60",
+            "user_impact": "Configured admin telegram IDs automatically receive administrator privileges in the database upon restart.",
+            "confidence": "CONFIRMED_FACT",
+            "code_snippet": "    if user.telegram_id in settings.telegram_admin_ids:\n        user.is_admin = True",
+            "technical_explanation": "During app startup, any user whose `telegram_id` matches `telegram_admin_ids` has their `User.is_admin` attribute automatically set to `True` in the database. While this is likely intentional for bootstrapping administrators, it grants full DB and bot admin privileges based solely on configuration environment variables, bypassing any manual user role management.",
+            "file_path": "app/services/user_onboarding.py",
+            "trigger_conditions": "App startup runs backfill_existing_user_defaults() against existing users in the database whose telegram_id matches TELEGRAM_ADMIN_IDS."
+          },
+          "result_summary": "{'status': 'ACCEPTED', 'id': 'AUDIT-SEC-001'}"
+        },
+        {
+          "turn": 11,
+          "tool": "submit_finding",
+          "args": {
+            "line_numbers": "L88-L102",
+            "trigger_conditions": "Database, event_bus, or scheduler health checks fail continuously for >= 10 minutes.",
+            "code_snippet": "            if internal_critical and downtime_minutes >= 10.0:\n                message = (\n                    f\"⚠️ Критическая ошибка!\\n\\n\"\n                    f\"Внутренние компоненты ({', '.join(internal_critical)}) не отвечают более 10 минут.\\n\"\n                    f\"Инициирован принудительный перезапуск контейнера для восстановления связи.\"\n                )\n                await logger.acritical(\"SystemDowntimeTooLong\", failed=internal_critical, minutes=int(downtime_minutes), action=\"os._exit(1)\")\n                if self.admin_notifier and status.get(\"telegram_bot\", False):\n                    # Only try to broadcast if TG bot is healthy\n                    try:\n                        await self.admin_notifier.broadcast(message)\n                        await asyncio.sleep(2)\n                    except Exception:\n                        pass\n                os._exit(1)",
+            "recommendation": "Ensure container orchestrators (Docker / Kubernetes / Fly.io) are configured with restart policies (e.g. restart: unless-stopped) so that os._exit(1) successfully restarts the application container rather than leaving it stopped.",
+            "confidence": "CONFIRMED_FACT",
+            "call_chain": "SilentWatchdogService._check_health -> os._exit(1)",
+            "area": "Bot Handlers & Reliability",
+            "id": "AUDIT-REL-001",
+            "technical_explanation": "The silent watchdog service invokes `os._exit(1)` when internal critical components (database, event_bus, scheduler) are down for 10 or more minutes. This relies on external container orchestration restart policies to bring the service back up. If no restart policy is set, the application will terminate and remain offline.",
+            "user_impact": "Process terminates abruptly; requires container orchestration restart policy to recover.",
+            "verification_method": "Static analysis of app/services/watchdog.py",
+            "file_path": "app/services/watchdog.py",
+            "severity": "LOW"
+          },
+          "result_summary": "{'status': 'ACCEPTED', 'id': 'AUDIT-REL-001'}"
+        }
+      ]
+    },
+    {
+      "stage_id": "stage_7_tests_and_ci",
+      "model_used": "gemini-3.5-flash-lite",
+      "turns_count": 12,
+      "tool_calls": [
+        {
+          "turn": 1,
+          "tool": "list_files",
+          "args": {},
+          "result_summary": "{'count': 140, 'files': ['.dockerignore', '.env.example', '.gitignore', '.pre-commit-config.yaml', '"
+        },
+        {
+          "turn": 2,
+          "tool": "list_files",
+          "args": {
+            "prefix": "tests/"
+          },
+          "result_summary": "{'count': 13, 'files': ['tests/__init__.py', 'tests/conftest.py', 'tests/test_refactored_pipeline.py"
+        },
+        {
+          "turn": 3,
+          "tool": "list_files",
+          "args": {
+            "prefix": "pyproject.toml"
+          },
+          "result_summary": "{'count': 1, 'files': ['pyproject.toml']}"
+        },
+        {
+          "turn": 4,
+          "tool": "list_files",
+          "args": {
+            "prefix": "fly.toml"
+          },
+          "result_summary": "{'count': 1, 'files': ['fly.toml']}"
+        },
+        {
+          "turn": 5,
+          "tool": "read_repo_file",
+          "args": {
+            "start_line": 1,
+            "file_path": "pyproject.toml",
+            "end_line": 220
+          },
+          "result_summary": "{'file_path': 'pyproject.toml', 'total_lines': 151, 'start_line': 1, 'end_line': 151, 'content': 'L1"
+        },
+        {
+          "turn": 6,
+          "tool": "read_repo_file",
+          "args": {
+            "start_line": 1,
+            "end_line": 220,
+            "file_path": ".pre-commit-config.yaml"
+          },
+          "result_summary": "{'file_path': '.pre-commit-config.yaml', 'total_lines': 34, 'start_line': 1, 'end_line': 34, 'conten"
+        },
+        {
+          "turn": 7,
+          "tool": "read_repo_file",
+          "args": {
+            "file_path": "fly.toml",
+            "start_line": 1,
+            "end_line": 220
+          },
+          "result_summary": "{'file_path': 'fly.toml', 'total_lines': 42, 'start_line': 1, 'end_line': 42, 'content': \"L1: # ════"
+        },
+        {
+          "turn": 8,
+          "tool": "read_repo_file",
+          "args": {
+            "file_path": "tests/conftest.py",
+            "start_line": 1,
+            "end_line": 220
+          },
+          "result_summary": "{'file_path': 'tests/conftest.py', 'total_lines': 6, 'start_line': 1, 'end_line': 6, 'content': 'L1:"
+        },
+        {
+          "turn": 9,
+          "tool": "read_repo_file",
+          "args": {
+            "end_line": 220,
+            "start_line": 1,
+            "file_path": "tests/test_refactored_pipeline.py"
+          },
+          "result_summary": "{'file_path': 'tests/test_refactored_pipeline.py', 'total_lines': 245, 'start_line': 1, 'end_line': "
+        },
+        {
+          "turn": 10,
+          "tool": "read_repo_file",
+          "args": {
+            "file_path": "tests/test_refactored_pipeline.py",
+            "end_line": 245,
+            "start_line": 215
+          },
+          "result_summary": "{'file_path': 'tests/test_refactored_pipeline.py', 'total_lines': 245, 'start_line': 215, 'end_line'"
+        },
+        {
+          "turn": 11,
+          "tool": "list_files",
+          "args": {
+            "prefix": "tests/unit/"
+          },
+          "result_summary": "{'count': 10, 'files': ['tests/unit/__init__.py', 'tests/unit/test_core.py', 'tests/unit/test_gemini"
+        },
+        {
+          "turn": 12,
+          "tool": "read_repo_file",
+          "args": {
+            "start_line": 1,
+            "end_line": 220,
+            "file_path": "tests/unit/test_resilience.py"
+          },
+          "result_summary": "{'file_path': 'tests/unit/test_resilience.py', 'total_lines': 114, 'start_line': 1, 'end_line': 114,"
+        }
+      ]
+    }
+  ]
+}

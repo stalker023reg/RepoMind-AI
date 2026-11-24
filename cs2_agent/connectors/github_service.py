@@ -157,6 +157,44 @@ class GitHubService:
         )
         return resp.text
 
+    async def get_repo_tree(
+        self,
+        repo: str = "stalker023reg/cs2-instant-alert",
+        ref: str = "main",
+    ) -> list[dict[str, Any]]:
+        """Fetch recursive repository file tree via GitHub Git Trees API."""
+        url = f"{self.base_url}/repos/{repo}/git/trees/{ref}"
+        resp = await self.client.get(url, params={"recursive": "1"})
+        data = resp.json()
+        return [item for item in data.get("tree", []) if item.get("type") == "blob"]
+
+    async def get_file_lines(
+        self,
+        path: str,
+        repo: str = "stalker023reg/cs2-instant-alert",
+        ref: str = "main",
+        start_line: int = 1,
+        end_line: int = 250,
+    ) -> dict[str, Any]:
+        """Fetch raw file content and return numbered line slice."""
+        raw = await self.get_raw_file(path=path, ref=ref, repo=repo)
+        all_lines = raw.splitlines()
+        total_lines = len(all_lines)
+        start_idx = max(0, start_line - 1)
+        end_idx = min(total_lines, end_line)
+        numbered = [
+            f"L{idx + 1}: {all_lines[idx]}"
+            for idx in range(start_idx, end_idx)
+        ]
+        return {
+            "path": path,
+            "total_lines": total_lines,
+            "start_line": start_idx + 1,
+            "end_line": end_idx,
+            "content": "\n".join(numbered),
+            "raw_content": raw,
+        }
+
     @staticmethod
     def parse_steam_inf(content: str) -> SteamInfVersion:
         """Parse raw steam.inf content into structured version info."""

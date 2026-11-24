@@ -65,6 +65,10 @@
   - [x] Analyzed depot tracking logic: eliminated false positive warnings for `tracked_depots` (reclassified as INFO cleanup, proving runtime PICS tracks all client depots).
   - [x] Identified real production defect: `determine_criticality()` hardcoded to `False`, breaking user Quiet Hours (DND) bypass and channel escalation.
   - [x] Executed live in Sprite: `cs2-agent check-compatibility --commit 10495120218488f938b2ad7b574b314f87b6e10c` $\to$ [docs/evidence/COMPATIBILITY_10495120.md](docs/evidence/COMPATIBILITY_10495120.md).
+- [x] **Task 2.2: Full 7-Stage Static Audit of CS2 Instant Alert**
+  - [x] Extended `GitHubService` (`get_repo_tree`, `get_file_lines`) and built `cs2_agent/audit/` (`AutonomousBotAuditor`, `AuditEvidenceValidator`, SQLite persistence).
+  - [x] Executed full 7-stage audit live inside Fly.io Sprite via GitHub & Gemini Connectors (`BOT_AUDIT_20261124_193646`).
+  - [x] Produced verified reports: [reports/BOT_AUDIT_REPORT_2026-11-24.md](reports/BOT_AUDIT_REPORT_2026-11-24.md) and [reports/BOT_AUDIT_FINDINGS_2026-11-24.json](reports/BOT_AUDIT_FINDINGS_2026-11-24.json).
 
 ---
 
