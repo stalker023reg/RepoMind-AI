@@ -1,0 +1,1 @@
+"""Sprites Connectors integration package."""

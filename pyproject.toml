@@ -1,0 +1,38 @@
+[project]
+name = "cs2-intelligence-agent"
+version = "0.1.0"
+description = "Autonomous AI Game Intelligence Agent for Counter-Strike 2 running on Fly.io Sprites"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "stalker023reg" }]
+
+dependencies = [
+    "httpx>=0.27.0,<1.0",
+    "pydantic>=2.9.0,<3.0",
+    "pydantic-settings>=2.5.0,<3.0",
+    "structlog>=24.4.0,<26.0",
+    "click>=8.1.0,<9.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0,<9.0",
+    "pytest-asyncio>=0.24.0,<1.0",
+    "ruff>=0.7.0,<1.0",
+]
+
+[project.scripts]
+cs2-agent = "cs2_agent.cli:main"
+
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["cs2_agent*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
