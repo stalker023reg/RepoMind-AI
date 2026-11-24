@@ -115,20 +115,30 @@ In your Fly.io Organization Dashboard:
 # 1. Create the Sprite
 sprites create cs2-intelligence-agent
 
-# 2. Attach or run interactive shell
-sprites attach cs2-intelligence-agent
-
-# 3. Inside the Sprite: clone and run pre-flight check
-git clone https://github.com/stalker023reg/cs2-intelligence-agent.git
-cd cs2-intelligence-agent
+# 2. Inside the Sprite: install package
+cd /home/sprite/cs2-intelligence-agent
 pip install -e .
 
-# 4. Verify tokenless Sprites Connectors connectivity
+# 3. Verify tokenless Sprites Connectors connectivity
 cs2-agent preflight
 
-# 5. Run autonomous game investigation
-cs2-agent investigate --latest
+# 4. Run autonomous game investigation via dynamic Gemini Function Calling
+cs2-agent investigate --commit 10495120218488f938b2ad7b574b314f87b6e10c
+
+# 5. Run ecosystem compatibility audit against cs2-instant-alert
+cs2-agent check-compatibility --commit 10495120218488f938b2ad7b574b314f87b6e10c
+
+# 6. Run full test suite (20 tests passed inside Sprite)
+python3 -m pytest tests -v
 ```
+
+---
+
+## 🔬 Evidence Dossiers & Audit Artifacts
+
+- **Autonomous Game Update Dossier:** [docs/evidence/INVESTIGATION_10495120.md](docs/evidence/INVESTIGATION_10495120.md) (with strict epistemic separation).
+- **Gemini Function Calling Audit Log:** [docs/evidence/FUNCTION_CALLING_LOG_10495120.json](docs/evidence/FUNCTION_CALLING_LOG_10495120.json) (live 6-turn trace).
+- **Bot Compatibility Audit Report:** [docs/evidence/COMPATIBILITY_10495120.md](docs/evidence/COMPATIBILITY_10495120.md) (analysis of `determine_criticality` and `tracked_depots`).
 
 ---
 

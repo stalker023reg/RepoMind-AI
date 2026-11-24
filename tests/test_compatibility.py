@@ -9,7 +9,7 @@ from cs2_agent.connectors.github_service import CommitDetail, CommitFileInfo, St
 async def test_compatibility_checker_depot_detection():
     checker = BotCompatibilityChecker()
 
-    # Commit with untracked depot 730 and completely unknown depot 999999
+    # Commit with client depot 730 (omitted from cs2.toml) and completely unknown depot 999999
     files = [
         CommitFileInfo(filename="manifests/manifest_730.txt", status="modified", patch="+manifest line"),
         CommitFileInfo(filename="manifests/manifest_999999.txt", status="added", patch="+manifest line"),
@@ -23,10 +23,41 @@ async def test_compatibility_checker_depot_detection():
 
     report = await checker.audit_commit(commit)
 
-    depot_findings = [f for f in report.findings if "Depot" in f.category]
-    assert len(depot_findings) >= 2
-    assert any("730" in f.finding for f in depot_findings)
-    assert any("999999" in f.finding for f in depot_findings)
+    # Depot 730 should be INFO (no false warning), Depot 999999 should be WARNING
+    depot_730_finding = next((f for f in report.findings if "730" in f.finding), None)
+    depot_unknown_finding = next((f for f in report.findings if "999999" in f.finding), None)
+
+    assert depot_730_finding is not None
+    assert depot_730_finding.severity == AuditSeverity.INFO
+    assert "CS2_DEPOT_NAMES" in depot_730_finding.recommendation
+
+    assert depot_unknown_finding is not None
+    assert depot_unknown_finding.severity == AuditSeverity.WARNING
+
+
+@pytest.mark.asyncio
+async def test_compatibility_checker_criticality_defect():
+    checker = BotCompatibilityChecker()
+
+    # Commit with client binary depot 733 and schema modification
+    files = [
+        CommitFileInfo(filename="manifests/manifest_733.txt", status="modified", patch="+binary update"),
+        CommitFileInfo(filename="DumpSource2/schemas/client/C_CSPlayerPawn.h", status="modified", patch="+field"),
+    ]
+    commit = CommitDetail(
+        sha="testsha_crit",
+        date="2026-11-24T12:00:00Z",
+        message="Binary update",
+        files=files,
+    )
+
+    report = await checker.audit_commit(commit)
+
+    crit_findings = [f for f in report.findings if "Criticality Defect" in f.category]
+    assert len(crit_findings) == 1
+    assert crit_findings[0].severity == AuditSeverity.WARNING
+    assert "determine_criticality" in crit_findings[0].finding
+    assert "quiet hours" in crit_findings[0].recommendation
 
 
 @pytest.mark.asyncio

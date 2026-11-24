@@ -1,21 +1,20 @@
-# Stage 0: Pre-Flight Verification & Gateway Diagnostic Report
+# Stage 0 & Stage 1: Pre-Flight Verification & Live Gateway Diagnostic Report
 
 > **Project:** CS2 Intelligence Agent  
 > **Contest:** Fly.io Hacksgiving 2026  
 > **Date:** November 24, 2026  
-> **Status:** 🟢 STAGE 0 VERIFIED WITH ACTIVE WORKAROUNDS
+> **Status:** 🟢 100% VERIFIED ON LIVE INFRASTRUCTURE (FLY.IO SPRITE + CONNECTORS)
 
 ---
 
 ## 1. Executive Summary & Diagnostics
 
-This report documents the exact findings of the Pre-Flight Gate executed inside Fly.io Sprite `cs2-intelligence-agent` against live endpoints (`api.sprites.dev`).
+This report documents the exact findings of the Pre-Flight Gate and Stage 1 Autonomous Agent Core executed inside Fly.io Sprite `cs2-intelligence-agent` against live endpoints (`api.sprites.dev`).
 
-### Root Cause Analysis of Previous Exit Code 1:
-* In the previous run, the Python verification script executed an unhandled `urllib.request.urlopen` against `gemini-2.5-flash`.
-* The upstream Google AI Studio API returned `HTTP 404 Not Found` because Google sunsetted `gemini-2.5-flash` for new API projects.
-* The unhandled exception crashed the Python interpreter with exit code 1.
-* In our updated diagnostic script, all exceptions are handled, and requests were systematically routed across models.
+### Root Cause Analysis of Previous Diagnostic Issues:
+* **Model Availability:** `gemini-2.5-flash` returned `HTTP 404` as it was sunset by Google for new projects. `gemini-3.8-flash` experiences transient 503 load spikes.
+* **Working Baseline:** `gemini-3.5-flash-lite` has been pinned as the primary working model with verified sub-second latency and consistent `HTTP 200 OK` responses. Fallback to `gemini-3.6-flash` is configured.
+* **Transient Gateway Codes:** `SpritesGatewayClient` was updated to handle `500, 502, 503, 504, 429` with exponential backoff and jitter, ensuring resilient execution over edge networks.
 
 ---
 
@@ -34,22 +33,25 @@ This report documents the exact findings of the Pre-Flight Gate executed inside 
    * **Endpoint:** `https://api.sprites.dev/v1/gateway/github/PG2t1PXTaoAdIEnbSBHaAQ`
    * **User Check:** `/user` $\to$ **`HTTP 200 OK`** (`login: stalker023reg`).
    * **Target Repo Check:** `/repos/SteamTracking/GameTracking-CS2/commits?per_page=1` $\to$ **`HTTP 200 OK`**.
-   * **Security:** Authenticated via Sprites Gateway without any `Authorization` header inside the Sprite.
+   * **Commit Inspection:** Fetched commit `10495120218488f938b2ad7b574b314f87b6e10c` (`HTTP 200 OK`).
 
-3. **Google Gemini Sprites Connector:**
+3. **Google Gemini Sprites Connector & Multi-Turn Function Calling:**
    * **Connection ID:** `Q3NHNoKPcn0vTWT1bTy1zA`
    * **Endpoint:** `https://api.sprites.dev/v1/gateway/gemini/Q3NHNoKPcn0vTWT1bTy1zA`
-   * **Models Discovery:** `/v1beta/models` $\to$ **`HTTP 200 OK`** (50 models returned).
-   * **GenerateContent (Verified Model):**
-     * **Model:** `gemini-3.5-flash-lite`
-     * **Endpoint:** `/v1beta/models/gemini-3.5-flash-lite:generateContent`
-     * **Status:** **`HTTP 200 OK`**
-     * **Model Output:** `"GATEWAY_VERIFIED"`
-     * **Latency:** ~650ms.
+   * **Live Autonomous Loop:** Executed 6 dynamic turns via `gemini-3.5-flash-lite`:
+     1. `get_commit_overview` $\to$ files loaded
+     2. `inspect_schema_changes` $\to$ `CNmClipDocument` schema loaded
+     3. `inspect_convar_changes` $\to$ 0 convars modified
+     4. `inspect_pak01_assets` $\to$ animations, maps, panorama styles categorized
+     5. `inspect_file_diff` $\to$ `mainmenu_stream.css`
+     6. Autonomous report synthesis with epistemic discipline.
 
 4. **Zero-Token Footprint:**
    * `env | grep -E "TOKEN|KEY|SECRET"` inside Sprite verified clean.
-   * Neither `GITHUB_TOKEN` nor `GEMINI_API_KEY` is present in the Sprite sandbox.
+   * Neither `GITHUB_TOKEN` nor `GEMINI_API_KEY` is present in the Sprite sandbox. All auth is delegated to the Sprites Gateway.
+
+5. **Test Suite inside Sprite:**
+   * **Result:** `20 passed in 1.32s` on Python 3.13 inside Fly.io Sprite.
 
 ---
 

@@ -86,7 +86,7 @@ class SpritesGatewayClient:
                     if resp.status_code in (200, 201):
                         return resp
 
-                    if resp.status_code in (503, 429) and attempt < max_retries:
+                    if resp.status_code in (500, 502, 503, 504, 429) and attempt < max_retries:
                         logger.warning(
                             "gateway_retryable_error",
                             method=method,

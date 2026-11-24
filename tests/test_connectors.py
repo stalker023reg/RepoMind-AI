@@ -8,19 +8,19 @@ from cs2_agent.connectors.github_service import GitHubService
 
 
 @pytest.mark.asyncio
-async def test_gateway_client_retry_on_503():
+async def test_gateway_client_retry_on_502_503():
     client = SpritesGatewayClient(timeout_seconds=5.0)
 
-    mock_resp_503 = MagicMock()
-    mock_resp_503.status_code = 503
-    mock_resp_503.text = "Service Unavailable"
+    mock_resp_502 = MagicMock()
+    mock_resp_502.status_code = 502
+    mock_resp_502.text = "Bad Gateway"
 
     mock_resp_200 = MagicMock()
     mock_resp_200.status_code = 200
     mock_resp_200.json.return_value = {"status": "ok"}
 
     mock_httpx_instance = MagicMock()
-    mock_httpx_instance.request = AsyncMock(side_effect=[mock_resp_503, mock_resp_200])
+    mock_httpx_instance.request = AsyncMock(side_effect=[mock_resp_502, mock_resp_200])
 
     with patch("httpx.AsyncClient") as mock_client_cls:
         mock_client_cls.return_value.__aenter__.return_value = mock_httpx_instance

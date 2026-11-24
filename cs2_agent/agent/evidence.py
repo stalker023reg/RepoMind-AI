@@ -27,6 +27,13 @@ class ImpactSeverity(str, Enum):
     INFO = "INFO"
 
 
+class EpistemicStatus(str, Enum):
+    CONFIRMED_FACT = "CONFIRMED_FACT"              # Direct git diff line match
+    TECHNICAL_INFERENCE = "TECHNICAL_INFERENCE"    # Direct C++ schema / asset type deduction
+    HYPOTHESIZED_IMPACT = "HYPOTHESIZED_IMPACT"    # Hypothesized gameplay / meta effect (unverified)
+    UNCONFIRMED_SPECULATION = "UNCONFIRMED_SPECULATION" # Third-party / community tooling speculation
+
+
 @dataclass
 class EvidenceItem:
     """An individual verified change claim backed by exact git diff line evidence."""
@@ -40,6 +47,7 @@ class EvidenceItem:
     evidence_hash: str = ""
     is_verified: bool = True
     verification_error: str | None = None
+    epistemic_status: EpistemicStatus = EpistemicStatus.CONFIRMED_FACT
 
     def __post_init__(self) -> None:
         if not self.evidence_hash:
@@ -150,6 +158,7 @@ class EvidenceDossier:
             for item in items:
                 lines.extend([
                     f"- **[{item.severity.value}]** {item.finding}",
+                    f"  - **Epistemic Status:** `{item.epistemic_status.value}`",
                     f"  - **File:** `{item.file_path}`",
                     f"  - **Impact:** {item.impact_description}",
                     f"  - **Evidence Hash:** `{item.evidence_hash}`",

@@ -118,6 +118,10 @@ class BotCompatibilityChecker:
         prompt_findings = self._check_prompt_relevance(commit)
         findings.extend(prompt_findings)
 
+        # 6. Criticality Determination Audit (Developer Intelligence)
+        criticality_findings = self._check_criticality_logic(commit)
+        findings.extend(criticality_findings)
+
         # Determine overall severity
         has_breaking = any(f.severity == AuditSeverity.BREAKING for f in findings)
         has_warning = any(f.severity == AuditSeverity.WARNING for f in findings)
@@ -150,22 +154,24 @@ class BotCompatibilityChecker:
                 continue
             depot_id = int(match.group(1))
 
-            # Check if depot is untracked in cs2.toml
-            if depot_id in self.KNOWN_CLIENT_DEPOTS and depot_id not in self.TRACKED_DEPOTS_TOML:
-                findings.append(
-                    CompatibilityFinding(
-                        category="Depot Tracking",
-                        severity=AuditSeverity.WARNING,
-                        affected_file="config/games/cs2.toml",
-                        affected_lines="Lines 26-28 ([depot] tracked_depots)",
-                        finding=f"Client depot {depot_id} is updated in GameTracking but missing from tracked_depots",
-                        evidence=f"File manifests/manifest_{depot_id}.txt modified in update.",
-                        recommendation=(
-                            f"Consider adding {depot_id} to `tracked_depots = {self.TRACKED_DEPOTS_TOML}` "
-                            f"in `config/games/cs2.toml` if updates to this depot should trigger fast alerts."
-                        ),
+            # Check if depot is recognized client depot
+            if depot_id in self.KNOWN_CLIENT_DEPOTS:
+                if depot_id not in self.TRACKED_DEPOTS_TOML:
+                    # Note: Runtime code does NOT use tracked_depots as a filter; it's a dead/incomplete config setting
+                    findings.append(
+                        CompatibilityFinding(
+                            category="Configuration Cleanup",
+                            severity=AuditSeverity.INFO,
+                            affected_file="config/games/cs2.toml",
+                            affected_lines="Lines 26-28 ([depot] tracked_depots)",
+                            finding=f"Depot {depot_id} is recognized in app/utils/depot_filter.py but omitted from config/games/cs2.toml",
+                            evidence=f"Manifest modified: {mf}. Runtime PICS monitor tracks all depots, but cs2.toml only lists {self.TRACKED_DEPOTS_TOML}.",
+                            recommendation=(
+                                f"No functional impact (runtime monitors all manifests via PICS and CS2_DEPOT_NAMES). "
+                                f"Optionally sync `tracked_depots = {sorted(list(self.KNOWN_CLIENT_DEPOTS))}` in `config/games/cs2.toml` for documentation consistency."
+                            ),
+                        )
                     )
-                )
 
             # Check if completely unknown depot appeared
             if (
@@ -313,6 +319,34 @@ class BotCompatibilityChecker:
                     recommendation=(
                         "Prompt in `gemini_analysis_service.py` is well-configured: its rule 6 ('In Development') "
                         "correctly identifies de_cbble as an unreleased map rework under development."
+                    ),
+                )
+            )
+        return findings
+
+    def _check_criticality_logic(self, commit: CommitDetail) -> list[CompatibilityFinding]:
+        """Audit production determine_criticality() implementation against update contents."""
+        findings: list[CompatibilityFinding] = []
+        has_binary_depot = any("manifest_733" in f.filename or "manifest_734" in f.filename for f in commit.files)
+        has_schema = any("schemas/" in f.filename for f in commit.files)
+
+        if has_binary_depot or has_schema:
+            findings.append(
+                CompatibilityFinding(
+                    category="Developer Intelligence / Criticality Defect",
+                    severity=AuditSeverity.WARNING,
+                    affected_file="app/utils/depot_filter.py",
+                    affected_lines="Lines 95-97 (determine_criticality)",
+                    finding="Production determine_criticality() is hardcoded to return False, disabling critical notification paths",
+                    evidence=(
+                        f"Update contains critical engine changes (Binary depots 733/734: {has_binary_depot}, Schemas: {has_schema}), "
+                        "yet app/utils/depot_filter.py hardcodes: return False, 'Обновление'."
+                    ),
+                    recommendation=(
+                        "DOWNSTREAM CRITICAL IMPACT: "
+                        "1) In `app/notifications/manager.py` (lines 67-74), updates are skipped during user quiet hours (DND) unless is_critical is True; "
+                        "2) In `app/notifications/dispatcher.py` (lines 77-83), fallback notification channels (e.g. Pushover) are only escalated if is_critical is True. "
+                        "Implement actual criticality checks in `determine_criticality()` when binary depots or schemas change."
                     ),
                 )
             )

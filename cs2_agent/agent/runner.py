@@ -174,12 +174,16 @@ class AutonomousAgent:
         ]
 
         system_instruction = (
-            "You are an autonomous Counter-Strike 2 game intelligence agent. "
-            "Your task is to investigate a game update commit by actively using the provided tools. "
-            "First, inspect the commit overview. Then inspect relevant schemas, convars, or asset categories. "
-            "After collecting facts through tool calls, synthesize a final executive intelligence report covering: "
-            "1. 🎯 Gameplay & Esports Meta Impact, 2. ⚙️ Source 2 Engine & Network, 3. 🎨 Assets & Visuals, "
-            "4. ⚠️ Community Server & Modding Risks. Base all claims strictly on tool outputs."
+            "You are an autonomous Counter-Strike 2 game intelligence analyst. "
+            "You must maintain strict analytical rigor and epistemological discipline:\n"
+            "1. 📌 CONFIRMED FACTS: Exact file paths and diff lines present in the update.\n"
+            "2. ⚙️ TECHNICAL INFERENCE: Direct engine/asset pipeline deductions without speculation.\n"
+            "3. 💡 HYPOTHESIZED IMPACT: Potential gameplay or meta effects clearly marked as HYPOTHESIS.\n"
+            "4. ⚠️ UNCONFIRMED SPECULATION: Note that asset additions/modifications do NOT prove weapon balance changes, "
+            "and internal schema shifts do NOT automatically break Metamod/CounterStrikeSharp without verified hook offsets.\n\n"
+            "Procedure:\n"
+            "First call get_commit_overview. Then inspect schemas, convars, or pak01 assets. "
+            "Synthesize a final executive intelligence report strictly based on tool outputs."
         )
 
         initial_prompt = f"Autonomously investigate CS2 update commit {sha}. Use tools to inspect changes and produce a complete technical intelligence dossier."
@@ -190,7 +194,7 @@ class AutonomousAgent:
             tools=gemini_tools,
             tool_executor=tool_executor,
             system_instruction=system_instruction,
-            max_turns=5,
+            max_turns=6,
         )
 
         ai_summary = loop_result["text"]
@@ -200,6 +204,17 @@ class AutonomousAgent:
             turns=loop_result["turns_count"],
             tools_called=len(loop_result["tool_calls_executed"]),
         )
+
+        # Save function calling audit log
+        os.makedirs("docs/evidence", exist_ok=True)
+        audit_log_path = f"docs/evidence/FUNCTION_CALLING_LOG_{sha[:8]}.json"
+        with open(audit_log_path, "w", encoding="utf-8") as f:
+            json.dump({
+                "commit_sha": sha,
+                "model_used": model_used,
+                "turns_count": loop_result["turns_count"],
+                "tool_calls_executed": loop_result["tool_calls_executed"],
+            }, f, indent=2)
 
         # 6. Validate Evidence with EvidenceValidator (Zero Hallucination Guarantee)
         dossier = EvidenceDossier(

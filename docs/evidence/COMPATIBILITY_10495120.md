@@ -3,33 +3,33 @@
 - **Target Game Commit:** `10495120218488f938b2ad7b574b314f87b6e10c` (Version: `1.42.0.1`)
 - **Target Bot Repository:** `stalker023reg/cs2-instant-alert`
 - **Overall Audit Status:** **`WARNING`**
-- **Total Findings:** 5
+- **Total Findings:** 6
 
 ## 📋 Detailed Findings & Actionable Recommendations
 
-### ⚠️ Finding #1: [WARNING] Client depot 2347770 is updated in GameTracking but missing from tracked_depots
-- **Category:** `Depot Tracking`
+### ℹ️ Finding #1: [INFO] Depot 2347770 is recognized in app/utils/depot_filter.py but omitted from config/games/cs2.toml
+- **Category:** `Configuration Cleanup`
 - **Target File in cs2-instant-alert:** `config/games/cs2.toml` (Lines 26-28 ([depot] tracked_depots))
 - **Evidence from Game Update:**
-  > File manifests/manifest_2347770.txt modified in update.
+  > Manifest modified: manifests/manifest_2347770.txt. Runtime PICS monitor tracks all depots, but cs2.toml only lists [731, 2347771].
 - **Actionable Recommendation:**
-  Consider adding 2347770 to `tracked_depots = [731, 2347771]` in `config/games/cs2.toml` if updates to this depot should trigger fast alerts.
+  No functional impact (runtime monitors all manifests via PICS and CS2_DEPOT_NAMES). Optionally sync `tracked_depots = [730, 731, 733, 734, 2347770, 2347771]` in `config/games/cs2.toml` for documentation consistency.
 
-### ⚠️ Finding #2: [WARNING] Client depot 733 is updated in GameTracking but missing from tracked_depots
-- **Category:** `Depot Tracking`
+### ℹ️ Finding #2: [INFO] Depot 733 is recognized in app/utils/depot_filter.py but omitted from config/games/cs2.toml
+- **Category:** `Configuration Cleanup`
 - **Target File in cs2-instant-alert:** `config/games/cs2.toml` (Lines 26-28 ([depot] tracked_depots))
 - **Evidence from Game Update:**
-  > File manifests/manifest_733.txt modified in update.
+  > Manifest modified: manifests/manifest_733.txt. Runtime PICS monitor tracks all depots, but cs2.toml only lists [731, 2347771].
 - **Actionable Recommendation:**
-  Consider adding 733 to `tracked_depots = [731, 2347771]` in `config/games/cs2.toml` if updates to this depot should trigger fast alerts.
+  No functional impact (runtime monitors all manifests via PICS and CS2_DEPOT_NAMES). Optionally sync `tracked_depots = [730, 731, 733, 734, 2347770, 2347771]` in `config/games/cs2.toml` for documentation consistency.
 
-### ⚠️ Finding #3: [WARNING] Client depot 734 is updated in GameTracking but missing from tracked_depots
-- **Category:** `Depot Tracking`
+### ℹ️ Finding #3: [INFO] Depot 734 is recognized in app/utils/depot_filter.py but omitted from config/games/cs2.toml
+- **Category:** `Configuration Cleanup`
 - **Target File in cs2-instant-alert:** `config/games/cs2.toml` (Lines 26-28 ([depot] tracked_depots))
 - **Evidence from Game Update:**
-  > File manifests/manifest_734.txt modified in update.
+  > Manifest modified: manifests/manifest_734.txt. Runtime PICS monitor tracks all depots, but cs2.toml only lists [731, 2347771].
 - **Actionable Recommendation:**
-  Consider adding 734 to `tracked_depots = [731, 2347771]` in `config/games/cs2.toml` if updates to this depot should trigger fast alerts.
+  No functional impact (runtime monitors all manifests via PICS and CS2_DEPOT_NAMES). Optionally sync `tracked_depots = [730, 731, 733, 734, 2347770, 2347771]` in `config/games/cs2.toml` for documentation consistency.
 
 ### ℹ️ Finding #4: [INFO] 1 modified files fell into the generic catch-all group
 - **Category:** `Datamine Priority Patterns`
@@ -46,6 +46,14 @@
   > Modified schema headers: DumpSource2/schemas/animdoclib/CNmClipDocument.h, DumpSource2/schemas/animdoclib/CNmClipDocument__SpeedScale_t.h
 - **Actionable Recommendation:**
   Ensure Gemini analysis prompt continues to highlight player-facing schema changes while omitting raw C++ pointers and compiler metadata.
+
+### ⚠️ Finding #6: [WARNING] Production determine_criticality() is hardcoded to return False, disabling critical notification paths
+- **Category:** `Developer Intelligence / Criticality Defect`
+- **Target File in cs2-instant-alert:** `app/utils/depot_filter.py` (Lines 95-97 (determine_criticality))
+- **Evidence from Game Update:**
+  > Update contains critical engine changes (Binary depots 733/734: True, Schemas: True), yet app/utils/depot_filter.py hardcodes: return False, 'Обновление'.
+- **Actionable Recommendation:**
+  DOWNSTREAM CRITICAL IMPACT: 1) In `app/notifications/manager.py` (lines 67-74), updates are skipped during user quiet hours (DND) unless is_critical is True; 2) In `app/notifications/dispatcher.py` (lines 77-83), fallback notification channels (e.g. Pushover) are only escalated if is_critical is True. Implement actual criticality checks in `determine_criticality()` when binary depots or schemas change.
 
 ---
 _Generated autonomously by CS2 Intelligence Agent inside Fly.io Sprite. No changes were made to production code._

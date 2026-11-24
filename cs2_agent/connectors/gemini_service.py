@@ -181,7 +181,36 @@ class GeminiService:
                         "parts": response_parts,
                     })
 
-                # If reached max_turns without natural exit
+                # If reached max_turns without natural exit, synthesize final technical report
+                if not final_text and tool_calls_executed:
+                    logger.info("gemini_loop_synthesizing_final_report", turns=max_turns)
+                    contents.append({
+                        "role": "user",
+                        "parts": [{
+                            "text": (
+                                "You have completed your tool inspections. "
+                                "Now synthesize your final executive technical dossier covering:\n"
+                                "1. 📌 CONFIRMED FACTS: Exact files and diff lines.\n"
+                                "2. ⚙️ TECHNICAL INFERENCE: C++ schema and engine deductions.\n"
+                                "3. 💡 HYPOTHESIZED IMPACT: Gameplay effects (clearly marked as HYPOTHESIS).\n"
+                                "4. ⚠️ UNCONFIRMED SPECULATION: Note unverified community tooling risks.\n"
+                                "Base all statements strictly on the evidence gathered."
+                            )
+                        }],
+                    })
+                    synth_payload: dict[str, Any] = {
+                        "contents": contents,
+                        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 8192},
+                    }
+                    if system_instruction:
+                        synth_payload["systemInstruction"] = {"parts": [{"text": system_instruction}]}
+                    synth_resp = await self.client.post(url, json_data=synth_payload)
+                    synth_data = synth_resp.json()
+                    candidates = synth_data.get("candidates", [])
+                    if candidates:
+                        parts = candidates[0].get("content", {}).get("parts", [])
+                        final_text = "".join(p.get("text", "") for p in parts if "text" in p)
+
                 return {
                     "text": final_text.strip(),
                     "tool_calls_executed": tool_calls_executed,
