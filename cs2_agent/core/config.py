@@ -50,7 +50,7 @@ class AgentSettings(BaseSettings):
     )
 
     # Timeout settings
-    http_timeout_seconds: float = 30.0
+    http_timeout_seconds: float = 45.0
 
 
 settings = AgentSettings()

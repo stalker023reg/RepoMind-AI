@@ -106,20 +106,16 @@ class GeminiService:
                     "raw_response": data,
                 }
 
-            except SpritesGatewayError as e:
+            except Exception as e:
                 last_error = e
+                status_code = getattr(e, "status_code", 0)
                 logger.warning(
                     "gemini_model_failed_trying_fallback",
                     model=target_model,
-                    status=e.status_code,
+                    status=status_code,
                     error=str(e),
                 )
-                if e.status_code == 404:
-                    # Deprecated model, don't retry this model
-                    continue
-                if e.status_code in (503, 429):
-                    # Rate limit or high demand, move to next model
-                    continue
-                raise
+                # Continue trying the remaining fallback models in the list
+                continue
 
         raise SpritesGatewayError(f"All Gemini models failed. Last error: {last_error}")
