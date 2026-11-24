@@ -1,4 +1,4 @@
-"""Evidence Engine — guarantees every finding is backed by verified diff evidence."""
+"""Evidence Engine — validates that every finding is backed by verified diff evidence."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import hashlib
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import Enum
+from typing import Any
 
 
 class EvidenceCategory(str, Enum):
@@ -37,11 +38,70 @@ class EvidenceItem:
     diff_snippet: str
     commit_sha: str
     evidence_hash: str = ""
+    is_verified: bool = True
+    verification_error: str | None = None
 
     def __post_init__(self) -> None:
         if not self.evidence_hash:
             data = f"{self.commit_sha}:{self.file_path}:{self.finding}:{self.diff_snippet[:100]}"
             self.evidence_hash = hashlib.sha256(data.encode()).hexdigest()[:12]
+
+
+class EvidenceValidator:
+    """Validates that evidence claims correspond to real files and actual git diffs."""
+
+    @staticmethod
+    def validate_item(item: EvidenceItem, commit_files: list[Any]) -> bool:
+        """
+        Validate an evidence item against the commit's actual modified files:
+        1. File path must exist in the commit's modified file list.
+        2. Diff snippet lines must actually appear in the file's patch diff.
+        3. Commit SHA must not be empty.
+        """
+        if not item.commit_sha or not item.file_path:
+            item.is_verified = False
+            item.verification_error = "Missing commit SHA or file path"
+            return False
+
+        matching_file = next(
+            (f for f in commit_files if getattr(f, "filename", None) == item.file_path or (isinstance(f, dict) and f.get("filename") == item.file_path)),
+            None,
+        )
+
+        if not matching_file:
+            item.is_verified = False
+            item.verification_error = f"File '{item.file_path}' does not exist in commit modified files"
+            return False
+
+        patch_text = getattr(matching_file, "patch", "") if not isinstance(matching_file, dict) else matching_file.get("patch", "")
+
+        # Verify that snippet lines actually exist in the patch
+        if item.diff_snippet and patch_text:
+            snippet_lines = [
+                line.strip() for line in item.diff_snippet.splitlines()
+                if line.strip() and not line.strip().startswith(("---", "+++"))
+            ]
+            # At least the core snippet lines must be present in the file's patch
+            if snippet_lines:
+                matched_lines = sum(1 for line in snippet_lines if line in patch_text or line.lstrip("+- ").strip() in patch_text)
+                if matched_lines == 0:
+                    item.is_verified = False
+                    item.verification_error = "Diff snippet does not match actual patch content (potential hallucination)"
+                    return False
+
+        item.is_verified = True
+        item.verification_error = None
+        return True
+
+    @classmethod
+    def validate_dossier(cls, dossier: EvidenceDossier, commit_files: list[Any]) -> list[EvidenceItem]:
+        """Validate all items in a dossier, returning only verified items."""
+        verified: list[EvidenceItem] = []
+        for item in dossier.items:
+            if cls.validate_item(item, commit_files):
+                verified.append(item)
+        dossier.items = verified
+        return verified
 
 
 @dataclass
@@ -81,7 +141,6 @@ class EvidenceDossier:
             lines.append("_No technical changes recorded._")
             return "\n".join(lines)
 
-        # Group items by category
         by_cat: dict[EvidenceCategory, list[EvidenceItem]] = {}
         for item in self.items:
             by_cat.setdefault(item.category, []).append(item)

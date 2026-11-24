@@ -1,0 +1,1 @@
+"""Bot Compatibility Checker package."""

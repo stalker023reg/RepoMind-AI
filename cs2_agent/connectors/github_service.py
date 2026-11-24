@@ -39,7 +39,7 @@ class CommitDetail:
     sha: str
     message: str
     date: str
-    html_url: str
+    html_url: str = ""
     files: list[CommitFileInfo] = field(default_factory=list)
     steam_inf: SteamInfVersion | None = None
     total_files_count: int = 0
@@ -157,6 +157,22 @@ class GitHubService:
         )
         return resp.text
 
+    @staticmethod
+    def parse_steam_inf(content: str) -> SteamInfVersion:
+        """Parse raw steam.inf content into structured version info."""
+        client_v = re.search(r"ClientVersion=(\d+)", content)
+        server_v = re.search(r"ServerVersion=(\d+)", content)
+        patch_v = re.search(r"PatchVersion=([0-9\.]+)", content)
+        product = re.search(r"ProductName=([^\r\n]+)", content)
+
+        return SteamInfVersion(
+            client_version=client_v.group(1) if client_v else None,
+            server_version=server_v.group(1) if server_v else None,
+            patch_version=patch_v.group(1) if patch_v else None,
+            product_name=product.group(1) if product else None,
+            raw_content=content,
+        )
+
     async def _extract_steam_inf(
         self,
         files: list[CommitFileInfo],
@@ -189,15 +205,4 @@ class GitHubService:
         if not content:
             return None
 
-        client_v = re.search(r"ClientVersion=(\d+)", content)
-        server_v = re.search(r"ServerVersion=(\d+)", content)
-        patch_v = re.search(r"PatchVersion=([0-9\.]+)", content)
-        product = re.search(r"ProductName=([^\r\n]+)", content)
-
-        return SteamInfVersion(
-            client_version=client_v.group(1) if client_v else None,
-            server_version=server_v.group(1) if server_v else None,
-            patch_version=patch_v.group(1) if patch_v else None,
-            product_name=product.group(1) if product else None,
-            raw_content=content,
-        )
+        return self.parse_steam_inf(content)

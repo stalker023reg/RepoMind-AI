@@ -73,5 +73,39 @@ def investigate(commit: str | None) -> None:
     asyncio.run(_run())
 
 
+@main.command(name="check-compatibility")
+@click.option("--commit", "-c", default=None, help="Specific commit SHA to audit. If omitted, uses latest.")
+def check_compatibility(commit: str | None) -> None:
+    """Run compatibility audit of CS2 update against cs2-instant-alert."""
+    async def _run() -> None:
+        from cs2_agent.compatibility.checker import BotCompatibilityChecker
+        gh = GitHubService()
+        checker = BotCompatibilityChecker(github_service=gh)
+
+        target_sha = commit
+        if not target_sha:
+            commits = await gh.get_latest_commits(per_page=1)
+            if not commits:
+                click.echo("❌ No commits found in GameTracking-CS2")
+                return
+            target_sha = commits[0]["sha"]
+
+        click.echo(f"🛡️ Auditing commit {target_sha} against cs2-instant-alert baseline...")
+        commit_detail = await gh.get_commit(target_sha)
+        report = await checker.audit_commit(commit_detail)
+
+        click.echo("\n" + "=" * 60)
+        click.echo(f"✅ Compatibility Audit Completed for Commit: {report.commit_sha[:8]}")
+        click.echo(f"📦 Patch Version: {report.patch_version or 'N/A'}")
+        click.echo(f"🚨 Overall Status: {report.status.value}")
+        click.echo(f"🔍 Findings Count: {len(report.findings)}")
+        click.echo("=" * 60)
+        for i, f in enumerate(report.findings, 1):
+            click.echo(f"[{f.severity.value}] {f.finding} -> {f.affected_file}")
+        click.echo(f"\n📄 Full audit report saved to docs/evidence/COMPATIBILITY_{report.commit_sha[:8]}.md")
+
+    asyncio.run(_run())
+
+
 if __name__ == "__main__":
     main()
