@@ -29,6 +29,7 @@ htmlcov/
 sync_to_sprite.py
 run_sprite_commands.py
 docs/evidence/*testsha*.md
+reports/RAW_AGENT_AUDIT_TRACE*.json
 .env
 .venv
 env/

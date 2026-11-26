@@ -1,0 +1,1058 @@
+{
+  "repo": "colinhacks/zod",
+  "branch": "main",
+  "description": "TypeScript-first schema validation with static type inference",
+  "html_url": "https://github.com/colinhacks/zod",
+  "total_files": 746,
+  "tree_truncated": false,
+  "languages": [
+    {
+      "name": "TypeScript",
+      "file_count": 517,
+      "share_percent": 97.92,
+      "extensions": [
+        ".cts",
+        ".mts",
+        ".ts",
+        ".tsx"
+      ]
+    },
+    {
+      "name": "JavaScript",
+      "file_count": 9,
+      "share_percent": 1.7,
+      "extensions": [
+        ".cjs",
+        ".js",
+        ".mjs"
+      ]
+    },
+    {
+      "name": "Shell",
+      "file_count": 2,
+      "share_percent": 0.38,
+      "extensions": [
+        ".sh"
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "@arethetypeswrong/cli",
+      "specifier": "^0.17.4",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "@biomejs/biome",
+      "specifier": "^1.9.4",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "@seriousme/openapi-schema-validator",
+      "specifier": "2.9.0",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "@types/benchmark",
+      "specifier": "^2.1.5",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "@types/semver",
+      "specifier": "^7.7.0",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "@web-std/file",
+      "specifier": "^3.0.3",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "arktype",
+      "specifier": "^2.1.19",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "benchmark",
+      "specifier": "^2.1.4",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "chalk",
+      "specifier": "^5.4.1",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "console-table-printer",
+      "specifier": "^2.12.1",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "esbuild",
+      "specifier": "^0.25.5",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "execa",
+      "specifier": "^9.5.2",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "globby",
+      "specifier": "^16.2.0",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "husky",
+      "specifier": "^9.1.7",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "jsr",
+      "specifier": "^0.12.4",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "lint-staged",
+      "specifier": "^16.4.0",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "madge",
+      "specifier": "^8.0.0",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "mitata",
+      "specifier": "^0.1.14",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "prettier",
+      "specifier": "^3.5.3",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "recheck",
+      "specifier": "4.6.0-beta.3",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "rolldown",
+      "specifier": "1.0.0-beta.18",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "rollup",
+      "specifier": "^4.60.2",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "semver",
+      "specifier": "^7.7.2",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "supershy",
+      "specifier": "^1.0.0",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "tinybench",
+      "specifier": "^2.9.0",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "ts-morph",
+      "specifier": "^28.0.0",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "tsdown",
+      "specifier": "^0.21.10",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "tslib",
+      "specifier": "^2.8.1",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "typescript",
+      "specifier": "~5.5.4",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "vite",
+      "specifier": "^7.3.6",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "vitest",
+      "specifier": "^4.1.5",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "zod",
+      "specifier": "workspace:*",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "zod3",
+      "specifier": "npm:zod@~3.24.0",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "zshy",
+      "specifier": "^0.8.0",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "package.json"
+    },
+    {
+      "name": "@sinclair/typebox",
+      "specifier": "^0.34.52",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/bench/package.json"
+    },
+    {
+      "name": "@types/node",
+      "specifier": "^22.10.5",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/bench/package.json"
+    },
+    {
+      "name": "arktype",
+      "specifier": "^2.1.19",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/bench/package.json"
+    },
+    {
+      "name": "effect",
+      "specifier": "^3.22.1",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/bench/package.json"
+    },
+    {
+      "name": "typia",
+      "specifier": "^9.7.2",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/bench/package.json"
+    },
+    {
+      "name": "valibot",
+      "specifier": "^1.3.1",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/bench/package.json"
+    },
+    {
+      "name": "yup",
+      "specifier": "^1.7.1",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/bench/package.json"
+    },
+    {
+      "name": "zod",
+      "specifier": "workspace:*",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/bench/package.json"
+    },
+    {
+      "name": "zod3",
+      "specifier": "npm:zod@~3.24.0",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/bench/package.json"
+    },
+    {
+      "name": "zod4",
+      "specifier": "npm:zod@4.0.8",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/bench/package.json"
+    },
+    {
+      "name": "zod443",
+      "specifier": "https://registry.npmjs.org/zod/-/zod-4.4.3.tgz",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/bench/package.json"
+    },
+    {
+      "name": "@inkeep/cxkit-react",
+      "specifier": "^0.5.117",
+      "ecosystem": "node",
+      "group": "runtime",
+      "source_file": "packages/docs/package.json"
+    },
+    {
+      "name": "@radix-ui/react-accordion",
+      "specifier": "^1.2.4",
+      "ecosystem": "node",
+      "group": "runtime",
+      "source_file": "packages/docs/package.json"
+    },
+    {
+      "name": "@vercel/analytics",
+      "specifier": "^1.5.0",
+      "ecosystem": "node",
+      "group": "runtime",
+      "source_file": "packages/docs/package.json"
+    },
+    {
+      "name": "@vercel/og",
+      "specifier": "^0.6.8",
+      "ecosystem": "node",
+      "group": "runtime",
+      "source_file": "packages/docs/package.json"
+    },
+    {
+      "name": "fumadocs-core",
+      "specifier": "15.1.0",
+      "ecosystem": "node",
+      "group": "runtime",
+      "source_file": "packages/docs/package.json"
+    },
+    {
+      "name": "fumadocs-mdx",
+      "specifier": "11.5.6",
+      "ecosystem": "node",
+      "group": "runtime",
+      "source_file": "packages/docs/package.json"
+    },
+    {
+      "name": "fumadocs-ui",
+      "specifier": "15.1.0",
+      "ecosystem": "node",
+      "group": "runtime",
+      "source_file": "packages/docs/package.json"
+    },
+    {
+      "name": "gray-matter",
+      "specifier": "^4.0.3",
+      "ecosystem": "node",
+      "group": "runtime",
+      "source_file": "packages/docs/package.json"
+    },
+    {
+      "name": "lucide-react",
+      "specifier": "^0.483.0",
+      "ecosystem": "node",
+      "group": "runtime",
+      "source_file": "packages/docs/package.json"
+    },
+    {
+      "name": "next",
+      "specifier": "15.5.25",
+      "ecosystem": "node",
+      "group": "runtime",
+      "source_file": "packages/docs/package.json"
+    },
+    {
+      "name": "react",
+      "specifier": "^19.0.0",
+      "ecosystem": "node",
+      "group": "runtime",
+      "source_file": "packages/docs/package.json"
+    },
+    {
+      "name": "react-dom",
+      "specifier": "^19.0.0",
+      "ecosystem": "node",
+      "group": "runtime",
+      "source_file": "packages/docs/package.json"
+    },
+    {
+      "name": "react-tweet",
+      "specifier": "^3.3.1",
+      "ecosystem": "node",
+      "group": "runtime",
+      "source_file": "packages/docs/package.json"
+    },
+    {
+      "name": "remark",
+      "specifier": "^15.0.1",
+      "ecosystem": "node",
+      "group": "runtime",
+      "source_file": "packages/docs/package.json"
+    },
+    {
+      "name": "remark-gfm",
+      "specifier": "^4.0.1",
+      "ecosystem": "node",
+      "group": "runtime",
+      "source_file": "packages/docs/package.json"
+    },
+    {
+      "name": "remark-mdx",
+      "specifier": "^3.1.0",
+      "ecosystem": "node",
+      "group": "runtime",
+      "source_file": "packages/docs/package.json"
+    },
+    {
+      "name": "remark-stringify",
+      "specifier": "^11.0.0",
+      "ecosystem": "node",
+      "group": "runtime",
+      "source_file": "packages/docs/package.json"
+    },
+    {
+      "name": "shiki",
+      "specifier": "^3.8.1",
+      "ecosystem": "node",
+      "group": "runtime",
+      "source_file": "packages/docs/package.json"
+    },
+    {
+      "name": "@tailwindcss/postcss",
+      "specifier": "^4.2.4",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/docs/package.json"
+    },
+    {
+      "name": "@types/mdx",
+      "specifier": "^2.0.13",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/docs/package.json"
+    },
+    {
+      "name": "@types/node",
+      "specifier": "22.13.10",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/docs/package.json"
+    },
+    {
+      "name": "@types/react",
+      "specifier": "^19.0.10",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/docs/package.json"
+    },
+    {
+      "name": "@types/react-dom",
+      "specifier": "^19.0.4",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/docs/package.json"
+    },
+    {
+      "name": "postcss",
+      "specifier": "^8.5.12",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/docs/package.json"
+    },
+    {
+      "name": "tailwindcss",
+      "specifier": "^4.2.4",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/docs/package.json"
+    },
+    {
+      "name": "typescript",
+      "specifier": "^5.8.2",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/docs/package.json"
+    },
+    {
+      "name": "zod",
+      "specifier": "workspace:*",
+      "ecosystem": "node",
+      "group": "runtime",
+      "source_file": "packages/integration/package.json"
+    },
+    {
+      "name": "@zod/mini",
+      "specifier": "workspace:*",
+      "ecosystem": "node",
+      "group": "runtime",
+      "source_file": "packages/integration/package.json"
+    },
+    {
+      "name": "@ai-sdk/openai",
+      "specifier": "^3.0.2",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/integration/package.json"
+    },
+    {
+      "name": "@types/node",
+      "specifier": "^22.13.13",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/integration/package.json"
+    },
+    {
+      "name": "ai",
+      "specifier": "^6.0.5",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/integration/package.json"
+    },
+    {
+      "name": "drizzle-orm",
+      "specifier": "^0.45.2",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/integration/package.json"
+    },
+    {
+      "name": "drizzle-zod",
+      "specifier": "^0.8.3",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/integration/package.json"
+    },
+    {
+      "name": "typescript",
+      "specifier": "^5.8.2",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/integration/package.json"
+    },
+    {
+      "name": "zod",
+      "specifier": "workspace:*",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/mini/package.json"
+    },
+    {
+      "name": "zod",
+      "specifier": "^4.6.0",
+      "ecosystem": "node",
+      "group": "peer",
+      "source_file": "packages/mini/package.json"
+    },
+    {
+      "name": "zod",
+      "specifier": "workspace:*",
+      "ecosystem": "node",
+      "group": "runtime",
+      "source_file": "packages/resolution/package.json"
+    },
+    {
+      "name": "@zod/mini",
+      "specifier": "workspace:*",
+      "ecosystem": "node",
+      "group": "runtime",
+      "source_file": "packages/resolution/package.json"
+    },
+    {
+      "name": "@types/node",
+      "specifier": "^22.13.13",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/resolution/package.json"
+    },
+    {
+      "name": "execa",
+      "specifier": "^9.5.2",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/resolution/package.json"
+    },
+    {
+      "name": "typescript",
+      "specifier": "^5.8.2",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/resolution/package.json"
+    },
+    {
+      "name": "@rollup/plugin-commonjs",
+      "specifier": "^29.0.2",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/treeshake/package.json"
+    },
+    {
+      "name": "@rollup/plugin-node-resolve",
+      "specifier": "^16.0.1",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/treeshake/package.json"
+    },
+    {
+      "name": "@rollup/plugin-terser",
+      "specifier": "^1.0.0",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/treeshake/package.json"
+    },
+    {
+      "name": "@rollup/plugin-typescript",
+      "specifier": "^12.1.2",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/treeshake/package.json"
+    },
+    {
+      "name": "@types/node",
+      "specifier": "^22.13.13",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/treeshake/package.json"
+    },
+    {
+      "name": "rollup",
+      "specifier": "^4.60.2",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/treeshake/package.json"
+    },
+    {
+      "name": "rollup-plugin-bundle-size",
+      "specifier": "^1.0.3",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/treeshake/package.json"
+    },
+    {
+      "name": "rollup-plugin-filesize",
+      "specifier": "^10.0.0",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/treeshake/package.json"
+    },
+    {
+      "name": "valibot",
+      "specifier": "^1.3.1",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/treeshake/package.json"
+    },
+    {
+      "name": "zod",
+      "specifier": "workspace:*",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/treeshake/package.json"
+    },
+    {
+      "name": "zod3",
+      "specifier": "npm:zod@^3.24.0",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/treeshake/package.json"
+    },
+    {
+      "name": "zod4",
+      "specifier": "npm:zod@^3.25.0",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/treeshake/package.json"
+    },
+    {
+      "name": "@types/node",
+      "specifier": "^22.10.5",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/tsc/package.json"
+    },
+    {
+      "name": "@typescript/analyze-trace",
+      "specifier": "^0.10.1",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/tsc/package.json"
+    },
+    {
+      "name": "arktype",
+      "specifier": "^2.0.0",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/tsc/package.json"
+    },
+    {
+      "name": "execa",
+      "specifier": "^9.5.2",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/tsc/package.json"
+    },
+    {
+      "name": "valibot",
+      "specifier": "^1.3.1",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/tsc/package.json"
+    },
+    {
+      "name": "zod",
+      "specifier": "workspace:*",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/tsc/package.json"
+    },
+    {
+      "name": "zod3",
+      "specifier": "npm:zod@^3.0.0",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/tsc/package.json"
+    },
+    {
+      "name": "zod4",
+      "specifier": "npm:zod@4.0.0-beta.20250420T053007",
+      "ecosystem": "node",
+      "group": "dev",
+      "source_file": "packages/tsc/package.json"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Next.js",
+      "category": "web_framework",
+      "confidence": "CONFIRMED",
+      "evidence": "Dependency 'next' in packages/docs/package.json"
+    },
+    {
+      "name": "React",
+      "category": "ui_framework",
+      "confidence": "CONFIRMED",
+      "evidence": "Dependency 'react' in packages/docs/package.json"
+    },
+    {
+      "name": "Zod",
+      "category": "data_validation",
+      "confidence": "CONFIRMED",
+      "evidence": "Dependency 'zod' in package.json"
+    },
+    {
+      "name": "TypeScript Compiler (tsc)",
+      "category": "compiler",
+      "confidence": "CONFIRMED",
+      "evidence": "Dependency 'typescript' in package.json"
+    },
+    {
+      "name": "Prettier",
+      "category": "formatter",
+      "confidence": "CONFIRMED",
+      "evidence": "Dependency 'prettier' in package.json"
+    }
+  ],
+  "test_frameworks": [
+    {
+      "name": "Vitest",
+      "category": "test_framework",
+      "confidence": "CONFIRMED",
+      "evidence": "Dependency 'vitest' in package.json"
+    }
+  ],
+  "ci_configs": [
+    {
+      "provider": "GitHub Actions",
+      "file_path": ".github/workflows/claude-code-review.yml",
+      "summary": "1 job(s)"
+    },
+    {
+      "provider": "GitHub Actions",
+      "file_path": ".github/workflows/claude.yml",
+      "summary": "1 job(s)"
+    },
+    {
+      "provider": "GitHub Actions",
+      "file_path": ".github/workflows/iso-4217.yml",
+      "summary": "1 job(s)"
+    },
+    {
+      "provider": "GitHub Actions",
+      "file_path": ".github/workflows/lockstep.yml",
+      "summary": "Workflow"
+    },
+    {
+      "provider": "GitHub Actions",
+      "file_path": ".github/workflows/pullfrog.yml",
+      "summary": "Workflow"
+    },
+    {
+      "provider": "GitHub Actions",
+      "file_path": ".github/workflows/release.yml",
+      "summary": "Workflow"
+    },
+    {
+      "provider": "GitHub Actions",
+      "file_path": ".github/workflows/stale.yml",
+      "summary": "Workflow"
+    },
+    {
+      "provider": "GitHub Actions",
+      "file_path": ".github/workflows/test.yml",
+      "summary": "Workflow"
+    }
+  ],
+  "entry_points": [
+    {
+      "path": "./index.cjs",
+      "kind": "library_root",
+      "evidence": "package.json main (packages/zod/package.json)"
+    },
+    {
+      "path": "./dist/index.cjs",
+      "kind": "library_root",
+      "evidence": "package.json main (packages/resolution/package.json)"
+    },
+    {
+      "path": "./lib/index.js",
+      "kind": "library_root",
+      "evidence": "package.json main (packages/tsc/package.json)"
+    },
+    {
+      "path": "packages/bench/index.ts",
+      "kind": "app_entry",
+      "evidence": "Canonical entry filename 'index.ts'"
+    },
+    {
+      "path": "packages/mini/src/index.ts",
+      "kind": "library_root",
+      "evidence": "Canonical entry filename 'index.ts'"
+    },
+    {
+      "path": "packages/resolution/src/index.ts",
+      "kind": "library_root",
+      "evidence": "Canonical entry filename 'index.ts'"
+    },
+    {
+      "path": "packages/tsc/bench/index.ts",
+      "kind": "app_entry",
+      "evidence": "Canonical entry filename 'index.ts'"
+    },
+    {
+      "path": "packages/zod/src/index.ts",
+      "kind": "library_root",
+      "evidence": "Canonical entry filename 'index.ts'"
+    },
+    {
+      "path": ".github/workflows/claude-code-review.yml",
+      "kind": "workflow",
+      "evidence": "CI automation workflow"
+    },
+    {
+      "path": ".github/workflows/claude.yml",
+      "kind": "workflow",
+      "evidence": "CI automation workflow"
+    },
+    {
+      "path": ".github/workflows/iso-4217.yml",
+      "kind": "workflow",
+      "evidence": "CI automation workflow"
+    },
+    {
+      "path": ".github/workflows/lockstep.yml",
+      "kind": "workflow",
+      "evidence": "CI automation workflow"
+    },
+    {
+      "path": ".github/workflows/pullfrog.yml",
+      "kind": "workflow",
+      "evidence": "CI automation workflow"
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "kind": "workflow",
+      "evidence": "CI automation workflow"
+    },
+    {
+      "path": ".github/workflows/stale.yml",
+      "kind": "workflow",
+      "evidence": "CI automation workflow"
+    },
+    {
+      "path": ".github/workflows/test.yml",
+      "kind": "workflow",
+      "evidence": "CI automation workflow"
+    },
+    {
+      "path": "package.json",
+      "kind": "ai_verified_entry",
+      "evidence": "Verified by Gemini Function Calling inspection"
+    }
+  ],
+  "architecture": {
+    "layout_type": "monorepo",
+    "recommended_profile": "typescript",
+    "top_level_modules": {
+      "packages": 669,
+      "(root)": 26,
+      "logo": 16,
+      "scripts": 11,
+      ".github": 9,
+      ".claude": 3,
+      ".husky": 3,
+      ".configs": 2,
+      ".vscode": 2,
+      "wiki": 2,
+      ".codex": 1,
+      ".devcontainer": 1,
+      "rfcs": 1
+    },
+    "has_tests": true,
+    "has_ci": true,
+    "has_docker": false,
+    "ai_architecture_notes": "### Project Discovery Engineering Summary\n\n- **Architecture Layout**: TypeScript-based monorepo managed via npm workspaces (`workspaces: [\"packages/*\"]`), containing core library packages (`packages/zod`, `packages/mini`, `packages/resolution`), tooling packages (`packages/bench`, `packages/tsc`, `packages/docs`, `packages/treeshake`, `packages/integration`).\n- **Primary Core Library Entry Point**: `packages/zod/src/index.ts` (re-exporting from classic v4 external modules and aliasing the default export for tree-shaking compatibility).\n- **Core Capabilities**: TypeScript-first schema validation and static type inference (`colinhacks/zod`).\n- **Testing & Tooling Frameworks**: Utilizes **Vitest** for testing, with extensive benchmark suites (`packages/bench`), Biome for linting/formatting, and TypeScript compiler integrations (`tsc`).\n- **CI/CD & Workflows**: GitHub Actions workflows configured in `.github/workflows/` (including test suites, lockstep, release, and Claude code review integrations)."
+  },
+  "inspected_manifests": [
+    "package.json",
+    "packages/bench/package.json",
+    "packages/docs/package.json",
+    "packages/integration/package.json",
+    "packages/mini/package.json",
+    "packages/resolution/package.json",
+    "packages/treeshake/package.json",
+    "packages/tsc/package.json",
+    "packages/zod/package.json",
+    "packages/bench/tsconfig.json",
+    "packages/docs/tsconfig.json",
+    "packages/integration/tsconfig.json",
+    "packages/mini/tsconfig.json",
+    "packages/resolution/tsconfig.json",
+    "packages/tsc/tsconfig.json",
+    "packages/zod/tsconfig.json",
+    "tsconfig.json",
+    ".github/workflows/claude-code-review.yml",
+    ".github/workflows/claude.yml",
+    ".github/workflows/iso-4217.yml"
+  ],
+  "inspected_files_during_ai": [
+    "package.json",
+    "packages/zod/src/index.ts"
+  ],
+  "tool_calls_log": [
+    {
+      "turn": 1,
+      "tool": "read_repo_file",
+      "args": {
+        "path": "package.json",
+        "end_line": 50,
+        "start_line": 1
+      },
+      "result_summary": "{'path': 'package.json', 'total_lines': 97, 'start_line': 1, 'end_line': 50, 'content': 'L1: {\\nL2:   \"private\": true,\\n"
+    },
+    {
+      "turn": 2,
+      "tool": "list_directory_files",
+      "args": {
+        "limit": 30,
+        "directory": "packages"
+      },
+      "result_summary": "{'directory': 'packages', 'total_matches': 669, 'files': ['packages/bench/arktype-morph-test.ts', 'packages/bench/array."
+    },
+    {
+      "turn": 3,
+      "tool": "list_directory_files",
+      "args": {
+        "directory": "packages/zod/src",
+        "limit": 30
+      },
+      "result_summary": "{'directory': 'packages/zod/src', 'total_matches': 333, 'files': ['packages/zod/src/compile.ts', 'packages/zod/src/index"
+    },
+    {
+      "turn": 4,
+      "tool": "read_repo_file",
+      "args": {
+        "start_line": 1,
+        "end_line": 50,
+        "path": "packages/zod/src/index.ts"
+      },
+      "result_summary": "{'path': 'packages/zod/src/index.ts', 'total_lines': 7, 'start_line': 1, 'end_line': 7, 'content': 'L1: import * as z fr"
+    },
+    {
+      "turn": 5,
+      "tool": "confirm_discovery_finding",
+      "args": {
+        "recommended_profile": "typescript",
+        "notes": "Verified TypeScript monorepo providing Zod schema validation library with multiple internal packages (bench, mini, docs, tsc, zod, resolution, treeshake).",
+        "verified_entry_points": [
+          "packages/zod/src/index.ts",
+          "package.json",
+          "packages/mini/src/index.ts"
+        ],
+        "layout_type": "monorepo"
+      },
+      "result_summary": "{'status': 'recorded', 'overrides': {'recommended_profile': 'typescript', 'layout_type': 'monorepo', 'verified_entry_poi"
+    }
+  ],
+  "model_used": "gemini-3.5-flash-lite",
+  "discovered_at": "2026-11-26T07:41:10.051919+00:00"
+}

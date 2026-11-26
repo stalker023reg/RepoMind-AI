@@ -1,0 +1,265 @@
+{
+  "repo": "foundry-rs/forge-std",
+  "branch": "master",
+  "description": "A collection of helpful contracts and libraries for use with Forge and Foundry",
+  "html_url": "https://github.com/foundry-rs/forge-std",
+  "total_files": 72,
+  "tree_truncated": false,
+  "languages": [
+    {
+      "name": "Solidity",
+      "file_count": 53,
+      "share_percent": 98.15,
+      "extensions": [
+        ".sol"
+      ]
+    },
+    {
+      "name": "Python",
+      "file_count": 1,
+      "share_percent": 1.85,
+      "extensions": [
+        ".py"
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "foundry",
+      "specifier": "profile",
+      "ecosystem": "solidity",
+      "group": "dev",
+      "source_file": "foundry.toml"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Foundry (Forge/Cast)",
+      "category": "smart_contract",
+      "confidence": "CONFIRMED",
+      "evidence": "Dependency 'foundry' in foundry.toml"
+    }
+  ],
+  "test_frameworks": [
+    {
+      "name": "Forge Test (Solidity)",
+      "category": "test_framework",
+      "confidence": "CONFIRMED",
+      "evidence": "Found *.t.sol test contracts with foundry.toml"
+    }
+  ],
+  "ci_configs": [
+    {
+      "provider": "GitHub Actions",
+      "file_path": ".github/workflows/ci.yml",
+      "summary": "7 job(s)"
+    },
+    {
+      "provider": "GitHub Actions",
+      "file_path": ".github/workflows/scan-github-actions.yml",
+      "summary": "GitHub Actions workflow"
+    },
+    {
+      "provider": "GitHub Actions",
+      "file_path": ".github/workflows/sync.yml",
+      "summary": "1 job(s)"
+    }
+  ],
+  "entry_points": [
+    {
+      "path": "src/Base.sol",
+      "kind": "smart_contract",
+      "evidence": "Primary Solidity contract in src/contracts"
+    },
+    {
+      "path": "src/Config.sol",
+      "kind": "smart_contract",
+      "evidence": "Primary Solidity contract in src/contracts"
+    },
+    {
+      "path": "src/LibVariable.sol",
+      "kind": "smart_contract",
+      "evidence": "Primary Solidity contract in src/contracts"
+    },
+    {
+      "path": "src/Script.sol",
+      "kind": "smart_contract",
+      "evidence": "Primary Solidity contract in src/contracts"
+    },
+    {
+      "path": "src/StdAssertions.sol",
+      "kind": "smart_contract",
+      "evidence": "Primary Solidity contract in src/contracts"
+    },
+    {
+      "path": "src/StdChains.sol",
+      "kind": "smart_contract",
+      "evidence": "Primary Solidity contract in src/contracts"
+    },
+    {
+      "path": "src/StdCheats.sol",
+      "kind": "smart_contract",
+      "evidence": "Primary Solidity contract in src/contracts"
+    },
+    {
+      "path": "src/StdConfig.sol",
+      "kind": "smart_contract",
+      "evidence": "Primary Solidity contract in src/contracts"
+    },
+    {
+      "path": "src/StdConstants.sol",
+      "kind": "smart_contract",
+      "evidence": "Primary Solidity contract in src/contracts"
+    },
+    {
+      "path": "src/StdError.sol",
+      "kind": "smart_contract",
+      "evidence": "Primary Solidity contract in src/contracts"
+    },
+    {
+      "path": "src/StdInvariant.sol",
+      "kind": "smart_contract",
+      "evidence": "Primary Solidity contract in src/contracts"
+    },
+    {
+      "path": "src/StdJson.sol",
+      "kind": "smart_contract",
+      "evidence": "Primary Solidity contract in src/contracts"
+    },
+    {
+      "path": "src/StdMath.sol",
+      "kind": "smart_contract",
+      "evidence": "Primary Solidity contract in src/contracts"
+    },
+    {
+      "path": "src/StdSecp256k1.sol",
+      "kind": "smart_contract",
+      "evidence": "Primary Solidity contract in src/contracts"
+    },
+    {
+      "path": "src/StdStorage.sol",
+      "kind": "smart_contract",
+      "evidence": "Primary Solidity contract in src/contracts"
+    },
+    {
+      "path": "src/StdStyle.sol",
+      "kind": "smart_contract",
+      "evidence": "Primary Solidity contract in src/contracts"
+    },
+    {
+      "path": "src/StdToml.sol",
+      "kind": "smart_contract",
+      "evidence": "Primary Solidity contract in src/contracts"
+    },
+    {
+      "path": "src/StdUtils.sol",
+      "kind": "smart_contract",
+      "evidence": "Primary Solidity contract in src/contracts"
+    },
+    {
+      "path": "src/Test.sol",
+      "kind": "smart_contract",
+      "evidence": "Primary Solidity contract in src/contracts"
+    },
+    {
+      "path": "src/Vm.sol",
+      "kind": "smart_contract",
+      "evidence": "Primary Solidity contract in src/contracts"
+    },
+    {
+      "path": "src/console.sol",
+      "kind": "smart_contract",
+      "evidence": "Primary Solidity contract in src/contracts"
+    },
+    {
+      "path": "src/console2.sol",
+      "kind": "smart_contract",
+      "evidence": "Primary Solidity contract in src/contracts"
+    },
+    {
+      "path": "src/safeconsole.sol",
+      "kind": "smart_contract",
+      "evidence": "Primary Solidity contract in src/contracts"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "kind": "workflow",
+      "evidence": "CI automation workflow"
+    },
+    {
+      "path": ".github/workflows/scan-github-actions.yml",
+      "kind": "workflow",
+      "evidence": "CI automation workflow"
+    },
+    {
+      "path": ".github/workflows/sync.yml",
+      "kind": "workflow",
+      "evidence": "CI automation workflow"
+    }
+  ],
+  "architecture": {
+    "layout_type": "smart_contract_suite",
+    "recommended_profile": "solidity",
+    "top_level_modules": {
+      "src": 32,
+      "test": 25,
+      "(root)": 9,
+      ".github": 5,
+      "scripts": 1
+    },
+    "has_tests": true,
+    "has_ci": true,
+    "has_docker": false,
+    "ai_architecture_notes": "### Engineering Discovery Summary\n\n* **Repository Purpose**: `foundry-rs/forge-std` is the standard library and collection of helper contracts, cheatcode interfaces, assertion libraries, and base test/script suites for Solidity developers using [Foundry](https://github.com/foundry-rs/foundry).\n* **Architecture & Layout**: Structured as a **smart_contract_suite** (`solidity` profile) with core source modules located in `src/`, test suites in `test/`, and CI/CD pipelines defined under `.github/workflows/`.\n* **Core Entry Points / Modules**:\n  * `src/Test.sol`: The primary abstract base contract (`Test`) extending `TestBase`, `StdAssertions`, `StdChains`, `StdCheats`, `StdInvariant`, and `StdUtils` used across Forge test suites.\n  * `src/Script.sol`: Base contract for Forge deployment and execution scripts.\n  * `src/Vm.sol`: Foundry cheatcode interface definitions.\n  * `src/StdCheats.sol`, `src/StdStorage.sol`, `src/StdUtils.sol`: Standard helper libraries for cheatcodes, storage layout manipulation, and common testing utilities.\n* **Testing & Tooling**: Built for `forge` (Foundry test runner), with extensive test contracts under `test/` verifying cheatcodes, assertions, math, and json/toml parsers."
+  },
+  "inspected_manifests": [
+    "package.json",
+    "foundry.toml",
+    ".github/workflows/ci.yml",
+    ".github/workflows/scan-github-actions.yml",
+    ".github/workflows/sync.yml",
+    "README.md"
+  ],
+  "inspected_files_during_ai": [
+    "src/Test.sol"
+  ],
+  "tool_calls_log": [
+    {
+      "turn": 1,
+      "tool": "list_directory_files",
+      "args": {
+        "limit": 30,
+        "directory": "src"
+      },
+      "result_summary": "{'directory': 'src', 'total_matches': 32, 'files': ['src/Base.sol', 'src/Config.sol', 'src/LibVariable.sol', 'src/Script"
+    },
+    {
+      "turn": 2,
+      "tool": "read_repo_file",
+      "args": {
+        "path": "src/Test.sol",
+        "end_line": 50,
+        "start_line": 1
+      },
+      "result_summary": "{'path': 'src/Test.sol', 'total_lines': 34, 'start_line': 1, 'end_line': 34, 'content': 'L1: // SPDX-License-Identifier:"
+    },
+    {
+      "turn": 3,
+      "tool": "confirm_discovery_finding",
+      "args": {
+        "layout_type": "smart_contract_suite",
+        "recommended_profile": "solidity",
+        "verified_entry_points": [
+          "src/Test.sol",
+          "src/Script.sol",
+          "src/Base.sol",
+          "src/StdCheats.sol"
+        ],
+        "notes": "Foundry-rs/forge-std is a collection of helper contracts, libraries, and base test/script suites (like Test.sol and Script.sol) for Foundry/Forge development in Solidity."
+      },
+      "result_summary": "{'status': 'recorded', 'overrides': {'recommended_profile': 'solidity', 'layout_type': 'smart_contract_suite', 'verified"
+    }
+  ],
+  "model_used": "gemini-3.5-flash-lite",
+  "discovered_at": "2026-11-26T07:41:29.858020+00:00"
+}

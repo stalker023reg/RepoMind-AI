@@ -1,7 +1,7 @@
 [project]
-name = "cs2-intelligence-agent"
-version = "0.1.0"
-description = "Autonomous AI Game Intelligence Agent for Counter-Strike 2 running on Fly.io Sprites"
+name = "repomind-ai"
+version = "0.2.0"
+description = "RepoMind AI — Autonomous AI Intelligence for Software Projects running on Fly.io Sprites"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
@@ -23,6 +23,7 @@ dev = [
 ]
 
 [project.scripts]
+repomind = "repomind.cli:main"
 cs2-agent = "cs2_agent.cli:main"
 
 [build-system]
@@ -31,7 +32,7 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["cs2_agent*"]
+include = ["repomind*", "cs2_agent*"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

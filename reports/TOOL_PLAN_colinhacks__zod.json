@@ -1,0 +1,496 @@
+{
+  "repo": "colinhacks/zod",
+  "branch": "main",
+  "detected_profile": "typescript",
+  "analysis_task": "full_audit",
+  "sandbox_implemented": false,
+  "execution_performed": false,
+  "installation_performed": false,
+  "selected_tools": [
+    {
+      "tool_id": "ts.tsc",
+      "name": "TypeScript Compiler (tsc)",
+      "category": "compiler",
+      "priority": 15,
+      "task_score": 135,
+      "selection_reasons": [
+        "Matched detected framework(s): TypeScript Compiler (tsc)",
+        "Matched dependency manifest(s): typescript",
+        "Matched repository config/manifest file(s): tsconfig.json",
+        "Matches detected project profile 'typescript'",
+        "Task 'full_audit' prioritization for category 'compiler' (+30)"
+      ],
+      "availability": {
+        "tool_id": "ts.tsc",
+        "availability_status": "NOT_AVAILABLE",
+        "available_on_path": false,
+        "available_in_project": false,
+        "executable_path": null,
+        "os_supported": true,
+        "current_os": "linux",
+        "check_method": "shutil.which+project_bin_stat_no_exec",
+        "version_detected": null,
+        "version_note": "Stage B prohibits subprocess/npx execution; actual binary paths checked only."
+      },
+      "requires_sandbox": true,
+      "execution_status": "DEFERRED_NO_SANDBOX",
+      "budget_status": "BUDGETED",
+      "install_needed": true,
+      "installation": {
+        "package_manager": "npm",
+        "package_name": "typescript",
+        "install_command_template": "npm install --save-dev typescript",
+        "source_url": "https://www.typescriptlang.org/",
+        "verification_status": "VERIFIED_STANDARD",
+        "notes": ""
+      },
+      "planned_command": [
+        "tsc",
+        "--noEmit"
+      ],
+      "expected_output_format": "text",
+      "resource_requirements": {
+        "estimated_ram_mb": 512,
+        "estimated_disk_mb": 80,
+        "requires_network_for_install": true,
+        "metadata_status": "ESTIMATED"
+      }
+    },
+    {
+      "tool_id": "ts.vitest",
+      "name": "Vitest",
+      "category": "test_runner",
+      "priority": 10,
+      "task_score": 120,
+      "selection_reasons": [
+        "Matched detected framework(s): Vitest",
+        "Matched dependency manifest(s): vitest",
+        "Matches detected project profile 'typescript'",
+        "Task 'full_audit' prioritization for category 'test_runner' (+35)"
+      ],
+      "availability": {
+        "tool_id": "ts.vitest",
+        "availability_status": "NOT_AVAILABLE",
+        "available_on_path": false,
+        "available_in_project": false,
+        "executable_path": null,
+        "os_supported": true,
+        "current_os": "linux",
+        "check_method": "shutil.which+project_bin_stat_no_exec",
+        "version_detected": null,
+        "version_note": "Stage B prohibits subprocess/npx execution; actual binary paths checked only."
+      },
+      "requires_sandbox": true,
+      "execution_status": "DEFERRED_NO_SANDBOX",
+      "budget_status": "BUDGETED",
+      "install_needed": true,
+      "installation": {
+        "package_manager": "npm",
+        "package_name": "vitest",
+        "install_command_template": "npm install --save-dev vitest",
+        "source_url": "https://vitest.dev/",
+        "verification_status": "VERIFIED_STANDARD",
+        "notes": ""
+      },
+      "planned_command": [
+        "vitest",
+        "run",
+        "--reporter=json"
+      ],
+      "expected_output_format": "json",
+      "resource_requirements": {
+        "estimated_ram_mb": 512,
+        "estimated_disk_mb": 150,
+        "requires_network_for_install": true,
+        "metadata_status": "ESTIMATED"
+      }
+    },
+    {
+      "tool_id": "ts.prettier",
+      "name": "Prettier",
+      "category": "formatter",
+      "priority": 45,
+      "task_score": 95,
+      "selection_reasons": [
+        "Matched detected framework(s): Prettier",
+        "Matched dependency manifest(s): prettier",
+        "Matches detected project profile 'typescript'",
+        "Task 'full_audit' prioritization for category 'formatter' (+10)"
+      ],
+      "availability": {
+        "tool_id": "ts.prettier",
+        "availability_status": "NOT_AVAILABLE",
+        "available_on_path": false,
+        "available_in_project": false,
+        "executable_path": null,
+        "os_supported": true,
+        "current_os": "linux",
+        "check_method": "shutil.which+project_bin_stat_no_exec",
+        "version_detected": null,
+        "version_note": "Stage B prohibits subprocess/npx execution; actual binary paths checked only."
+      },
+      "requires_sandbox": true,
+      "execution_status": "DEFERRED_NO_SANDBOX",
+      "budget_status": "BUDGETED",
+      "install_needed": true,
+      "installation": {
+        "package_manager": "npm",
+        "package_name": "prettier",
+        "install_command_template": "npm install --save-dev prettier",
+        "source_url": "https://prettier.io/",
+        "verification_status": "VERIFIED_STANDARD",
+        "notes": ""
+      },
+      "planned_command": [
+        "prettier",
+        "--check",
+        "."
+      ],
+      "expected_output_format": "text",
+      "resource_requirements": {
+        "estimated_ram_mb": 256,
+        "estimated_disk_mb": 50,
+        "requires_network_for_install": true,
+        "metadata_status": "ESTIMATED"
+      }
+    },
+    {
+      "tool_id": "general.semgrep",
+      "name": "Semgrep",
+      "category": "security_scanner",
+      "priority": 32,
+      "task_score": 55,
+      "selection_reasons": [
+        "Matches detected project profile 'typescript'",
+        "Significant language presence: TypeScript",
+        "Core baseline tool for repository analysis",
+        "Task 'full_audit' prioritization for category 'security_scanner' (+20)"
+      ],
+      "availability": {
+        "tool_id": "general.semgrep",
+        "availability_status": "NOT_AVAILABLE",
+        "available_on_path": false,
+        "available_in_project": false,
+        "executable_path": null,
+        "os_supported": true,
+        "current_os": "linux",
+        "check_method": "shutil.which+project_bin_stat_no_exec",
+        "version_detected": null,
+        "version_note": "Stage B prohibits subprocess/npx execution; actual binary paths checked only."
+      },
+      "requires_sandbox": true,
+      "execution_status": "DEFERRED_NO_SANDBOX",
+      "budget_status": "BUDGETED",
+      "install_needed": true,
+      "installation": {
+        "package_manager": "pip",
+        "package_name": "semgrep",
+        "install_command_template": "pip install semgrep",
+        "source_url": "https://semgrep.dev/docs/getting-started/",
+        "verification_status": "VERIFIED_STANDARD",
+        "notes": ""
+      },
+      "planned_command": [
+        "semgrep",
+        "scan",
+        "--config",
+        "auto",
+        "--json"
+      ],
+      "expected_output_format": "sarif",
+      "resource_requirements": {
+        "estimated_ram_mb": 512,
+        "estimated_disk_mb": 180,
+        "requires_network_for_install": true,
+        "metadata_status": "ESTIMATED"
+      }
+    },
+    {
+      "tool_id": "general.git",
+      "name": "Git",
+      "category": "vcs",
+      "priority": 5,
+      "task_score": 25,
+      "selection_reasons": [
+        "Core baseline tool for repository analysis",
+        "Task 'full_audit' prioritization for category 'vcs' (+15)"
+      ],
+      "availability": {
+        "tool_id": "general.git",
+        "availability_status": "AVAILABLE_GLOBAL",
+        "available_on_path": true,
+        "available_in_project": false,
+        "executable_path": "/usr/bin/git",
+        "os_supported": true,
+        "current_os": "linux",
+        "check_method": "shutil.which+project_bin_stat_no_exec",
+        "version_detected": null,
+        "version_note": "Stage B prohibits subprocess/npx execution; actual binary paths checked only."
+      },
+      "requires_sandbox": true,
+      "execution_status": "DEFERRED_NO_SANDBOX",
+      "budget_status": "BUDGETED",
+      "install_needed": false,
+      "installation": {
+        "package_manager": "manual",
+        "package_name": "git",
+        "install_command_template": null,
+        "source_url": "https://git-scm.com/downloads",
+        "verification_status": "UNVERIFIED_OS_SPECIFIC",
+        "notes": "System VCS binary provided by OS package manager or preinstalled image."
+      },
+      "planned_command": [
+        "git",
+        "status",
+        "--short"
+      ],
+      "expected_output_format": "text",
+      "resource_requirements": {
+        "estimated_ram_mb": 64,
+        "estimated_disk_mb": 40,
+        "requires_network_for_install": false,
+        "metadata_status": "ESTIMATED"
+      }
+    }
+  ],
+  "optional_recommendations": [
+    {
+      "tool_id": "general.trivy",
+      "name": "Trivy",
+      "category": "security_scanner",
+      "priority": 38,
+      "task_score": 50,
+      "selection_reasons": [
+        "Matched repository config/manifest file(s): package.json",
+        "Core baseline tool for repository analysis",
+        "Task 'full_audit' prioritization for category 'security_scanner' (+20)"
+      ],
+      "availability": {
+        "tool_id": "general.trivy",
+        "availability_status": "NOT_AVAILABLE",
+        "available_on_path": false,
+        "available_in_project": false,
+        "executable_path": null,
+        "os_supported": true,
+        "current_os": "linux",
+        "check_method": "shutil.which+project_bin_stat_no_exec",
+        "version_detected": null,
+        "version_note": "Stage B prohibits subprocess/npx execution; actual binary paths checked only."
+      },
+      "requires_sandbox": true,
+      "execution_status": "OPTIONAL_UNKNOWN_RESOURCES",
+      "budget_status": "OPTIONAL_UNKNOWN_RESOURCES",
+      "install_needed": true,
+      "installation": {
+        "package_manager": "manual",
+        "package_name": "trivy",
+        "install_command_template": null,
+        "source_url": "https://aquasecurity.github.io/trivy/latest/getting-started/installation/",
+        "verification_status": "UNVERIFIED_OS_SPECIFIC",
+        "notes": "OS/arch-specific binary release from Aqua Security."
+      },
+      "planned_command": [
+        "trivy",
+        "fs",
+        "--format",
+        "json",
+        "."
+      ],
+      "expected_output_format": "json",
+      "resource_requirements": {
+        "estimated_ram_mb": null,
+        "estimated_disk_mb": null,
+        "requires_network_for_install": true,
+        "metadata_status": "UNKNOWN"
+      }
+    }
+  ],
+  "install_steps": [
+    {
+      "tool_id": "ts.tsc",
+      "name": "TypeScript Compiler (tsc)",
+      "package_manager": "npm",
+      "package_name": "typescript",
+      "install_command": "npm install --save-dev typescript",
+      "verification_status": "VERIFIED_STANDARD",
+      "source_url": "https://www.typescriptlang.org/",
+      "executed": false
+    },
+    {
+      "tool_id": "ts.vitest",
+      "name": "Vitest",
+      "package_manager": "npm",
+      "package_name": "vitest",
+      "install_command": "npm install --save-dev vitest",
+      "verification_status": "VERIFIED_STANDARD",
+      "source_url": "https://vitest.dev/",
+      "executed": false
+    },
+    {
+      "tool_id": "ts.prettier",
+      "name": "Prettier",
+      "package_manager": "npm",
+      "package_name": "prettier",
+      "install_command": "npm install --save-dev prettier",
+      "verification_status": "VERIFIED_STANDARD",
+      "source_url": "https://prettier.io/",
+      "executed": false
+    },
+    {
+      "tool_id": "general.semgrep",
+      "name": "Semgrep",
+      "package_manager": "pip",
+      "package_name": "semgrep",
+      "install_command": "pip install semgrep",
+      "verification_status": "VERIFIED_STANDARD",
+      "source_url": "https://semgrep.dev/docs/getting-started/",
+      "executed": false
+    }
+  ],
+  "execution_steps": [
+    {
+      "tool_id": "ts.tsc",
+      "name": "TypeScript Compiler (tsc)",
+      "planned_command": [
+        "tsc",
+        "--noEmit"
+      ],
+      "expected_output_format": "text",
+      "requires_sandbox": true,
+      "status": "DEFERRED_NO_SANDBOX",
+      "executed": false
+    },
+    {
+      "tool_id": "ts.vitest",
+      "name": "Vitest",
+      "planned_command": [
+        "vitest",
+        "run",
+        "--reporter=json"
+      ],
+      "expected_output_format": "json",
+      "requires_sandbox": true,
+      "status": "DEFERRED_NO_SANDBOX",
+      "executed": false
+    },
+    {
+      "tool_id": "ts.prettier",
+      "name": "Prettier",
+      "planned_command": [
+        "prettier",
+        "--check",
+        "."
+      ],
+      "expected_output_format": "text",
+      "requires_sandbox": true,
+      "status": "DEFERRED_NO_SANDBOX",
+      "executed": false
+    },
+    {
+      "tool_id": "general.semgrep",
+      "name": "Semgrep",
+      "planned_command": [
+        "semgrep",
+        "scan",
+        "--config",
+        "auto",
+        "--json"
+      ],
+      "expected_output_format": "sarif",
+      "requires_sandbox": true,
+      "status": "DEFERRED_NO_SANDBOX",
+      "executed": false
+    },
+    {
+      "tool_id": "general.git",
+      "name": "Git",
+      "planned_command": [
+        "git",
+        "status",
+        "--short"
+      ],
+      "expected_output_format": "text",
+      "requires_sandbox": true,
+      "status": "DEFERRED_NO_SANDBOX",
+      "executed": false
+    }
+  ],
+  "unavailable_tools": [
+    "ts.tsc",
+    "ts.vitest",
+    "ts.prettier",
+    "general.semgrep",
+    "general.trivy"
+  ],
+  "unknown_availability_tools": [],
+  "incompatible_or_skipped": [
+    {
+      "tool_id": "python.bandit",
+      "name": "Bandit",
+      "reason_code": "PROFILE_MISMATCH",
+      "explanation": "No matching profile ('typescript'), language, dependency, or manifest signals."
+    },
+    {
+      "tool_id": "python.mypy",
+      "name": "Mypy",
+      "reason_code": "PROFILE_MISMATCH",
+      "explanation": "No matching profile ('typescript'), language, dependency, or manifest signals."
+    },
+    {
+      "tool_id": "python.pytest",
+      "name": "Pytest",
+      "reason_code": "PROFILE_MISMATCH",
+      "explanation": "No matching profile ('typescript'), language, dependency, or manifest signals."
+    },
+    {
+      "tool_id": "python.ruff",
+      "name": "Ruff",
+      "reason_code": "PROFILE_MISMATCH",
+      "explanation": "No matching profile ('typescript'), language, dependency, or manifest signals."
+    },
+    {
+      "tool_id": "solidity.forge",
+      "name": "Forge (Foundry)",
+      "reason_code": "PROFILE_MISMATCH",
+      "explanation": "No matching profile ('typescript'), language, dependency, or manifest signals."
+    },
+    {
+      "tool_id": "solidity.slither",
+      "name": "Slither",
+      "reason_code": "PROFILE_MISMATCH",
+      "explanation": "No matching profile ('typescript'), language, dependency, or manifest signals."
+    },
+    {
+      "tool_id": "solidity.solc",
+      "name": "Solidity Compiler (solc)",
+      "reason_code": "PROFILE_MISMATCH",
+      "explanation": "No matching profile ('typescript'), language, dependency, or manifest signals."
+    },
+    {
+      "tool_id": "ts.jest",
+      "name": "Jest",
+      "reason_code": "PROFILE_MISMATCH",
+      "explanation": "No matching profile ('typescript'), language, dependency, or manifest signals."
+    },
+    {
+      "tool_id": "ts.eslint",
+      "name": "ESLint",
+      "reason_code": "MEMORY_BUDGET_EXCEEDED",
+      "explanation": "Adding 384 MB would exceed max_tool_plan_memory_mb=2048 MB (currently 1792 MB)."
+    }
+  ],
+  "limits_applied": {
+    "max_tools": 10,
+    "max_memory_mb": 2048,
+    "guaranteed_budget_ram_mb": 1856,
+    "total_estimated_ram_mb": 1856,
+    "tools_selected_count": 5,
+    "optional_recommendations_count": 1,
+    "tools_skipped_count": 9
+  },
+  "warnings": [
+    "No isolated sandbox runtime is available in Stage B (sandbox_implemented=False); all execution steps are strictly deferred to Stage C.",
+    "Tool 'general.trivy' has resource status 'UNKNOWN' (or missing RAM estimate); added as optional recommendation outside guaranteed budget."
+  ],
+  "generated_at": "2026-11-26T13:20:24.446124+00:00"
+}

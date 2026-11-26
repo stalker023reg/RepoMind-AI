@@ -1,0 +1,499 @@
+{
+  "repo": "foundry-rs/forge-std",
+  "branch": "master",
+  "detected_profile": "solidity",
+  "analysis_task": "full_audit",
+  "sandbox_implemented": false,
+  "execution_performed": false,
+  "installation_performed": false,
+  "selected_tools": [
+    {
+      "tool_id": "solidity.forge",
+      "name": "Forge (Foundry)",
+      "category": "test_runner",
+      "priority": 10,
+      "task_score": 140,
+      "selection_reasons": [
+        "Matched detected framework(s): Forge Test (Solidity), Foundry (Forge/Cast)",
+        "Matched dependency manifest(s): foundry",
+        "Matched repository config/manifest file(s): foundry.toml",
+        "Matches detected project profile 'solidity'",
+        "Task 'full_audit' prioritization for category 'test_runner' (+35)"
+      ],
+      "availability": {
+        "tool_id": "solidity.forge",
+        "availability_status": "NOT_AVAILABLE",
+        "available_on_path": false,
+        "available_in_project": false,
+        "executable_path": null,
+        "os_supported": true,
+        "current_os": "linux",
+        "check_method": "shutil.which+project_bin_stat_no_exec",
+        "version_detected": null,
+        "version_note": "Stage B prohibits subprocess/npx execution; actual binary paths checked only."
+      },
+      "requires_sandbox": true,
+      "execution_status": "DEFERRED_NO_SANDBOX",
+      "budget_status": "BUDGETED",
+      "install_needed": true,
+      "installation": {
+        "package_manager": "foundryup",
+        "package_name": "foundry",
+        "install_command_template": null,
+        "source_url": "https://book.getfoundry.sh/getting-started/installation",
+        "verification_status": "UNVERIFIED_OS_SPECIFIC",
+        "notes": "Foundry installation uses foundryup shell installer; Stage B avoids auto-installing remote scripts."
+      },
+      "planned_command": [
+        "forge",
+        "test",
+        "--json"
+      ],
+      "expected_output_format": "json",
+      "resource_requirements": {
+        "estimated_ram_mb": 512,
+        "estimated_disk_mb": 120,
+        "requires_network_for_install": true,
+        "metadata_status": "ESTIMATED"
+      }
+    },
+    {
+      "tool_id": "solidity.solc",
+      "name": "Solidity Compiler (solc)",
+      "category": "compiler",
+      "priority": 35,
+      "task_score": 135,
+      "selection_reasons": [
+        "Matched detected framework(s): Foundry (Forge/Cast)",
+        "Matched dependency manifest(s): foundry",
+        "Matched repository config/manifest file(s): foundry.toml",
+        "Matches detected project profile 'solidity'",
+        "Task 'full_audit' prioritization for category 'compiler' (+30)"
+      ],
+      "availability": {
+        "tool_id": "solidity.solc",
+        "availability_status": "NOT_AVAILABLE",
+        "available_on_path": false,
+        "available_in_project": false,
+        "executable_path": null,
+        "os_supported": true,
+        "current_os": "linux",
+        "check_method": "shutil.which+project_bin_stat_no_exec",
+        "version_detected": null,
+        "version_note": "Stage B prohibits subprocess/npx execution; actual binary paths checked only."
+      },
+      "requires_sandbox": true,
+      "execution_status": "DEFERRED_NO_SANDBOX",
+      "budget_status": "BUDGETED",
+      "install_needed": true,
+      "installation": {
+        "package_manager": "manual",
+        "package_name": "solc",
+        "install_command_template": null,
+        "source_url": "https://docs.soliditylang.org/en/latest/installing-solidity.html",
+        "verification_status": "UNVERIFIED_OS_SPECIFIC",
+        "notes": "Multiple compiler versions often managed per-project by solc-select or Foundry."
+      },
+      "planned_command": [
+        "solc",
+        "--version"
+      ],
+      "expected_output_format": "json",
+      "resource_requirements": {
+        "estimated_ram_mb": 256,
+        "estimated_disk_mb": 50,
+        "requires_network_for_install": true,
+        "metadata_status": "ESTIMATED"
+      }
+    },
+    {
+      "tool_id": "solidity.slither",
+      "name": "Slither",
+      "category": "security_scanner",
+      "priority": 18,
+      "task_score": 95,
+      "selection_reasons": [
+        "Matched detected framework(s): Foundry (Forge/Cast)",
+        "Matched repository config/manifest file(s): foundry.toml",
+        "Matches detected project profile 'solidity'",
+        "Task 'full_audit' prioritization for category 'security_scanner' (+20)"
+      ],
+      "availability": {
+        "tool_id": "solidity.slither",
+        "availability_status": "NOT_AVAILABLE",
+        "available_on_path": false,
+        "available_in_project": false,
+        "executable_path": null,
+        "os_supported": true,
+        "current_os": "linux",
+        "check_method": "shutil.which+project_bin_stat_no_exec",
+        "version_detected": null,
+        "version_note": "Stage B prohibits subprocess/npx execution; actual binary paths checked only."
+      },
+      "requires_sandbox": true,
+      "execution_status": "DEFERRED_NO_SANDBOX",
+      "budget_status": "BUDGETED",
+      "install_needed": true,
+      "installation": {
+        "package_manager": "pip",
+        "package_name": "slither-analyzer",
+        "install_command_template": "pip install slither-analyzer",
+        "source_url": "https://github.com/crytic/slither",
+        "verification_status": "VERIFIED_STANDARD",
+        "notes": ""
+      },
+      "planned_command": [
+        "slither",
+        ".",
+        "--json",
+        "-"
+      ],
+      "expected_output_format": "json",
+      "resource_requirements": {
+        "estimated_ram_mb": 512,
+        "estimated_disk_mb": 100,
+        "requires_network_for_install": true,
+        "metadata_status": "ESTIMATED"
+      }
+    },
+    {
+      "tool_id": "general.semgrep",
+      "name": "Semgrep",
+      "category": "security_scanner",
+      "priority": 32,
+      "task_score": 55,
+      "selection_reasons": [
+        "Matches detected project profile 'solidity'",
+        "Significant language presence: Solidity",
+        "Core baseline tool for repository analysis",
+        "Task 'full_audit' prioritization for category 'security_scanner' (+20)"
+      ],
+      "availability": {
+        "tool_id": "general.semgrep",
+        "availability_status": "NOT_AVAILABLE",
+        "available_on_path": false,
+        "available_in_project": false,
+        "executable_path": null,
+        "os_supported": true,
+        "current_os": "linux",
+        "check_method": "shutil.which+project_bin_stat_no_exec",
+        "version_detected": null,
+        "version_note": "Stage B prohibits subprocess/npx execution; actual binary paths checked only."
+      },
+      "requires_sandbox": true,
+      "execution_status": "DEFERRED_NO_SANDBOX",
+      "budget_status": "BUDGETED",
+      "install_needed": true,
+      "installation": {
+        "package_manager": "pip",
+        "package_name": "semgrep",
+        "install_command_template": "pip install semgrep",
+        "source_url": "https://semgrep.dev/docs/getting-started/",
+        "verification_status": "VERIFIED_STANDARD",
+        "notes": ""
+      },
+      "planned_command": [
+        "semgrep",
+        "scan",
+        "--config",
+        "auto",
+        "--json"
+      ],
+      "expected_output_format": "sarif",
+      "resource_requirements": {
+        "estimated_ram_mb": 512,
+        "estimated_disk_mb": 180,
+        "requires_network_for_install": true,
+        "metadata_status": "ESTIMATED"
+      }
+    },
+    {
+      "tool_id": "general.git",
+      "name": "Git",
+      "category": "vcs",
+      "priority": 5,
+      "task_score": 25,
+      "selection_reasons": [
+        "Core baseline tool for repository analysis",
+        "Task 'full_audit' prioritization for category 'vcs' (+15)"
+      ],
+      "availability": {
+        "tool_id": "general.git",
+        "availability_status": "AVAILABLE_GLOBAL",
+        "available_on_path": true,
+        "available_in_project": false,
+        "executable_path": "/usr/bin/git",
+        "os_supported": true,
+        "current_os": "linux",
+        "check_method": "shutil.which+project_bin_stat_no_exec",
+        "version_detected": null,
+        "version_note": "Stage B prohibits subprocess/npx execution; actual binary paths checked only."
+      },
+      "requires_sandbox": true,
+      "execution_status": "DEFERRED_NO_SANDBOX",
+      "budget_status": "BUDGETED",
+      "install_needed": false,
+      "installation": {
+        "package_manager": "manual",
+        "package_name": "git",
+        "install_command_template": null,
+        "source_url": "https://git-scm.com/downloads",
+        "verification_status": "UNVERIFIED_OS_SPECIFIC",
+        "notes": "System VCS binary provided by OS package manager or preinstalled image."
+      },
+      "planned_command": [
+        "git",
+        "status",
+        "--short"
+      ],
+      "expected_output_format": "text",
+      "resource_requirements": {
+        "estimated_ram_mb": 64,
+        "estimated_disk_mb": 40,
+        "requires_network_for_install": false,
+        "metadata_status": "ESTIMATED"
+      }
+    }
+  ],
+  "optional_recommendations": [
+    {
+      "tool_id": "general.trivy",
+      "name": "Trivy",
+      "category": "security_scanner",
+      "priority": 38,
+      "task_score": 50,
+      "selection_reasons": [
+        "Matched repository config/manifest file(s): package.json",
+        "Core baseline tool for repository analysis",
+        "Task 'full_audit' prioritization for category 'security_scanner' (+20)"
+      ],
+      "availability": {
+        "tool_id": "general.trivy",
+        "availability_status": "NOT_AVAILABLE",
+        "available_on_path": false,
+        "available_in_project": false,
+        "executable_path": null,
+        "os_supported": true,
+        "current_os": "linux",
+        "check_method": "shutil.which+project_bin_stat_no_exec",
+        "version_detected": null,
+        "version_note": "Stage B prohibits subprocess/npx execution; actual binary paths checked only."
+      },
+      "requires_sandbox": true,
+      "execution_status": "OPTIONAL_UNKNOWN_RESOURCES",
+      "budget_status": "OPTIONAL_UNKNOWN_RESOURCES",
+      "install_needed": true,
+      "installation": {
+        "package_manager": "manual",
+        "package_name": "trivy",
+        "install_command_template": null,
+        "source_url": "https://aquasecurity.github.io/trivy/latest/getting-started/installation/",
+        "verification_status": "UNVERIFIED_OS_SPECIFIC",
+        "notes": "OS/arch-specific binary release from Aqua Security."
+      },
+      "planned_command": [
+        "trivy",
+        "fs",
+        "--format",
+        "json",
+        "."
+      ],
+      "expected_output_format": "json",
+      "resource_requirements": {
+        "estimated_ram_mb": null,
+        "estimated_disk_mb": null,
+        "requires_network_for_install": true,
+        "metadata_status": "UNKNOWN"
+      }
+    }
+  ],
+  "install_steps": [
+    {
+      "tool_id": "solidity.forge",
+      "name": "Forge (Foundry)",
+      "package_manager": "foundryup",
+      "package_name": "foundry",
+      "install_command": null,
+      "verification_status": "UNVERIFIED_OS_SPECIFIC",
+      "source_url": "https://book.getfoundry.sh/getting-started/installation",
+      "executed": false
+    },
+    {
+      "tool_id": "solidity.solc",
+      "name": "Solidity Compiler (solc)",
+      "package_manager": "manual",
+      "package_name": "solc",
+      "install_command": null,
+      "verification_status": "UNVERIFIED_OS_SPECIFIC",
+      "source_url": "https://docs.soliditylang.org/en/latest/installing-solidity.html",
+      "executed": false
+    },
+    {
+      "tool_id": "solidity.slither",
+      "name": "Slither",
+      "package_manager": "pip",
+      "package_name": "slither-analyzer",
+      "install_command": "pip install slither-analyzer",
+      "verification_status": "VERIFIED_STANDARD",
+      "source_url": "https://github.com/crytic/slither",
+      "executed": false
+    },
+    {
+      "tool_id": "general.semgrep",
+      "name": "Semgrep",
+      "package_manager": "pip",
+      "package_name": "semgrep",
+      "install_command": "pip install semgrep",
+      "verification_status": "VERIFIED_STANDARD",
+      "source_url": "https://semgrep.dev/docs/getting-started/",
+      "executed": false
+    }
+  ],
+  "execution_steps": [
+    {
+      "tool_id": "solidity.forge",
+      "name": "Forge (Foundry)",
+      "planned_command": [
+        "forge",
+        "test",
+        "--json"
+      ],
+      "expected_output_format": "json",
+      "requires_sandbox": true,
+      "status": "DEFERRED_NO_SANDBOX",
+      "executed": false
+    },
+    {
+      "tool_id": "solidity.solc",
+      "name": "Solidity Compiler (solc)",
+      "planned_command": [
+        "solc",
+        "--version"
+      ],
+      "expected_output_format": "json",
+      "requires_sandbox": true,
+      "status": "DEFERRED_NO_SANDBOX",
+      "executed": false
+    },
+    {
+      "tool_id": "solidity.slither",
+      "name": "Slither",
+      "planned_command": [
+        "slither",
+        ".",
+        "--json",
+        "-"
+      ],
+      "expected_output_format": "json",
+      "requires_sandbox": true,
+      "status": "DEFERRED_NO_SANDBOX",
+      "executed": false
+    },
+    {
+      "tool_id": "general.semgrep",
+      "name": "Semgrep",
+      "planned_command": [
+        "semgrep",
+        "scan",
+        "--config",
+        "auto",
+        "--json"
+      ],
+      "expected_output_format": "sarif",
+      "requires_sandbox": true,
+      "status": "DEFERRED_NO_SANDBOX",
+      "executed": false
+    },
+    {
+      "tool_id": "general.git",
+      "name": "Git",
+      "planned_command": [
+        "git",
+        "status",
+        "--short"
+      ],
+      "expected_output_format": "text",
+      "requires_sandbox": true,
+      "status": "DEFERRED_NO_SANDBOX",
+      "executed": false
+    }
+  ],
+  "unavailable_tools": [
+    "solidity.forge",
+    "solidity.solc",
+    "solidity.slither",
+    "general.semgrep",
+    "general.trivy"
+  ],
+  "unknown_availability_tools": [],
+  "incompatible_or_skipped": [
+    {
+      "tool_id": "python.bandit",
+      "name": "Bandit",
+      "reason_code": "PROFILE_MISMATCH",
+      "explanation": "No matching profile ('solidity'), language, dependency, or manifest signals."
+    },
+    {
+      "tool_id": "python.mypy",
+      "name": "Mypy",
+      "reason_code": "PROFILE_MISMATCH",
+      "explanation": "No matching profile ('solidity'), language, dependency, or manifest signals."
+    },
+    {
+      "tool_id": "python.pytest",
+      "name": "Pytest",
+      "reason_code": "PROFILE_MISMATCH",
+      "explanation": "No matching profile ('solidity'), language, dependency, or manifest signals."
+    },
+    {
+      "tool_id": "python.ruff",
+      "name": "Ruff",
+      "reason_code": "PROFILE_MISMATCH",
+      "explanation": "No matching profile ('solidity'), language, dependency, or manifest signals."
+    },
+    {
+      "tool_id": "ts.eslint",
+      "name": "ESLint",
+      "reason_code": "PROFILE_MISMATCH",
+      "explanation": "No matching profile ('solidity'), language, dependency, or manifest signals."
+    },
+    {
+      "tool_id": "ts.jest",
+      "name": "Jest",
+      "reason_code": "PROFILE_MISMATCH",
+      "explanation": "No matching profile ('solidity'), language, dependency, or manifest signals."
+    },
+    {
+      "tool_id": "ts.prettier",
+      "name": "Prettier",
+      "reason_code": "PROFILE_MISMATCH",
+      "explanation": "No matching profile ('solidity'), language, dependency, or manifest signals."
+    },
+    {
+      "tool_id": "ts.tsc",
+      "name": "TypeScript Compiler (tsc)",
+      "reason_code": "PROFILE_MISMATCH",
+      "explanation": "No matching profile ('solidity'), language, dependency, or manifest signals."
+    },
+    {
+      "tool_id": "ts.vitest",
+      "name": "Vitest",
+      "reason_code": "PROFILE_MISMATCH",
+      "explanation": "No matching profile ('solidity'), language, dependency, or manifest signals."
+    }
+  ],
+  "limits_applied": {
+    "max_tools": 10,
+    "max_memory_mb": 2048,
+    "guaranteed_budget_ram_mb": 1856,
+    "total_estimated_ram_mb": 1856,
+    "tools_selected_count": 5,
+    "optional_recommendations_count": 1,
+    "tools_skipped_count": 9
+  },
+  "warnings": [
+    "No isolated sandbox runtime is available in Stage B (sandbox_implemented=False); all execution steps are strictly deferred to Stage C.",
+    "Tool 'general.trivy' has resource status 'UNKNOWN' (or missing RAM estimate); added as optional recommendation outside guaranteed budget."
+  ],
+  "generated_at": "2026-11-26T13:20:24.981320+00:00"
+}
