@@ -12,6 +12,7 @@ from repomind.tools.models import ToolPlan
 WORKER_NAME_PREFIX = "repomind-worker-"
 WORKER_NAME_PATTERN = re.compile(r"^repomind-worker-[a-z0-9][a-z0-9_-]{3,47}$")
 COMMIT_SHA_PATTERN = re.compile(r"^[0-9a-f]{40}$")
+REPO_NAME_PATTERN = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 
 DENY_ALL_EGRESS_RULES: tuple[dict[str, str], ...] = (
     {"domain": "*", "action": "deny"},
@@ -104,12 +105,20 @@ class SandboxJobRequest:
         return name
 
     def validate(self) -> None:
-        """Validate job parameters before provisioning."""
+        """Validate job parameters and security/resource invariants before provisioning."""
         self.sprite_name()
+        if not REPO_NAME_PATTERN.match(self.repo):
+            raise ValueError(f"repo must be in OWNER/REPO format, got: {self.repo!r}")
         if not COMMIT_SHA_PATTERN.match(self.commit_sha):
             raise ValueError(f"commit_sha must be an immutable 40-hex SHA, got: {self.commit_sha!r}")
         if self.limits.max_concurrent_workers != 1:
             raise ValueError("Stage D enforces max_concurrent_workers == 1")
+        if self.limits.job_timeout_seconds <= 0 or self.limits.per_tool_timeout_seconds <= 0:
+            raise ValueError("Sandbox timeouts must be positive integers")
+        if self.limits.max_ram_mb < 64:
+            raise ValueError("max_ram_mb must be at least 64 MB")
+        if self.limits.lock_ttl_seconds <= self.limits.job_timeout_seconds:
+            raise ValueError("lock_ttl_seconds must be strictly greater than job_timeout_seconds")
 
 
 @dataclass(frozen=True)

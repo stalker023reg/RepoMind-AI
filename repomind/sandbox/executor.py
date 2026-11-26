@@ -1,4 +1,4 @@
-"""Sequential Stage B ToolPlan executor with resource caps and evidence mapping (Stage D Phase D4)."""
+"""Sequential Stage B ToolPlan executor with static-first ordering, resource caps, and evidence mapping."""
 
 from __future__ import annotations
 
@@ -8,14 +8,16 @@ import time
 from pathlib import PurePosixPath
 from typing import Any
 
-from repomind.sandbox.client import SpritesClientProtocol
+from repomind.sandbox.client import SpritesClientError, SpritesClientProtocol
 from repomind.sandbox.models import (
     SandboxJobRequest,
     SandboxLimits,
     SanitizedArchive,
     ToolExecutionResult,
 )
+from repomind.sandbox.transfer import SpriteTransferManager
 from repomind.tools.catalog import ToolCatalog
+from repomind.tools.models import PlannedToolEntry
 
 
 def _truncate_text(value: str, max_bytes: int) -> tuple[str, bool]:
@@ -34,6 +36,13 @@ def _normalize_repo_path(raw_path: str) -> str:
     return PurePosixPath(cleaned).as_posix() if cleaned else ""
 
 
+def _order_tools_static_first(tools: list[PlannedToolEntry]) -> list[PlannedToolEntry]:
+    """Guarantee read-only static analyzers execute strictly before test_runner tools."""
+    static_tools = [t for t in tools if t.category != "test_runner"]
+    test_runners = [t for t in tools if t.category == "test_runner"]
+    return static_tools + test_runners
+
+
 def _extract_evidence_from_payload(
     *,
     tool_id: str,
@@ -45,7 +54,6 @@ def _extract_evidence_from_payload(
     candidates: list[dict[str, Any]] = []
 
     if isinstance(payload, list):
-        # Ruff JSON format: list of {filename, location: {row}, code, message}
         for item in payload:
             if not isinstance(item, dict):
                 continue
@@ -61,7 +69,6 @@ def _extract_evidence_from_payload(
                 "message": str(item.get("message") or item.get("issue_text") or "")[:300],
             })
     elif isinstance(payload, dict):
-        # Bandit JSON format: {"results": [{filename, line_number, test_id, issue_text, issue_severity}]}
         results = payload.get("results")
         if isinstance(results, list):
             for item in results:
@@ -82,12 +89,7 @@ def _extract_evidence_from_payload(
     if archive_files is None:
         return candidates
 
-    verified: list[dict[str, Any]] = []
-    for ev in candidates:
-        fp = ev.get("file_path") or ""
-        if fp and fp in archive_files:
-            verified.append(ev)
-    return verified
+    return [ev for ev in candidates if (ev.get("file_path") or "") in archive_files]
 
 
 class SandboxToolExecutor:
@@ -99,10 +101,12 @@ class SandboxToolExecutor:
         client: SpritesClientProtocol,
         catalog: ToolCatalog | None = None,
         limits: SandboxLimits | None = None,
+        transfer: SpriteTransferManager | None = None,
     ) -> None:
         self.client = client
         self.catalog = catalog or ToolCatalog()
         self.limits = limits or SandboxLimits()
+        self.transfer = transfer or SpriteTransferManager(client, self.limits)
 
     async def execute_plan(
         self,
@@ -111,11 +115,12 @@ class SandboxToolExecutor:
         request: SandboxJobRequest,
         archive: SanitizedArchive | None = None,
     ) -> list[ToolExecutionResult]:
-        """Run allowlisted Stage B tools sequentially with RAM/timeout/output bounds."""
+        """Run allowlisted Stage B tools sequentially (static analyzers before test_runners)."""
         results: list[ToolExecutionResult] = []
         archive_files = archive.files if archive is not None else None
+        ordered_tools = _order_tools_static_first(request.tool_plan.selected_tools)
 
-        for entry in request.tool_plan.selected_tools:
+        for entry in ordered_tools:
             tool_def = self.catalog.get(entry.tool_id)
             if tool_def is None:
                 results.append(
@@ -154,18 +159,34 @@ class SandboxToolExecutor:
             base_cmd = list(tool_def.planned_command_template)
             ram_kb = request.limits.max_ram_mb * 1024
             quoted_cmd = " ".join(shlex.quote(arg) for arg in base_cmd)
-            wrapped_cmd = [
-                "sh",
-                "-c",
-                f"cd /workspace && ulimit -v {ram_kb} 2>/dev/null || true; "
-                f"timeout --kill-after=5s {request.limits.per_tool_timeout_seconds} {quoted_cmd}",
-            ]
+            is_structured = tool_def.expected_output_format in ("json", "sarif")
+            safe_id = entry.tool_id.replace(".", "_")
+            result_file_path = f"/workspace/results/{safe_id}.json"
+
+            # Strict ulimit -v (NO '|| true': if memory limit fails to apply, command will not run)
+            if is_structured:
+                shell_script = (
+                    f"mkdir -p /workspace/results && cd /workspace && ulimit -v {ram_kb} && "
+                    f"timeout --kill-after=5s {request.limits.per_tool_timeout_seconds} "
+                    f"{quoted_cmd} > {shlex.quote(result_file_path)}"
+                )
+                stdout_cap = request.limits.max_result_json_bytes
+            else:
+                shell_script = (
+                    f"cd /workspace && ulimit -v {ram_kb} && "
+                    f"timeout --kill-after=5s {request.limits.per_tool_timeout_seconds} {quoted_cmd}"
+                )
+                stdout_cap = request.limits.max_stdout_bytes
+
+            wrapped_cmd = ["sh", "-c", shell_script]
 
             t0 = time.monotonic()
             exit_code, raw_stdout, raw_stderr = await self.client.run_command(
                 sprite_name,
                 wrapped_cmd,
                 request.limits.per_tool_timeout_seconds,
+                max_stdout_bytes=stdout_cap + 1,
+                max_stderr_bytes=request.limits.max_stderr_bytes + 1,
             )
             duration_ms = int((time.monotonic() - t0) * 1000)
 
@@ -179,14 +200,29 @@ class SandboxToolExecutor:
 
             if exit_code == 124:
                 status = "TIMED_OUT"
-            elif tool_def.expected_output_format in ("json", "sarif") and stdout.strip():
-                raw_json_bytes = stdout.encode("utf-8", errors="replace")
-                if len(raw_json_bytes) > request.limits.max_result_json_bytes:
-                    trunc_json = True
+            elif is_structured:
+                json_text = ""
+                try:
+                    file_bytes, file_trunc = await self.transfer.collect_bounded_file(
+                        sprite_name=sprite_name,
+                        remote_path=result_file_path,
+                        max_bytes=request.limits.max_result_json_bytes,
+                    )
+                    trunc_json = file_trunc
+                    json_text = file_bytes.decode("utf-8", errors="replace")
+                except SpritesClientError:
+                    # Fallback to stdout if mock/command wrote directly to stdout
+                    raw_bytes = raw_stdout.encode("utf-8", errors="replace")
+                    if len(raw_bytes) > request.limits.max_result_json_bytes:
+                        trunc_json = True
+                    else:
+                        json_text = raw_stdout
+
+                if trunc_json:
                     status = "PARSE_ERROR"
-                else:
+                elif json_text.strip():
                     try:
-                        parsed_payload = json.loads(stdout)
+                        parsed_payload = json.loads(json_text)
                         evidence_items = _extract_evidence_from_payload(
                             tool_id=entry.tool_id,
                             commit_sha=request.commit_sha,

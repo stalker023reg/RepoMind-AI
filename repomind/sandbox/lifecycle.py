@@ -33,8 +33,6 @@ class PolicyVerificationError(RuntimeError):
 class SandboxLifecycleManager:
     """Orchestrates create -> deny-all -> verify -> transfer -> execute -> collect -> destroy."""
 
-    _process_lock: asyncio.Lock | None = None
-
     def __init__(
         self,
         *,
@@ -49,8 +47,7 @@ class SandboxLifecycleManager:
         self.transfer = transfer or SpriteTransferManager(client)
         self.watchdog = watchdog or SandboxWatchdog(client)
         self.sweeper = sweeper or OrphanSweeper(client)
-        if SandboxLifecycleManager._process_lock is None:
-            SandboxLifecycleManager._process_lock = asyncio.Lock()
+        self._process_lock = asyncio.Lock()
 
     async def recover_after_restart(self) -> tuple[list[dict], list[str]]:
         """Recover stuck RUNNING jobs in SQLite and sweep inactive repomind-worker-* orphans."""
@@ -80,12 +77,12 @@ class SandboxLifecycleManager:
         errors: list[str] = []
         tool_results: list[ToolExecutionResult] = []
         policy_verified = False
+        create_attempted = False
         worker_created = False
         worker_destroyed = False
         overall_status = "FAILED"
 
-        assert SandboxLifecycleManager._process_lock is not None
-        if SandboxLifecycleManager._process_lock.locked():
+        if self._process_lock.locked():
             return SandboxResult(
                 job_id=request.job_id,
                 sprite_name=sprite_name,
@@ -94,12 +91,12 @@ class SandboxLifecycleManager:
                 overall_status="LOCK_CONTENTION",
                 worker_destroyed=True,
                 policy_verified=False,
-                errors=["Another sandbox worker is currently active in this process (max_concurrent_workers=1)."],
+                errors=["Another sandbox worker is currently active in this manager (max_concurrent_workers=1)."],
                 started_at=started_at,
                 finished_at=_utc_now(),
             )
 
-        async with SandboxLifecycleManager._process_lock:
+        async with self._process_lock:
             lock_acquired = self.store.acquire_worker_lock(
                 owner_id=request.job_id,
                 ttl_seconds=float(request.limits.lock_ttl_seconds),
@@ -129,6 +126,7 @@ class SandboxLifecycleManager:
 
             try:
                 # Step 1: CREATE (empty sprite, zero repo bytes)
+                create_attempted = True
                 await self.client.create_sprite(sprite_name)
                 worker_created = True
                 self.store.update_sandbox_job(
@@ -205,8 +203,8 @@ class SandboxLifecycleManager:
                 if overall_status == "FAILED":
                     errors.append(f"Sandbox execution error: {exc}")
             finally:
-                # Step 7: DESTROY unconditionally (idempotent even after timeout destruction)
-                if worker_created and not worker_destroyed:
+                # Step 7: DESTROY unconditionally (including ambiguous create_sprite failure)
+                if create_attempted and not worker_destroyed:
                     try:
                         self.store.update_sandbox_job(
                             request.job_id, state=WorkerState.DESTROYING.value, updated_at=_utc_now()
@@ -216,7 +214,7 @@ class SandboxLifecycleManager:
                     except Exception as destroy_exc:
                         errors.append(f"Worker cleanup error: {destroy_exc}")
                         worker_destroyed = False
-                elif not worker_created:
+                elif not create_attempted:
                     worker_destroyed = True
 
                 final_state = WorkerState.DESTROYED.value if worker_destroyed else WorkerState.FAILED.value

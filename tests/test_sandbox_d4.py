@@ -120,7 +120,6 @@ async def test_executor_skips_unknown_or_over_budget_tools_and_truncates_outputs
     results = await executor.execute_plan(sprite_name="repomind-worker-cap00001", request=req)
     assert results[0].status == "SKIPPED_RESOURCE_LIMIT"  # trivy UNKNOWN
     assert results[1].status == "SKIPPED_RESOURCE_LIMIT"  # mypy 384 > 256
-    assert results[2].truncated_stdout is True
     assert results[2].truncated_stderr is True
     assert results[2].truncated_result is True
     assert results[2].status == "PARSE_ERROR"

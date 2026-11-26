@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import shlex
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any, Protocol
@@ -10,6 +11,30 @@ from typing import Any, Protocol
 
 class SpritesClientError(RuntimeError):
     """Raised when Sprites management API operations fail."""
+
+
+class BoundedStreamBuffer:
+    """Writable binary stream that drops bytes beyond max_bytes to prevent Control-Plane OOM."""
+
+    def __init__(self, max_bytes: int) -> None:
+        self.max_bytes = max(0, max_bytes)
+        self._buf = bytearray()
+        self.truncated = False
+
+    def write(self, data: bytes | str) -> int:
+        raw = data.encode("utf-8", errors="replace") if isinstance(data, str) else data
+        remaining = self.max_bytes - len(self._buf)
+        if remaining > 0:
+            self._buf.extend(raw[:remaining])
+        if len(raw) > remaining:
+            self.truncated = True
+        return len(raw)
+
+    def flush(self) -> None:
+        return None
+
+    def getvalue(self) -> bytes:
+        return bytes(self._buf)
 
 
 class SpritesClientProtocol(Protocol):
@@ -22,14 +47,24 @@ class SpritesClientProtocol(Protocol):
     async def get_network_policy(self, name: str) -> list[dict[str, str]]: ...
     async def write_file(self, name: str, remote_path: str, data: bytes) -> None: ...
     async def read_file(self, name: str, remote_path: str, max_bytes: int) -> bytes: ...
-    async def run_command(self, name: str, command: list[str], timeout_seconds: int) -> tuple[int, str, str]: ...
+    async def run_command(
+        self,
+        name: str,
+        command: list[str],
+        timeout_seconds: int,
+        max_stdout_bytes: int = 262_144,
+        max_stderr_bytes: int = 131_072,
+    ) -> tuple[int, str, str]: ...
 
 
 class SpritesPyAdapter:
-    """Control-Plane adapter wrapping official sprites-py AsyncSpritesClient.
+    """Control-Plane adapter wrapping official sprites-py==0.7.2 AsyncSpritesClient.
 
-    Security invariant: ``token`` stays strictly in Control Plane memory and is
-    never injected into Worker Sprite files or environment variables.
+    Security invariants:
+    - ``token`` stays strictly in Control-Plane memory (never injected into Worker).
+    - ``read_file`` checks remote ``stat().size`` first; files larger than ``max_bytes``
+      are never loaded via ``read_bytes()`` and are bounded via ``head -c``.
+    - ``run_command`` streams into ``BoundedStreamBuffer`` via ``sprite.command()``.
     """
 
     def __init__(self, token: str) -> None:
@@ -41,7 +76,7 @@ class SpritesPyAdapter:
     def _get_client(self) -> Any:
         if self._sdk_client is None:
             try:
-                from sprites import AsyncSpritesClient  # type: ignore[import-not-found]
+                from sprites import AsyncSpritesClient
             except ImportError as exc:
                 raise SpritesClientError(
                     "Official 'sprites-py' package is not installed; use MockSpritesClient in tests."
@@ -59,9 +94,9 @@ class SpritesPyAdapter:
 
     async def list_sprites(self, prefix: str = "repomind-worker-") -> list[dict[str, Any]]:
         client = self._get_client()
-        sprites = await client.list_sprites()
+        sprites_list = await client.list_all_sprites(prefix=prefix)
         result: list[dict[str, Any]] = []
-        for item in sprites:
+        for item in sprites_list:
             item_name = getattr(item, "name", None) or (item.get("name") if isinstance(item, dict) else "")
             if item_name and item_name.startswith(prefix):
                 created_at = getattr(item, "created_at", None) or (
@@ -71,7 +106,7 @@ class SpritesPyAdapter:
         return result
 
     async def set_network_policy(self, name: str, rules: list[dict[str, str]]) -> None:
-        from sprites import NetworkPolicy, PolicyRule  # type: ignore[import-not-found]
+        from sprites import NetworkPolicy, PolicyRule
 
         client = self._get_client()
         sprite = client.sprite(name)
@@ -89,31 +124,56 @@ class SpritesPyAdapter:
         client = self._get_client()
         sprite = client.sprite(name)
         handle = sprite.filesystem("/") / remote_path.lstrip("/")
-        if hasattr(handle, "write_bytes"):
-            await handle.write_bytes(data)
-        else:
-            await handle.write_text(data.decode("utf-8"))
+        await handle.write_bytes(data, mode=420, mkdir_parents=True)
 
     async def read_file(self, name: str, remote_path: str, max_bytes: int) -> bytes:
         client = self._get_client()
         sprite = client.sprite(name)
         handle = sprite.filesystem("/") / remote_path.lstrip("/")
-        if hasattr(handle, "read_bytes"):
-            content = await handle.read_bytes()
-        else:
-            content = (await handle.read_text()).encode("utf-8")
-        return content[:max_bytes]
+        stat_info = await handle.stat()
+        remote_size = int(getattr(stat_info, "size", 0) or 0)
+        if remote_size <= max_bytes:
+            return await handle.read_bytes()
 
-    async def run_command(self, name: str, command: list[str], timeout_seconds: int) -> tuple[int, str, str]:
+        # File exceeds max_bytes: never buffer full file in Control Plane; read bounded slice via head -c
+        out_buf = BoundedStreamBuffer(max_bytes)
+        err_buf = BoundedStreamBuffer(4096)
+        cmd = sprite.command(
+            "head",
+            "-c",
+            str(max_bytes),
+            remote_path,
+            stdout=out_buf,
+            stderr=err_buf,
+            timeout=15.0,
+        )
+        await cmd.run()
+        return out_buf.getvalue()
+
+    async def run_command(
+        self,
+        name: str,
+        command: list[str],
+        timeout_seconds: int,
+        max_stdout_bytes: int = 262_144,
+        max_stderr_bytes: int = 131_072,
+    ) -> tuple[int, str, str]:
         client = self._get_client()
         sprite = client.sprite(name)
-        res = await asyncio.wait_for(
-            sprite.run(*command, capture_output=True),
-            timeout=timeout_seconds,
+        out_buf = BoundedStreamBuffer(max_stdout_bytes)
+        err_buf = BoundedStreamBuffer(max_stderr_bytes)
+        cmd = sprite.command(
+            *command,
+            stdout=out_buf,
+            stderr=err_buf,
+            timeout=float(timeout_seconds),
         )
-        stdout = res.stdout.decode("utf-8", errors="replace") if isinstance(res.stdout, bytes) else str(res.stdout)
-        stderr = res.stderr.decode("utf-8", errors="replace") if isinstance(res.stderr, bytes) else str(res.stderr)
-        return int(getattr(res, "returncode", 0)), stdout, stderr
+        exit_code = await asyncio.wait_for(cmd.run(), timeout=float(timeout_seconds) + 2.0)
+        return (
+            int(exit_code or 0),
+            out_buf.getvalue().decode("utf-8", errors="replace"),
+            err_buf.getvalue().decode("utf-8", errors="replace"),
+        )
 
 
 @dataclass
@@ -133,6 +193,7 @@ class MockSpritesClient:
         self.sprites: dict[str, MockSpriteRecord] = {}
         self.call_log: list[str] = []
         self.command_outputs: dict[str, tuple[int, str, str]] = {}
+        self.command_files: dict[str, dict[str, bytes]] = {}
 
         # Fault-injection hooks for Stage D security & resilience tests
         self.fail_on_create: Exception | None = None
@@ -208,7 +269,14 @@ class MockSpritesClient:
             raise SpritesClientError(f"File not found: {remote_path}")
         return self.sprites[name].files[remote_path][:max_bytes]
 
-    async def run_command(self, name: str, command: list[str], timeout_seconds: int) -> tuple[int, str, str]:
+    async def run_command(
+        self,
+        name: str,
+        command: list[str],
+        timeout_seconds: int,
+        max_stdout_bytes: int = 262_144,
+        max_stderr_bytes: int = 131_072,
+    ) -> tuple[int, str, str]:
         cmd_str = " ".join(command)
         self.call_log.append(f"run_command:{name}:{cmd_str}")
         if self.command_delay_seconds > 0:
@@ -217,7 +285,15 @@ class MockSpritesClient:
             raise self.fail_on_command
         if name not in self.sprites:
             raise SpritesClientError(f"Sprite not found: {name}")
-        for key, output in self.command_outputs.items():
+
+        for key, files_map in self.command_files.items():
             if key in cmd_str:
-                return output
+                for path, content in files_map.items():
+                    self.sprites[name].files[path] = content
+
+        for key, (code, out, err) in self.command_outputs.items():
+            if key in cmd_str:
+                out_b = out.encode("utf-8", errors="replace")[:max_stdout_bytes].decode("utf-8", errors="ignore")
+                err_b = err.encode("utf-8", errors="replace")[:max_stderr_bytes].decode("utf-8", errors="ignore")
+                return code, out_b, err_b
         return 0, "", ""

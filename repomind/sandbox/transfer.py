@@ -1,4 +1,4 @@
-"""Archive sanitization and credential-free Sprite file transfer (Stage D Phase D2)."""
+"""Archive sanitization and credential-free Sprite file transfer (Stage D)."""
 
 from __future__ import annotations
 
@@ -69,7 +69,7 @@ def _validate_member_path(raw_name: str) -> PurePosixPath:
 
 
 class ArchiveSanitizer:
-    """In-memory validator and sanitizer for untrusted repository tarballs."""
+    """Streaming in-memory validator and sanitizer for untrusted repository tarballs."""
 
     def __init__(self, limits: SandboxLimits | None = None) -> None:
         self.limits = limits or SandboxLimits()
@@ -82,7 +82,7 @@ class ArchiveSanitizer:
         raw_tarball_bytes: bytes,
         strip_top_dir: bool = True,
     ) -> SanitizedArchive:
-        """Validate, filter, and unpack a tarball strictly in memory."""
+        """Stream-validate, filter, and unpack a tarball strictly in memory."""
         if not COMMIT_SHA_PATTERN.match(commit_sha):
             raise ArchiveSanitizationError(f"commit_sha must be 40-hex SHA, got: {commit_sha!r}")
 
@@ -92,16 +92,20 @@ class ArchiveSanitizer:
                 f"Archive compressed size {compressed_size} exceeds limit {self.limits.max_compressed_bytes}"
             )
 
-        extracted_files: dict[str, bytes] = {}
-        stripped: list[str] = []
+        raw_entries: list[tuple[PurePosixPath, bytes]] = []
         total_extracted = 0
+        header_count = 0
+        max_headers = self.limits.max_files * 2 + 64
 
         try:
             with tarfile.open(fileobj=io.BytesIO(raw_tarball_bytes), mode="r:*") as tf:
-                members = tf.getmembers()
-                raw_paths: list[tuple[tarfile.TarInfo, PurePosixPath]] = []
+                for member in tf:
+                    header_count += 1
+                    if header_count > max_headers:
+                        raise ArchiveSanitizationError(
+                            f"Archive tar header count exceeds limit {max_headers}"
+                        )
 
-                for member in members:
                     if member.issym() or member.islnk():
                         raise ArchiveSanitizationError(
                             f"Symbolic/hard links forbidden in sandbox archive: {member.name!r}"
@@ -110,6 +114,7 @@ class ArchiveSanitizer:
                         raise ArchiveSanitizationError(
                             f"Special/device files forbidden in sandbox archive: {member.name!r}"
                         )
+
                     norm_path = _validate_member_path(member.name)
                     if member.isdir() or norm_path == PurePosixPath("."):
                         continue
@@ -117,35 +122,8 @@ class ArchiveSanitizer:
                         raise ArchiveSanitizationError(
                             f"Unsupported non-regular tar entry: {member.name!r}"
                         )
-                    raw_paths.append((member, norm_path))
-
-                # Detect single top-level GitHub wrapper directory (e.g. owner-repo-sha/...)
-                common_root: str | None = None
-                if strip_top_dir and raw_paths:
-                    first_parts = {p.parts[0] for _, p in raw_paths if len(p.parts) > 1}
-                    has_root_file = any(len(p.parts) == 1 for _, p in raw_paths)
-                    if len(first_parts) == 1 and not has_root_file:
-                        common_root = next(iter(first_parts))
-
-                for member, norm_path in raw_paths:
-                    rel_path = (
-                        PurePosixPath(*norm_path.parts[1:])
-                        if common_root and norm_path.parts[0] == common_root
-                        else norm_path
-                    )
-                    rel_str = rel_path.as_posix()
-
-                    if _is_secret_or_dangerous_path(rel_path):
-                        stripped.append(rel_str)
-                        continue
-
-                    if len(extracted_files) >= self.limits.max_files:
-                        raise ArchiveSanitizationError(
-                            f"Archive file count exceeds limit {self.limits.max_files}"
-                        )
-
                     if member.size < 0:
-                        raise ArchiveSanitizationError(f"Invalid negative member size: {rel_str}")
+                        raise ArchiveSanitizationError(f"Invalid negative member size: {member.name!r}")
 
                     total_extracted += member.size
                     if total_extracted > self.limits.max_extracted_bytes:
@@ -165,12 +143,44 @@ class ArchiveSanitizer:
                         continue
                     data = file_obj.read(self.limits.max_extracted_bytes + 1)
                     if len(data) != member.size:
-                        raise ArchiveSanitizationError(f"Size mismatch reading tar member: {rel_str}")
-                    extracted_files[rel_str] = data
+                        raise ArchiveSanitizationError(f"Size mismatch reading tar member: {member.name!r}")
+                    raw_entries.append((norm_path, data))
         except ArchiveSanitizationError:
             raise
         except Exception as exc:
             raise ArchiveSanitizationError(f"Malformed or unreadable archive: {exc}") from exc
+
+        # Detect single top-level GitHub wrapper directory, NEVER stripping '.git'
+        common_root: str | None = None
+        if strip_top_dir and raw_entries:
+            first_parts = {p.parts[0] for p, _ in raw_entries if len(p.parts) > 1}
+            has_root_file = any(len(p.parts) == 1 for p, _ in raw_entries)
+            if len(first_parts) == 1 and not has_root_file:
+                candidate = next(iter(first_parts))
+                if candidate != ".git":
+                    common_root = candidate
+
+        extracted_files: dict[str, bytes] = {}
+        stripped: list[str] = []
+
+        for norm_path, data in raw_entries:
+            rel_path = (
+                PurePosixPath(*norm_path.parts[1:])
+                if common_root and norm_path.parts[0] == common_root
+                else norm_path
+            )
+            rel_str = rel_path.as_posix()
+
+            if _is_secret_or_dangerous_path(rel_path):
+                stripped.append(rel_str)
+                continue
+
+            if len(extracted_files) >= self.limits.max_files:
+                raise ArchiveSanitizationError(
+                    f"Archive file count exceeds limit {self.limits.max_files}"
+                )
+
+            extracted_files[rel_str] = data
 
         return SanitizedArchive(
             repo=repo,
