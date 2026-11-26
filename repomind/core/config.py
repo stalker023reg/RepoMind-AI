@@ -50,7 +50,21 @@ class RepoMindSettings(BaseSettings):
     # Stage B Tool Catalog & Planning limits (no install / no execution)
     max_planned_tools: int = 10
     max_tool_plan_memory_mb: int = 2048
-    sandbox_available: bool = False  # Stage C will implement & verify isolated sandbox
+    sandbox_available: bool = False  # True only when Stage D+ sandbox is enabled by operator
+
+    # Stage D Ephemeral Sprite Sandbox settings (SPRITES_API_TOKEN stays in Control Plane only)
+    sprites_api_token: str | None = Field(
+        default=None,
+        description="Control-Plane Sprites API token (never passed to Worker Sprites)",
+    )
+    sandbox_max_concurrent_workers: int = 1
+    sandbox_job_timeout_seconds: int = 180
+    sandbox_per_tool_timeout_seconds: int = 60
+    sandbox_max_ram_mb: int = 1024
+    sandbox_max_stdout_bytes: int = 256 * 1024
+    sandbox_max_stderr_bytes: int = 128 * 1024
+    sandbox_max_result_json_bytes: int = 2 * 1024 * 1024
+    sandbox_orphan_ttl_seconds: int = 600
 
     # Local storage for SQLite memory
     database_path: str = Field(
