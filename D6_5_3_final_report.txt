@@ -1,0 +1,165 @@
+================================================================================
+RepoMind AI — Stage D6.5.3: Artifact/SQLite Consistency Remediation — Final Report
+================================================================================
+STATUS: COMPLETE & AUDIT READY
+DATE: 2026-11-29
+INTERPRETER: Python 3.11.15 (D:\Work\Vibe Code\CS2\.venv\Scripts\python.exe)
+
+1. REMEDIATED AUDIT DEFECTS
+--------------------------------------------------------------------------------
+- HIGH-05: Never Delete Artifacts Referenced by Committed SQLite Records
+  * Defect: In D6.5.2, `save_static_execution_batch()` committed execution records to SQLite
+    prior to checking `artifact_collection_failed`. If a tool's artifact collection failed,
+    the failure branch rolled back all batch artifact files, leaving committed
+    `ToolExecution.artifact_path` references pointing to deleted files.
+  * Solution:
+    1. Reworked the freeze barrier semantics in `repomind/pipeline/static_executor.py`:
+       once SQLite commits successfully, files referenced by committed records are
+       NEVER deleted.
+    2. If a required artifact collection fails, the freeze barrier fails closed
+       (`freeze_succeeded=False`), but any artifacts and failure records already
+       committed to SQLite are preserved, ensuring zero dangling filesystem references.
+    3. If the SQLite transaction fails (`save_static_execution_batch` raises), in-memory
+       rollback safely unlinks all files created during that batch.
+    4. Verified with comprehensive fault-injection tests:
+       - `test_high05_collection_failure_preserves_committed_artifacts`: Proves that a collection
+         failure on one tool (Bandit) after another tool (Ruff) persisted its artifact preserves
+         the committed artifact and sidecar on disk without dangling references.
+       - `test_high05_sqlite_commit_failure_rolls_back_all_artifacts_and_records`: Proves that
+         a database commit failure cleanly rolls back all files and records.
+       - `test_high05_failed_freeze_never_sets_static_evidence_frozen_true`: Proves that an end-to-end
+         pipeline run with a failed freeze strictly keeps `static_evidence_frozen=False` and blocks tests.
+
+- MEDIUM-03: Track Partial Writes Before Writing & Exclusive Atomic Writes
+  * Defect: Previously, `created_artifact_files.append(path)` occurred after `write_bytes()`
+    or `write_text()` returned. A partial write or crash mid-stream could leave an untracked
+    corrupted file on the Control Plane.
+  * Solution:
+    1. Implemented `_atomic_write_artifact()` in `repomind/pipeline/static_executor.py`:
+       - Checks for existing destination path and raises `FileExistsError`, guaranteeing
+         that artifacts from previous successful executions are never overwritten.
+       - Creates an exclusive temporary file (`.tmp_<uuid>_<target_name>`) in the target directory.
+       - Appends `temp_path` to `created_tracker` BEFORE opening or writing any bytes.
+       - Flushes and executes `os.fsync(f.fileno())` before renaming.
+       - Performs an atomic replace (`temp_path.replace(target_path)`) and updates the tracker.
+    2. Both raw structured artifacts (JSON), text stdout (Mypy), and metadata sidecars
+       (`.meta.json`) undergo this exact exclusive atomic write protocol.
+    3. Verified with fault-injection tests:
+       - `test_medium03_raw_artifact_partial_write_tracked_and_rolled_back`: Simulates partial write mid-stream.
+       - `test_medium03_sidecar_partial_write_tracked_and_rolled_back`: Simulates sidecar partial write.
+       - `test_medium03_flush_fsync_failure_rolls_back`: Simulates fsync failure.
+       - `test_medium03_atomic_rename_failure_rolls_back`: Simulates atomic rename failure.
+       - `test_medium03_existing_artifacts_never_overwritten_or_deleted`: Verifies pre-existing files are untouched.
+
+- MEDIUM-04: Surface All Rollback Errors
+  * Defect: `_rollback_created_artifacts()` previously suppressed directory removal errors
+    with a bare `except Exception: pass`, which could conceal permission or lock issues.
+  * Solution:
+    1. Extended `_rollback_created_artifacts()` to capture and surface directory removal errors
+       in the returned `cleanup_errors` list.
+    2. Added a post-rollback check verifying that none of the tracked batch files still exist,
+       reporting any unexpectedly lingering files.
+    3. Preserves the original failure reason and appends all cleanup error descriptions to
+       `StaticFreezeResult.failure_reason`.
+    4. Verified with focused tests:
+       - `test_medium04_file_unlink_failure_surfaced`: Unlink permission denial surfaced in failure_reason.
+       - `test_medium04_directory_removal_failure_surfaced`: Directory rmdir permission denial surfaced in failure_reason.
+
+- MEDIUM-05: Implemented Explicit Orphan Reconciliation Service (Option A)
+  * Solution:
+    1. Implemented `ArtifactReconciler` and `OrphanReconciliationReport` in
+       `repomind/pipeline/artifact_reconciler.py`.
+    2. Cross-references Control Plane filesystem artifacts with committed SQLite `tool_executions` records.
+    3. Strict preservation rules:
+       - Never deletes files referenced by committed records (both raw artifacts and sidecars).
+       - Never deletes artifacts belonging to active or in-flight jobs (`active_job_ids`).
+       - Preserves recently created files within a configurable grace period (`grace_period_seconds`, default 3600s).
+    4. Full support for `dry_run=True` mode to preview orphaned files without deleting anything.
+    5. In non-dry-run mode, safely deletes unreferenced stale files and removes empty non-active job directories.
+    6. Verified with comprehensive unit tests:
+       - `test_medium05_reconciler_dry_run`: Previews orphans without deleting.
+       - `test_medium05_reconciler_preserves_committed_records`: Committed records and sidecars are untouched.
+       - `test_medium05_reconciler_preserves_active_jobs`: Active in-flight jobs are untouched.
+       - `test_medium05_reconciler_grace_period`: Files within grace period are preserved.
+       - `test_medium05_reconciler_deletes_stale_orphans`: Stale unreferenced orphans and empty dirs are pruned.
+
+2. CRYPTOGRAPHIC CHECKSUMS (SHA-256)
+--------------------------------------------------------------------------------
+ba3dc852412a5f4ccfb40983f9945e589e03153fb07f9c0ff404b4b920dec181  D6_5_3_audit.zip
+9c6ac6a140d9f81fdc8182c27993b4b84f67e6e1c01811b5668d7f8699059fc9  repomind/pipeline/static_executor.py
+f85eb5bc9c4463a0ea7330223ecbb5ab37eecdaab8abd2ce80bc806c23477bd0  repomind/pipeline/artifact_reconciler.py
+8779a352af7595ef260c74585ca41b9a2d6a00d2be1c4d4427853a86954a0003  repomind/pipeline/__init__.py
+49672e3ad8c287be0115b81701e189313ecfd98b4e9399f02d05ecc71fcea49a  tests/test_d6_5_static_analysis.py
+c5f4dc87602f6f3220bf8e194bb98101f5695feef41e79fca6f2b695802ab528  repomind/sandbox/executor.py
+ce49cc32101e90dce4c2b79fff2f5b1eeea8d6ecb3098639dcaf40f7ec1aed3a  repomind/memory/store.py
+85e235b55f7e2dbb4b7b73927bb3f695e443948b60d3b2b8a6df49e2498d9b92  repomind/pipeline/orchestrator.py
+
+3. MODIFIED & CREATED FILES
+--------------------------------------------------------------------------------
+- repomind/pipeline/static_executor.py:
+  * Implemented `_atomic_write_artifact()` with pre-write tracking, exclusive temp file, fsync, and atomic rename.
+  * Updated `_rollback_created_artifacts()` to surface directory removal errors and check for lingering files.
+  * Reworked freeze barrier semantics: once SQLite commits, committed artifacts are never deleted.
+  * Added `write_fault_hook` to `StaticPhaseExecutor.__init__` for fault injection testing.
+
+- repomind/pipeline/artifact_reconciler.py:
+  * Created `ArtifactReconciler` and `OrphanReconciliationReport` implementing Option A.
+  * Implements active-job detection, committed-path cross-referencing, grace period, and dry-run mode.
+
+- repomind/pipeline/__init__.py:
+  * Exported `ArtifactReconciler` and `OrphanReconciliationReport`.
+
+- tests/test_d6_5_static_analysis.py:
+  * Preserved all 42 prior D6.5/D6.5.1/D6.5.2 tests.
+  * Added 15 new D6.5.3 audit tests (57 tests total):
+    - test_high05_collection_failure_preserves_committed_artifacts
+    - test_high05_sqlite_commit_failure_rolls_back_all_artifacts_and_records
+    - test_high05_failed_freeze_never_sets_static_evidence_frozen_true
+    - test_medium03_raw_artifact_partial_write_tracked_and_rolled_back
+    - test_medium03_sidecar_partial_write_tracked_and_rolled_back
+    - test_medium03_flush_fsync_failure_rolls_back
+    - test_medium03_atomic_rename_failure_rolls_back
+    - test_medium03_existing_artifacts_never_overwritten_or_deleted
+    - test_medium04_file_unlink_failure_surfaced
+    - test_medium04_directory_removal_failure_surfaced
+    - test_medium05_reconciler_dry_run
+    - test_medium05_reconciler_preserves_committed_records
+    - test_medium05_reconciler_preserves_active_jobs
+    - test_medium05_reconciler_grace_period
+    - test_medium05_reconciler_deletes_stale_orphans
+
+- D6_5_3_audit.zip:
+  * Clean reproducible audit archive (58 files).
+  * Verified by extracting into an isolated temporary directory and executing regression suites.
+
+- D6_5_3_final_report.txt:
+  * This documentation report.
+
+4. TEST VERIFICATION RESULTS
+--------------------------------------------------------------------------------
+A. Target D6.5 Test Suite:
+   Command: python -m pytest tests/test_d6_5_static_analysis.py -v
+   Result: 57 passed in 8.11s
+
+B. Unpacked D6_5_3_audit.zip Verification in Clean Temporary Directory:
+   Command: python -m pytest tests/test_d6_5_static_analysis.py -v (in tempdir)
+   Result: 57 passed in 8.15s
+
+C. Regression Suite (D6.2, D6.3, D6.4, D6.5) from Unpacked Archive:
+   Command: python -m pytest tests/test_d6_2_models_and_config.py tests/test_d6_2_sqlite_idempotency.py tests/test_d6_2_state_and_orchestrator.py tests/test_d6_3_snapshot_and_discovery.py tests/test_d6_4_analysis_planner.py tests/test_d6_5_static_analysis.py -q
+   Result: 204 passed in 16.98s
+
+D. Workspace Full Regression Suite:
+   Command: python -m pytest -q
+   Result: 313 passed in 23.62s
+
+E. Code Quality & Formatting:
+   Command: python -m ruff check repomind/pipeline/static_executor.py repomind/pipeline/artifact_reconciler.py repomind/pipeline/__init__.py tests/test_d6_5_static_analysis.py
+   Result: All checks passed!
+
+================================================================================
+CONCLUSION: Stage D6.5.3 completely resolves HIGH-05, MEDIUM-03, MEDIUM-04,
+and MEDIUM-05. All 57 static analysis tests and all 313 workspace tests pass
+cleanly in offline mode with zero live Sprites and complete consistency between
+SQLite and filesystem artifacts.
+================================================================================

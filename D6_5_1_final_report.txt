@@ -1,0 +1,135 @@
+================================================================================
+RepoMind AI — Stage D6.5.1: Independent Audit Remediation — Final Report
+================================================================================
+STATUS: COMPLETE & AUDIT READY
+DATE: 2026-11-29
+INTERPRETER: Python 3.11.15 (D:\Work\Vibe Code\CS2\.venv\Scripts\python.exe)
+
+1. REMEDIATED AUDIT DEFECTS
+--------------------------------------------------------------------------------
+- HIGH-01: Strict Static Tool Allowlist & Pre-Execution Plan Validation
+  * Defect: The static executor did not strictly validate tools against an allowlist prior
+    to command execution; test runners or foreign tools in static_phase_steps were either
+    silently skipped or could potentially execute arbitrary commands if improperly planned.
+  * Solution:
+    1. Introduced strict static tool allowlist: frozenset({"python.ruff", "python.bandit", "python.mypy"}).
+    2. Enforced expected category mapping: ruff -> "linter", bandit -> "security_scanner", mypy -> "type_checker".
+    3. Implemented `_validate_static_step()` validating every PlannedToolStep in plan.static_phase_steps
+       BEFORE any Worker command (or file write) executes.
+    4. Validates tool ID, expected category, rejection of requires_allow_tests_true/test_runner,
+       ToolCatalog registration, category matching, shell metacharacter rejection, and strict
+       canonical command matching (against catalog planned_command_template or HARDENED_MYPY_COMMAND).
+    5. Fails closed immediately if any step is invalid: returns freeze_succeeded=False with
+       failure_reason="STATIC_STEP_VALIDATION_FAILED: ...".
+    6. Guarantees zero Worker commands are executed upon invalid-step detection.
+
+- HIGH-02: Artifact Collection Failure Fail-Closed Protection
+  * Defect: When collect_bounded_file() failed to read a required structured result file
+    (e.g., FileNotFound or transfer exception), the executor silently fell back to raw stdout,
+    which could produce a false CLEAN result or mask tool failures.
+  * Solution:
+    1. Completely eliminated silent fallback to stdout on collect_bounded_file() failure.
+    2. When collection of a required result_file fails, a terminal ToolExecution record is
+       immediately recorded with execution_status=COMPLETED and analysis_outcome=INCONCLUSIVE
+       (strictly forbidding false CLEAN results).
+    3. A corresponding ToolFailure record is created with epistemic_status=TOOL_FAILURE,
+       failure_reason="ARTIFACT_COLLECTION_FAILED: ...", and counts_as_clean=False.
+    4. Sets artifact_collection_failed=True, which strictly prevents successful freeze at Step 5.
+    5. Preserves successful artifact collection and validation when result files are valid.
+
+- HIGH-03: Mypy Output Truncation Handling
+  * Defect: In the Mypy execution branch, if stdout or stderr exceeded SandboxLimits and was
+    truncated, exit code 0 was still treated as AnalysisOutcome.CLEAN, masking truncated errors.
+  * Solution:
+    1. Added explicit truncation check for Mypy: if trunc_out or trunc_err is True,
+       analysis_outcome is strictly set to AnalysisOutcome.INCONCLUSIVE (never CLEAN).
+    2. An explicit ToolFailure record is persisted with epistemic_status=INCONCLUSIVE,
+       failure_reason="OUTPUT_TRUNCATED: Mypy [stdout/stderr] exceeded maximum byte limit...",
+       and counts_as_clean=False.
+    3. Actual execution_status (COMPLETED) and exit_code (0 or 1) are strictly preserved.
+    4. The freeze barrier and orchestrator handle this as an inconclusive tool failure with warnings,
+       preventing clean job completion.
+
+- MEDIUM-01: Durable Raw Artifact Persistence
+  * Defect: Raw structured artifacts were only persisted if the caller passed an optional
+    artifacts_dir parameter (defaulting to None), meaning raw files were dropped by default.
+    Furthermore, Mypy raw output was never persisted to disk.
+  * Solution:
+    1. Artifact persistence is no longer optional. StaticPhaseExecutor initializes a durable
+       Control Plane directory (self.artifacts_dir), defaulting to `<db_path_parent>/repomind_artifacts`
+       if none is provided.
+    2. Both raw structured artifacts (Ruff JSON, Bandit JSON) AND bounded raw Mypy stdout are
+       durably written to `<artifacts_dir>/<job_id>/<execution_id>_<tool>.json` (or `.txt`).
+    3. A JSON metadata sidecar (`<artifact_file>.meta.json`) is persisted alongside each raw file,
+       storing execution_id, job_id, tool_id, size_bytes, artifact_sha256, and creation timestamp.
+    4. ToolExecution.artifact_path is populated with the concrete Control Plane filesystem path,
+       and ToolExecution.artifact_sha256 is populated with the verified digest.
+    5. Any filesystem write failure during artifact persistence immediately aborts the freeze barrier
+       with freeze_succeeded=False.
+    6. SQLite failure during batch persistence rolls back all transactions and reports freeze_succeeded=False.
+    7. Storage durability: Raw artifacts reside on the Control Plane local filesystem; SQLite stores
+       relational metadata, execution status, findings, and filesystem references.
+
+2. CRYPTOGRAPHIC CHECKSUMS (SHA-256)
+--------------------------------------------------------------------------------
+2853640ccc4ff15c2c6f555bb2ae37718797ba3f0100e0b757180cebac4aea6f  D6_5_1_audit.zip
+5b4269e58c61de4cd571b256f85093ba520f23227a55900ffe9a502f762bd6f0  repomind/pipeline/static_executor.py
+8cf7f676c4e6b1b79c5e808c1aaf991872d7b8de21d398a22915808bbca8f594  tests/test_d6_5_static_analysis.py
+c5f4dc87602f6f3220bf8e194bb98101f5695feef41e79fca6f2b695802ab528  repomind/sandbox/executor.py
+ce49cc32101e90dce4c2b79fff2f5b1eeea8d6ecb3098639dcaf40f7ec1aed3a  repomind/memory/store.py
+85e235b55f7e2dbb4b7b73927bb3f695e443948b60d3b2b8a6df49e2498d9b92  repomind/pipeline/orchestrator.py
+
+3. MODIFIED FILES
+--------------------------------------------------------------------------------
+- repomind/pipeline/static_executor.py:
+  * Added ALLOWED_STATIC_TOOL_IDS, EXPECTED_STATIC_TOOL_CATEGORIES, SHELL_METACHARS.
+  * Added `_validate_static_step()` enforcing strict allowlist, category, and canonical commands.
+  * Enforced step 0 pre-validation in `execute_static_and_freeze()` with zero worker commands on failure.
+  * Defaulted `artifacts_dir` to durable Control Plane path when None is passed.
+  * Eliminated stdout fallback on `collect_bounded_file()` failure; records INCONCLUSIVE and prevents freeze.
+  * Added durable raw artifact persistence and `.meta.json` sidecar for both structured results and Mypy stdout.
+  * Added Mypy truncation check setting INCONCLUSIVE outcome and recording ToolFailure.
+  * Added `artifact_collection_failed` check in Step 5 of the freeze barrier.
+
+- tests/test_d6_5_static_analysis.py:
+  * Preserved all 20 existing D6.5 verification scenarios.
+  * Added 13 new audit remediation tests:
+    - test_high01_pytest_injected_into_static_phase_rejected
+    - test_high01_unknown_tool_id_with_shell_command_rejected
+    - test_high01_valid_tool_with_modified_command_rejected
+    - test_high01_valid_static_tools_execute_normally
+    - test_high02_artifact_read_failure_with_empty_stdout_and_exit_0
+    - test_high02_artifact_read_failure_with_nonempty_stdout
+    - test_high02_successful_artifact_collection_remains_clean
+    - test_high03_mypy_exit_0_truncated_stdout_is_inconclusive
+    - test_high03_mypy_exit_0_truncated_stderr_is_inconclusive
+    - test_high03_mypy_exit_1_truncated_stdout_is_inconclusive
+    - test_high03_mypy_normal_untruncated_succeeds
+    - test_medium01_durable_artifacts_persisted_without_explicit_artifacts_dir
+    - test_medium01_artifact_write_failure_blocks_freeze
+
+4. ACTUAL TEST RUNS & VERIFICATION RESULTS
+--------------------------------------------------------------------------------
+1) D6.5 + D6.5.1 Test Suite:
+   Command: python -m pytest tests/test_d6_5_static_analysis.py -v
+   Result: 33 passed in 4.76s (Exit code: 0)
+
+2) Regression Test Suite (D6.2 + D6.3 + D6.4 + D6.5):
+   Command: python -m pytest tests/test_d6_2_state_and_orchestrator.py tests/test_d6_2_models_and_config.py tests/test_d6_2_sqlite_idempotency.py tests/test_d6_3_snapshot_and_discovery.py tests/test_d6_4_analysis_planner.py tests/test_d6_5_static_analysis.py -q
+   Result: 180 passed in 13.62s (Exit code: 0)
+
+3) Full Project Test Suite:
+   Command: python -m pytest -q
+   Result: 289 passed in 19.40s (Exit code: 0)
+
+4) Audit Archive Extraction & Test Reproducibility Verification:
+   Command: Unpack D6_5_1_audit.zip into clean temp directory and run pytest tests/test_d6_5_static_analysis.py -v
+   Result: 33 passed in 5.04s (Exit code: 0)
+
+5) Linter & Code Quality (Ruff):
+   Command: python -m ruff check repomind/pipeline/static_executor.py tests/test_d6_5_static_analysis.py repomind/sandbox/executor.py repomind/memory/store.py repomind/pipeline/orchestrator.py
+   Result: All checks passed! (Exit code: 0)
+
+================================================================================
+END OF REPORT — STAGE D6.5.1 IS AUDIT-READY
+================================================================================

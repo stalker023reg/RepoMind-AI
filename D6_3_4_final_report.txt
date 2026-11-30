@@ -1,0 +1,357 @@
+================================================================================
+STAGE D6.3.4 — FINAL VERIFICATION & AUDIT PACKAGE COMPLETION REPORT
+================================================================================
+
+1. DATE & TIME OF VERIFICATION
+--------------------------------------------------------------------------------
+Start / Archive Build: 2026-11-27T22:21:29+03:00
+Command Suite Completed: 2026-11-27T22:22:15+03:00 (2026-11-27T19:22:15Z)
+Python Environment: D:\Work\Vibe Code\CS2\.venv\Scripts\python.exe (Python 3.11.15)
+Git HEAD: c9bd6d20cc7e921340efcfe8874b502d2212eb52
+
+2. ARCHIVE FILE LIST (D6_3_4_final_audit.zip — 70 files)
+--------------------------------------------------------------------------------
+- pyproject.toml
+- scripts/requirements-worker.lock
+- repomind/__init__.py
+- repomind/cli.py
+- repomind/connectors/__init__.py
+- repomind/connectors/gateway.py
+- repomind/connectors/gemini.py
+- repomind/connectors/github.py
+- repomind/core/__init__.py
+- repomind/core/config.py
+- repomind/core/logging.py
+- repomind/discovery/__init__.py
+- repomind/discovery/architecture_detector.py
+- repomind/discovery/dependency_detector.py
+- repomind/discovery/engine.py
+- repomind/discovery/framework_detector.py
+- repomind/discovery/language_detector.py
+- repomind/discovery/models.py
+- repomind/jobs/__init__.py
+- repomind/jobs/models.py
+- repomind/jobs/service.py
+- repomind/jobs/state_machine.py
+- repomind/memory/__init__.py
+- repomind/memory/store.py
+- repomind/pipeline/__init__.py
+- repomind/pipeline/interfaces.py
+- repomind/pipeline/models.py
+- repomind/pipeline/orchestrator.py
+- repomind/pipeline/safety_gate.py
+- repomind/sandbox/__init__.py
+- repomind/sandbox/client.py
+- repomind/sandbox/diagnostics.py
+- repomind/sandbox/executor.py
+- repomind/sandbox/lifecycle.py
+- repomind/sandbox/models.py
+- repomind/sandbox/transfer.py
+- repomind/sandbox/watchdog.py
+- repomind/sandbox/wheels.py
+- repomind/snapshots/__init__.py
+- repomind/snapshots/discovery_adapter.py
+- repomind/snapshots/github_provider.py
+- repomind/snapshots/manifest.py
+- repomind/snapshots/models.py
+- repomind/snapshots/provider.py
+- repomind/snapshots/sanitizer.py
+- repomind/snapshots/service.py
+- repomind/tools/__init__.py
+- repomind/tools/catalog.py
+- repomind/tools/manager.py
+- repomind/tools/models.py
+- tests/__init__.py
+- tests/test_d6_3_snapshot_and_discovery.py
+- tests/test_d6_2_models_and_config.py
+- tests/test_d6_2_state_and_orchestrator.py
+- tests/test_d6_2_sqlite_idempotency.py
+- tests/test_sandbox_d1.py
+- tests/test_sandbox_d2.py
+- tests/test_sandbox_d3.py
+- tests/test_sandbox_d4.py
+- tests/test_sandbox_d5_3_1.py
+- tests/test_sandbox_path_a.py
+- tests/test_sandbox_remediation.py
+- tests/test_tools_manager.py
+- docs/STAGE_D6_3_REPOSITORY_SNAPSHOT_AND_DISCOVERY.md
+- docs/STAGE_D6_2_PIPELINE_MODELS_AND_ORCHESTRATOR.md
+- docs/STAGE_D6_1_ANALYSIS_PIPELINE_DESIGN.md
+- docs/STAGE_D6_1_PIPELINE_SCHEMAS.md
+- docs/STAGE_D6_1_SECURITY_BOUNDARIES.md
+- docs/STAGE_D6_1_IMPLEMENTATION_ROADMAP.md
+- docs/STAGE_D6_1_OPEN_QUESTIONS.md
+
+3. ARCHIVE METADATA
+--------------------------------------------------------------------------------
+Archive Name: D6_3_4_final_audit.zip
+Archive Size: 225973 bytes
+Archive MTime: 2026-11-27T22:21:29.103193
+Contained File Count: 70
+Excluded Strictly: .venv, __pycache__, *.pyc, .env, prior *.zip, cs2_agent/
+
+4. SECRET & FORBIDDEN CONTENT SCAN RESULT
+--------------------------------------------------------------------------------
+Forbidden Path Hits (.venv, __pycache__, .pyc, .env, .zip, cs2_agent): 0
+Secret Pattern Matches: [('tests/test_d6_3_snapshot_and_discovery.py', 'ghp_1234567890abcdef')]
+- Explanation: 'ghp_1234567890abcdef' is a deliberately synthetic dummy fixture string inside
+  _make_reference_tarball() in tests/test_d6_3_snapshot_and_discovery.py used to prove
+  .env secret stripping by ArchiveSanitizer / SnapshotSanitizer.
+- Real credentials / GitHub tokens / Gemini API keys / Fly tokens / PEM keys: 0 found.
+
+5. UNPACKED ARCHIVE REPRODUCIBILITY VERIFICATION
+--------------------------------------------------------------------------------
+Unpack Directory: C:\Users\stalk\AppData\Local\Temp\repomind_d6_3_4_audit_04_axfvw (removed cleanly after test)
+1) Command (cwd = unpacked temp dir):
+   python -m pytest tests/test_d6_3_snapshot_and_discovery.py -v
+   Exit Code: 0
+   Result: 35 passed in 3.02s
+2) Command (cwd = unpacked temp dir):
+   python -m pytest tests/ -q
+   Exit Code: 0
+   Result: 164 passed in 13.18s (covers all D6.3, D6.2, Sandbox D1-PathA, and ToolManager tests standalone)
+
+6. WORKSPACE TEST COMMAND RESULTS (cwd = d:\Work\Vibe Code\CS2 Agent)
+--------------------------------------------------------------------------------
+1) D6.3 Focused Suite:
+   Command: D:\Work\Vibe Code\CS2\.venv\Scripts\python.exe -m pytest tests/test_d6_3_snapshot_and_discovery.py -v
+   Exit Code: 0
+   Result: 35 passed in 2.71s (0 failed, 0 skipped)
+
+2) D6.2 Full Suite:
+   Command: D:\Work\Vibe Code\CS2\.venv\Scripts\python.exe -m pytest tests/test_d6_2_models_and_config.py tests/test_d6_2_state_and_orchestrator.py tests/test_d6_2_sqlite_idempotency.py -v
+   Exit Code: 0
+   Result: 79 passed in 6.89s (0 failed, 0 skipped)
+
+3) Full Workspace Suite:
+   Command: D:\Work\Vibe Code\CS2\.venv\Scripts\python.exe -m pytest tests/ -q
+   Exit Code: 0
+   Result: 223 passed in 14.77s (0 failed, 0 skipped)
+
+7. RUFF & MYPY RESULTS
+--------------------------------------------------------------------------------
+1) Ruff:
+   Command: D:\Work\Vibe Code\CS2\.venv\Scripts\python.exe -m ruff check repomind/snapshots repomind/jobs repomind/pipeline repomind/connectors repomind/discovery/models.py repomind/memory/store.py tests/test_d6_3_snapshot_and_discovery.py tests/test_d6_2_models_and_config.py tests/test_d6_2_state_and_orchestrator.py tests/test_d6_2_sqlite_idempotency.py
+   Exit Code: 0
+   Result: All checks passed!
+   Note: Outside this D6.3/D6.2 scoped check, pre-existing E741 ("Ambiguous variable name: `l`") exists in earlier lines of repomind/cli.py:86, repomind/discovery/architecture_detector.py:147, and repomind/discovery/engine.py:417.
+
+2) Mypy:
+   Command: D:\Work\Vibe Code\CS2\.venv\Scripts\python.exe -m mypy --follow-imports=silent repomind/snapshots repomind/jobs repomind/pipeline repomind/connectors/gateway.py repomind/connectors/github.py repomind/discovery/models.py repomind/discovery/engine.py repomind/memory/store.py repomind/cli.py
+   Exit Code: 0
+   Result: Success: no issues found in 23 source files
+   Note: --follow-imports=silent isolates 4 pre-existing type errors in untouched Stage D modules (repomind/sandbox/client.py, executor.py, lifecycle.py).
+
+8. CLI SMOKE RESULTS
+--------------------------------------------------------------------------------
+1) Command: D:\Work\Vibe Code\CS2\.venv\Scripts\python.exe -m repomind.cli --help
+   Exit Code: 0
+   Commands Listed: discover, plan, preflight, verify-snapshot
+
+2) Command: D:\Work\Vibe Code\CS2\.venv\Scripts\python.exe -m repomind.cli verify-snapshot --json-output
+   Exit Code: 0
+   Output:
+   {
+     "status": "OK",
+     "repo": "example-org/sample-python-cli",
+     "commit_sha": "8d4c7f3b9a1e2f0a4b5c6d7e8f9a0b1c2d3e4f5a",
+     "snapshot_id": "snap_8d4c7f3b_9e25fa85",
+     "snapshot_sha256": "9e25fa85ac578dcb3531f65a065702c2555301c25fcb2e42f055938d9bba35e6",
+     "file_count": 3,
+     "stripped_entries": [".env", ".git/HEAD"],
+     "detected_profile": "generic",
+     "languages": ["Shell", "Python"]
+   }
+
+9. VERIFICATION OF LOW SECURITY FIX (gateway.py)
+--------------------------------------------------------------------------------
+Source Check (repomind/connectors/gateway.py::_validate_strict_https_url):
+  if "@" in parsed.netloc or parsed.username is not None or parsed.password is not None:
+      raise SpritesGatewayError(f"Forbidden userinfo/credentials in {context_label} URL", status_code=403)
+
+Verified in tests/test_d6_3_snapshot_and_discovery.py:
+  - test_d6_3_3_rejects_empty_and_nonempty_userinfo_before_http_connection PASSED
+    * Rejects https://@api.sprites.dev/path (HTTP 403, httpx.AsyncClient.assert_not_called)
+    * Rejects https://api.sprites.dev:@api.sprites.dev/path (HTTP 403, mock_cls.assert_not_called)
+    * Rejects https://:@api.sprites.dev/path, user:pass@api.sprites.dev/path, user@api.sprites.dev:443/path
+    * Rejects empty/spoofed/nonempty userinfo in redirect Location headers before contacting target
+    * Allows https://api.sprites.dev/path and https://api.sprites.dev:443/path cleanly
+  - test_d6_3_2_medium02_strict_https_port_443_and_trusted_initial_host PASSED
+    * Rejects https://evil.example/..., :8080, :8443, http://..., untrusted allowlist expansion (HTTP 403)
+    * Allows api.sprites.dev -> codeload.github.com(:443) and strips Authorization on every hop
+  - test_d6_3_1_medium02_http_redirect_allowlist_and_auth_stripping PASSED
+    * Blocks arbitrary domains, localhost, 127.0.0.1, 10.0.0.5, 192.168.1.10, 169.254.169.254, [::1], redirect loops (> max_redirects), and oversized streams (> max_bytes)
+
+10. FULL GIT STATUS (--short)
+--------------------------------------------------------------------------------
+(Captured immediately prior to creating this D6_3_4_final_report.txt file; adding D6_3_4_final_report.txt adds `?? D6_3_4_final_report.txt`.)
+
+ M cs2_agent/agent/__pycache__/evidence.cpython-313.pyc
+ M cs2_agent/connectors/__pycache__/gateway_client.cpython-313.pyc
+ M cs2_agent/connectors/__pycache__/github_service.cpython-313.pyc
+ M cs2_agent/core/__pycache__/config.cpython-313.pyc
+ M cs2_agent/memory/__pycache__/store.cpython-313.pyc
+AM docs/STAGE_D5_5_REVIEW.md
+ M repomind/cli.py
+ M repomind/connectors/gateway.py
+ M repomind/connectors/github.py
+ M repomind/discovery/engine.py
+ M repomind/discovery/models.py
+ M repomind/memory/store.py
+ M repomind/sandbox/client.py
+ M repomind/sandbox/diagnostics.py
+ M repomind/sandbox/executor.py
+ M repomind/sandbox/lifecycle.py
+ M repomind/sandbox/models.py
+ M scripts/run_d5_4_live_smoke.py
+ M tests/test_d5_5_5_diagnostics.py
+ M tests/test_sandbox_remediation.py
+?? D6_2_1_audit.zip
+?? D6_2_2_audit.zip
+?? D6_2_3_audit.zip
+?? D6_3_1_audit.zip
+?? D6_3_2_audit.zip
+?? D6_3_3_audit.zip
+?? D6_3_3_final_report.txt
+?? D6_3_4_final_audit.zip
+?? D6_3_audit.zip
+?? docs/STAGE_C1_CLEANUP_AND_FAILURE_TESTS.md
+?? docs/STAGE_C1_CONNECTOR_REVERIFICATION.md
+?? docs/STAGE_C1_INFRASTRUCTURE_REPORT.md
+?? docs/STAGE_C1_NETWORK_ISOLATION_TESTS.md
+?? docs/STAGE_C2_EGRESS_FINAL.md
+?? docs/STAGE_C2_FINAL_REVIEW.md
+?? docs/STAGE_C2_NETWORK_AND_WORKER_SECURITY.md
+?? docs/STAGE_C3_SPRITES_SANDBOX_EVALUATION.md
+?? docs/STAGE_C_FLY_IO_VERIFICATION.md
+?? docs/STAGE_C_IMPLEMENTATION_PLAN.md
+?? docs/STAGE_C_SANDBOX_ARCHITECTURE.md
+?? docs/STAGE_C_THREAT_MODEL.md
+?? docs/STAGE_D5_2_CHECKPOINT_DESIGN.md
+?? docs/STAGE_D5_2_CHECKPOINT_MANIFEST.md
+?? docs/STAGE_D5_2_FINAL_REMEDIATION.md
+?? docs/STAGE_D5_2_FINAL_REVIEW.md
+?? docs/STAGE_D5_3_1_REMEDIATION.md
+?? docs/STAGE_D5_3_PATH_A_DESIGN.md
+?? docs/STAGE_D5_3_SECURITY_REVIEW.md
+?? docs/STAGE_D5_4_1_REMEDIATION.md
+?? docs/STAGE_D5_4_2_REMEDIATION.md
+?? docs/STAGE_D5_4_3_REMEDIATION.md
+?? docs/STAGE_D5_4_4_REMEDIATION.md
+?? docs/STAGE_D5_4_5_REMEDIATION.md
+?? docs/STAGE_D5_4_6_REMEDIATION.md
+?? docs/STAGE_D5_4_LIVE_SMOKE_REPORT.md
+?? docs/STAGE_D5_5_4_NETWORK_ISOLATION_REVIEW.md
+?? docs/STAGE_D5_5_5_NETWORK_DIAGNOSTICS.md
+?? docs/STAGE_D5_5_6_POST_RUN_DIAGNOSTICS.md
+?? docs/STAGE_D5_5_7_REMEDIATION.md
+?? docs/STAGE_D5_5_8_ROOT_CAUSE_ANALYSIS.md
+?? docs/STAGE_D6_1_ANALYSIS_PIPELINE_DESIGN.md
+?? docs/STAGE_D6_1_IMPLEMENTATION_ROADMAP.md
+?? docs/STAGE_D6_1_OPEN_QUESTIONS.md
+?? docs/STAGE_D6_1_PIPELINE_SCHEMAS.md
+?? docs/STAGE_D6_1_SECURITY_BOUNDARIES.md
+?? docs/STAGE_D6_2_PIPELINE_MODELS_AND_ORCHESTRATOR.md
+?? docs/STAGE_D6_3_REPOSITORY_SNAPSHOT_AND_DISCOVERY.md
+?? docs/STAGE_D_AUTH_DESIGN.md
+?? docs/STAGE_D_IMPLEMENTATION_PLAN.md
+?? docs/STAGE_D_SECURITY_MODEL.md
+?? docs/STAGE_D_SPRITE_SANDBOX_ARCHITECTURE.md
+?? repomind/jobs/
+?? repomind/pipeline/
+?? repomind/sandbox/wheels.py
+?? repomind/snapshots/
+?? scripts/requirements-worker.lock
+?? scripts/run_d5_1_smoke.py
+?? tests/test_d5_1_smoke_script.py
+?? tests/test_d6_2_models_and_config.py
+?? tests/test_d6_2_sqlite_idempotency.py
+?? tests/test_d6_2_state_and_orchestrator.py
+?? tests/test_d6_3_snapshot_and_discovery.py
+?? tests/test_sandbox_d5_3_1.py
+?? tests/test_sandbox_path_a.py
+
+Note: `git diff -- cs2_agent/ ":(exclude)*.pyc"` returned exit code 0 with empty output (0 cs2_agent source lines changed).
+
+11. GIT DIFF --STAT
+--------------------------------------------------------------------------------
+ .../agent/__pycache__/evidence.cpython-313.pyc     |  Bin 6452 -> 10639 bytes
+ .../__pycache__/gateway_client.cpython-313.pyc     |  Bin 6272 -> 411 bytes
+ .../__pycache__/github_service.cpython-313.pyc     |  Bin 10294 -> 12628 bytes
+ cs2_agent/core/__pycache__/config.cpython-313.pyc  |  Bin 2196 -> 2196 bytes
+ cs2_agent/memory/__pycache__/store.cpython-313.pyc |  Bin 6556 -> 9414 bytes
+ docs/STAGE_D5_5_REVIEW.md                          |    6 +-
+ repomind/cli.py                                    |  108 ++
+ repomind/connectors/gateway.py                     |  278 +++++
+ repomind/connectors/github.py                      |  129 ++-
+ repomind/discovery/engine.py                       |   23 +-
+ repomind/discovery/models.py                       |    8 +-
+ repomind/memory/store.py                           | 1074 +++++++++++++++++++-
+ repomind/sandbox/client.py                         |   21 +-
+ repomind/sandbox/diagnostics.py                    |   28 +-
+ repomind/sandbox/executor.py                       |   23 +-
+ repomind/sandbox/lifecycle.py                      |  131 ++-
+ repomind/sandbox/models.py                         |   16 +-
+ scripts/run_d5_4_live_smoke.py                     |   99 +-
+ tests/test_d5_5_5_diagnostics.py                   |  230 ++++-
+ tests/test_sandbox_remediation.py                  |    2 +-
+ 20 files changed, 2120 insertions(+), 56 deletions(-)
+(Exit Code: 0)
+
+12. GIT DIFF --CHECK
+--------------------------------------------------------------------------------
+Command: git diff --check
+Exit Code: 2
+Output:
+tests/test_d5_5_5_diagnostics.py:722: new blank line at EOF.
+- Note: This whitespace finding belongs exclusively to Stage D5 file tests/test_d5_5_5_diagnostics.py (not modified in D6.2 or D6.3; preserved untouched per Stage D5 non-modification constraint). Zero whitespace/EOF issues exist in D6.3 files.
+
+13. GIT SCOPE CLASSIFICATION (CATEGORIES A / B / C)
+--------------------------------------------------------------------------------
+Category A — Stage D6.3 / D6.3.1 / D6.3.2 / D6.3.3 / D6.3.4 Changes & Deliverables:
+  - repomind/snapshots/* (new package: __init__.py, models.py, provider.py, github_provider.py, manifest.py, sanitizer.py, service.py, discovery_adapter.py)
+  - repomind/connectors/gateway.py (get_bytes, redirect allowlist, port 443, userinfo rejection)
+  - repomind/connectors/github.py (TarballDownloadResult, resolve_commit_sha, verify_commit_sha, download_tarball)
+  - repomind/discovery/models.py & repomind/discovery/engine.py (additive commit_sha pinning)
+  - repomind/cli.py (verify-snapshot read-only diagnostic command)
+  - repomind/memory/store.py (D6.3 part: atomic v3_d6_3_snapshot_and_discovery migration, save_repository_snapshot, get_snapshot_for_job, get_snapshot_by_id, save_job_discovery, get_discovery_for_job; file also carries D6.2 v2 schema/intake code)
+  - repomind/pipeline/orchestrator.py & repomind/pipeline/safety_gate.py (D6.3 error_code preservation & cross-job snapshot guard on top of D6.2 files)
+  - tests/test_d6_3_snapshot_and_discovery.py (35 offline D6.3/D6.3.1/D6.3.2/D6.3.3 tests)
+  - tests/test_d6_2_sqlite_idempotency.py (migration assertion updated for v3_d6_3_snapshot_and_discovery)
+  - docs/STAGE_D6_3_REPOSITORY_SNAPSHOT_AND_DISCOVERY.md
+  - docs/STAGE_D6_1_IMPLEMENTATION_ROADMAP.md (D6.3 status line updated)
+  - D6_3_audit.zip, D6_3_1_audit.zip, D6_3_2_audit.zip, D6_3_3_audit.zip, D6_3_4_final_audit.zip, D6_3_4_final_report.txt
+
+Category B — Pre-Existing Changes from Prior Stages (Not D6.3.4 Scope; Verified via git log c9bd6d2 & Prior Stage Reports):
+  - Prior Accepted D6.1 / D6.2 / D6.2.1-D6.2.3 Stages:
+    * docs/STAGE_D6_1_{ANALYSIS_PIPELINE_DESIGN,OPEN_QUESTIONS,PIPELINE_SCHEMAS,SECURITY_BOUNDARIES}.md
+    * docs/STAGE_D6_2_PIPELINE_MODELS_AND_ORCHESTRATOR.md
+    * repomind/jobs/*
+    * repomind/pipeline/{__init__,interfaces,models}.py
+    * tests/test_d6_2_{models_and_config,state_and_orchestrator}.py
+    * D6_2_1_audit.zip, D6_2_2_audit.zip, D6_2_3_audit.zip
+  - Prior Stage C / D1-D5.5.9 Working Copy Changes (predating D6.1 above HEAD c9bd6d2, untouched in D6.3):
+    * AM docs/STAGE_D5_5_REVIEW.md
+    * M repomind/sandbox/{client,diagnostics,executor,lifecycle,models}.py
+    * M scripts/run_d5_4_live_smoke.py
+    * M tests/test_d5_5_5_diagnostics.py, M tests/test_sandbox_remediation.py
+    * ?? docs/STAGE_C*.md, ?? docs/STAGE_D_*.md, ?? docs/STAGE_D5_*.md
+    * ?? repomind/sandbox/wheels.py, ?? scripts/requirements-worker.lock, ?? scripts/run_d5_1_smoke.py
+    * ?? tests/test_d5_1_smoke_script.py, ?? tests/test_sandbox_d5_3_1.py, ?? tests/test_sandbox_path_a.py
+
+Category C — Side-Effect / Externally Generated Artifacts Not Authored in D6.3 Source Changes:
+  - M cs2_agent/*/__pycache__/*.cpython-313.pyc (5 binary bytecode caches regenerated under Python 3.13 prior to D6.2.2; source code diff under cs2_agent/ is empty: 0 .py changes)
+  - ?? D6_3_3_final_report.txt (6722-byte external/previous report file present in root directory prior to D6.3.4 start, preserved untouched)
+
+14. ERRORS, WARNINGS & LIMITATIONS
+--------------------------------------------------------------------------------
+- git diff CRLF warnings: Windows Git emitted "LF will be replaced by CRLF the next time Git touches it" across modified files.
+- git diff --check: Exit code 2 due solely to pre-existing trailing blank line in Stage D5 file tests/test_d5_5_5_diagnostics.py:722.
+- Ruff scope note: Earlier unscoped check across older files showed E741 ("Ambiguous variable name: `l`") in untouched legacy lines (cli.py:86, discovery/architecture_detector.py:147, discovery/engine.py:417).
+- Mypy scope note: Executed with --follow-imports=silent as previously agreed; unscoped mypy hits 4 pre-existing errors in earlier untouched repomind/sandbox/* files.
+- Offline testing limit: All HTTP gateway, GitHub API, and Gemini Function Calling tests run against mocks/fakes in offline mode; no live Sprites or external network calls were executed.
+- Unpacked archive test note: tests/test_discovery.py (11 lines import cs2_agent.memory.store for coexistence testing) and unrelated cs2_agent tests were intentionally omitted from D6_3_4_final_audit.zip because cs2_agent/ is not a RepoMind runtime dependency and was excluded per audit requirements.
+
+================================================================================
+FINAL STATUS: READY FOR FINAL INDEPENDENT AUDIT
+================================================================================

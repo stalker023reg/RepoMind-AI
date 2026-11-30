@@ -1,0 +1,133 @@
+================================================================================
+RepoMind AI — Stage D6.5.2: Final Static Phase Integrity Fixes — Final Report
+================================================================================
+STATUS: COMPLETE & AUDIT READY
+DATE: 2026-11-29
+INTERPRETER: Python 3.11.15 (D:\Work\Vibe Code\CS2\.venv\Scripts\python.exe)
+
+1. REMEDIATED AUDIT DEFECTS
+--------------------------------------------------------------------------------
+- HIGH-04: Strict output_format Validation per Tool
+  * Defect: In the static phase plan validation, output_format was not strictly validated
+    per tool, which could allow mismatched format specifications (e.g. Ruff with text,
+    Bandit with text, or Mypy with json/result_file) to slip through to execution.
+  * Solution:
+    1. Extended `_validate_static_step()` in `repomind/pipeline/static_executor.py`:
+       - `python.ruff`: requires `output_format == "json"` and a valid required `result_file`.
+       - `python.bandit`: requires `output_format == "json"` and a valid required `result_file`.
+       - `python.mypy`: requires `output_format == "text"` and `result_file is None`.
+    2. Enforced strict pre-execution fail-closed barrier in `execute_static_and_freeze()`:
+       any mismatch immediately aborts the phase before any Worker command is executed
+       and before any Worker file write occurs.
+    3. Guarantees zero Worker commands (`len(client.call_log) == 0`) and zero files written
+       to the Worker filesystem upon format mismatch.
+    4. Verified with comprehensive test coverage:
+       - Ruff with output_format="text" is rejected.
+       - Bandit with output_format="text" is rejected.
+       - Mypy with output_format="json" is rejected.
+       - Ruff/Bandit with missing result_file is rejected.
+       - Mypy with result_file specified is rejected.
+       - Each mismatch causes zero Worker commands and zero Worker file writes.
+       - Canonical valid Ruff, Bandit, and Mypy plans continue to execute normally.
+
+- MEDIUM-02: Orphan Artifact Handling, Safe Rollback & Retention Policy
+  * Defect: Prior implementation persisted raw artifacts to the Control Plane filesystem
+    before committing the SQLite transaction. If the SQLite transaction failed, or if
+    a sidecar write failed, or if an in-flight error occurred, untracked raw artifacts
+    could remain orphaned on disk.
+  * Solution:
+    1. Implemented `_rollback_created_artifacts()` in `StaticPhaseExecutor`:
+       - Accurately tracks all files created during the active batch via `created_artifact_files`.
+       - Upon any failure (sidecar write failure, path traversal check, artifact collection
+         failure, SHA mismatch, step count mismatch, or SQLite commit error), automatically
+         unlinks all files created in the current batch.
+       - If the job artifact directory is left empty after rollback, cleanly removes the directory.
+    2. Guaranteed Non-Interference:
+       - Rollback strictly operates on `created_artifact_files` recorded during the current batch.
+       - Artifacts and sidecars belonging to other jobs or prior successful runs are NEVER deleted.
+    3. Partial Writes and Sidecar Failure Handling:
+       - If raw artifact write succeeds but the `.meta.json` sidecar write fails (simulated via
+         `sidecar_fault_hook`), the raw artifact is safely unlinked and rolled back.
+    4. Safe Cleanup Failure Tracking:
+       - If an error occurs during file unlinking during rollback (simulated via `cleanup_fault_hook`),
+         the cleanup error details are appended to `failure_reason` and safely surfaced,
+         maintaining `freeze_succeeded=False`.
+    5. Artifact Retention & Orphan Reconciliation Policy:
+       - Retention Policy: Raw artifacts (`.json`, `.txt`) and their corresponding metadata
+         sidecars (`.meta.json`) are durably retained in `<artifacts_dir>/<job_id>/` indefinitely
+         for all successfully frozen jobs (`freeze_succeeded=True`), referenced directly by SQLite
+         `tool_executions.artifact_path` and `tool_executions.artifact_sha256`.
+       - Safe Rollback Policy: For any failing job or interrupted freeze barrier, all in-flight
+         created artifacts are immediately unlinked via `_rollback_created_artifacts()`.
+       - Orphan Reconciliation Policy: In the event of an abnormal worker/host crash or power
+         loss before in-memory rollback can complete, orphaned filesystem artifacts can be
+         reconciled by comparing files in `<artifacts_dir>/<job_id>/` against committed records
+         in the SQLite database `tool_executions` table. Files lacking a corresponding committed
+         `execution_id` are identified as orphans and safely pruned by garbage collection routines.
+
+2. CRYPTOGRAPHIC CHECKSUMS (SHA-256)
+--------------------------------------------------------------------------------
+d7a0d27b83bd8fb4c464ed6cdb4b49a99774b32bee972c450582215bcd51057b  D6_5_2_audit.zip
+bb404fbdb8db8e2a06c86e9bdbdf75afda5b2aed08c690e6e49cafe95111c6af  repomind/pipeline/static_executor.py
+85c6272105d1c6feb603283e9f5c66430a8d1d50f4a29db02cca0050e7e162c1  tests/test_d6_5_static_analysis.py
+c5f4dc87602f6f3220bf8e194bb98101f5695feef41e79fca6f2b695802ab528  repomind/sandbox/executor.py
+ce49cc32101e90dce4c2b79fff2f5b1eeea8d6ecb3098639dcaf40f7ec1aed3a  repomind/memory/store.py
+85e235b55f7e2dbb4b7b73927bb3f695e443948b60d3b2b8a6df49e2498d9b92  repomind/pipeline/orchestrator.py
+
+3. MODIFIED & CREATED FILES
+--------------------------------------------------------------------------------
+- repomind/pipeline/static_executor.py:
+  * Added `EXPECTED_STATIC_TOOL_OUTPUT_FORMATS`.
+  * Extended `_validate_static_step()` with strict `output_format` and `result_file` rules for Ruff, Bandit, and Mypy.
+  * Added `_rollback_created_artifacts()` to safely unlink files created during the current batch.
+  * Added batch-level `created_artifact_files` tracking.
+  * Integrated rollback into all failure paths (sidecar error, traversal, SHA mismatch, collection failure, SQLite error).
+  * Added `sidecar_fault_hook` and `cleanup_fault_hook` hooks to `StaticPhaseExecutor.__init__` for audit testing.
+
+- tests/test_d6_5_static_analysis.py:
+  * Preserved all 20 existing D6.5 verification scenarios and all 13 D6.5.1 audit tests.
+  * Added 9 new D6.5.2 audit tests (42 tests total in file):
+    - test_high04_ruff_output_format_text_rejected
+    - test_high04_bandit_output_format_text_rejected
+    - test_high04_mypy_output_format_json_rejected
+    - test_high04_output_format_mismatch_zero_worker_commands
+    - test_high04_canonical_plans_execute_normally
+    - test_medium02_raw_artifact_write_succeeds_sidecar_fails
+    - test_medium02_sqlite_transaction_fails_rolls_back_artifacts
+    - test_medium02_cleanup_failure_reported_accurately
+    - test_medium02_existing_artifacts_from_other_job_never_deleted
+
+- D6_5_2_audit.zip:
+  * Complete reproducible package (57 files: pyproject.toml, all repomind/ modules, D6.2-D6.5 tests).
+  * Verified by extracting into an isolated temporary directory and executing the full regression suite.
+
+- D6_5_2_final_report.txt:
+  * This report documenting audit findings remediation, cryptographic checksums, verification results, and policies.
+
+4. TEST VERIFICATION RESULTS
+--------------------------------------------------------------------------------
+A. Target D6.5 Test Suite:
+   Command: python -m pytest tests/test_d6_5_static_analysis.py -v
+   Result: 42 passed in 5.93s
+
+B. Unpacked D6_5_2_audit.zip Verification in Clean Temporary Directory:
+   Command: python -m pytest tests/test_d6_5_static_analysis.py -v (in tempdir)
+   Result: 42 passed in 6.07s
+
+C. Regression Suite (D6.2, D6.3, D6.4, D6.5) from Unpacked Archive:
+   Command: python -m pytest tests/test_d6_2_models_and_config.py tests/test_d6_2_sqlite_idempotency.py tests/test_d6_2_state_and_orchestrator.py tests/test_d6_3_snapshot_and_discovery.py tests/test_d6_4_analysis_planner.py tests/test_d6_5_static_analysis.py -q
+   Result: 189 passed in 14.73s
+
+D. Workspace Full Regression Suite:
+   Command: python -m pytest -q
+   Result: 298 passed in 19.79s
+
+E. Code Quality & Formatting:
+   Command: python -m ruff check repomind/pipeline/static_executor.py tests/test_d6_5_static_analysis.py
+   Result: All checks passed!
+
+================================================================================
+CONCLUSION: Stage D6.5.2 fixes HIGH-04 and MEDIUM-02 completely. All 42 static
+analysis tests and all 298 workspace tests pass cleanly with zero network calls,
+zero live Sprites, and zero untracked raw artifacts.
+================================================================================

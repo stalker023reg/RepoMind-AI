@@ -1,0 +1,137 @@
+================================================================================
+RepoMind AI — Stage D6.5.5: Strict No-Replace Fallback Removal — Final Report
+================================================================================
+STATUS: COMPLETE & AUDIT READY
+DATE: 2026-11-29
+INTERPRETER: Python 3.11.15 (D:\Work\Vibe Code\CS2\.venv\Scripts\python.exe)
+
+1. REMEDIATED AUDIT DEFECTS
+--------------------------------------------------------------------------------
+- HIGH-08: Remove Unsafe Lockfile + os.replace Fallback
+  * Defect: In D6.5.4, `_atomic_no_replace_publish()` contained a fallback using
+    lockfile + `os.replace()`. This reintroduced a TOCTOU overwrite race if the destination
+    file was created concurrently, and the finally block could delete a lockfile owned
+    by another process if exclusive lock creation failed.
+  * Solution:
+    1. Completely removed the lockfile and `os.replace()` fallback. `os.replace` is
+       never called anywhere in `_atomic_no_replace_publish()` or artifact writing.
+    2. Supported safe publication mechanisms:
+       - Windows: Uses `os.rename(src, dst)` with destination-exists failure semantics
+         ([WinError 183]), normalized to `FileExistsError("Artifact destination already exists: ...")`.
+       - POSIX / Linux (`_posix_no_replace_publish`):
+         a. Checks destination existence fail-closed (`dst.exists()`).
+         b. Invokes kernel `renameat2(AT_FDCWD, src, AT_FDCWD, dst, RENAME_NOREPLACE)`
+            via ctypes configured with `use_errno=True` and strict `argtypes`/`restype`.
+         c. Handles `errno.EEXIST` by immediately raising `FileExistsError`.
+         d. Only treats `ENOSYS`, `EINVAL`, `EOPNOTSUPP`, and `ENOTSUP` as unsupported
+            syscall fallback conditions; unexpected errors (e.g. `EIO`) immediately raise `OSError`.
+         e. Fallback: Uses POSIX hardlink `os.link(src, dst)` followed by `os.unlink(src)`,
+            relying on atomic `EEXIST` semantics.
+       - Fail-Closed Guarantee: If both `renameat2` and `os.link` fail due to unsupported
+         platform/filesystem operations (`ENOSYS`, `EOPNOTSUPP`, `EPERM`, `EXDEV`), raises
+         `OSError("ATOMIC_PUBLISH_UNSUPPORTED: ...")` and aborts publication without replacing files.
+    3. Verified with comprehensive unit and fault tests:
+       - `test_high08_windows_atomic_no_replace_publish_eexist`: Direct Windows no-replace test
+         preserves destination content and raises `FileExistsError`.
+       - `test_high08_renameat2_eexist_preserves_destination`: POSIX `renameat2` returning `EEXIST`
+         preserves destination content and raises `FileExistsError`.
+       - `test_high08_renameat2_unsupported_falls_back_to_hardlink`: When `renameat2` returns `ENOSYS`,
+         falls back cleanly to atomic hardlink `os.link` + `os.unlink`.
+       - `test_high08_renameat2_unsupported_and_hardlink_unsupported_fails_closed`: When both
+         are unsupported, raises `OSError("ATOMIC_PUBLISH_UNSUPPORTED...")` and preserves source.
+       - `test_high08_renameat2_unexpected_errno_raises_oserror`: Unexpected errno from `renameat2`
+         immediately raises `OSError` without falling back.
+       - `test_high08_renameat2_success_returns_cleanly`: Successful `renameat2` completes publication cleanly.
+       - `test_high08_no_os_replace_is_ever_called`: Monkeypatched `os.replace` verifies `os.replace`
+         is NEVER called during complete static analysis execution.
+       - `test_high08_temporary_files_rolled_back_on_publish_failure`: Failure in publication cleans
+         up temporary `.tmp_*` files without leaving leftovers.
+
+- MEDIUM-07: Strict Store Query Enforcement & Deletion Elimination
+  * Defect: In D6.5.4, `ArtifactReconciler.reconcile()` contained a fallback to
+    `list_analysis_jobs(limit=1000000)` if `get_active_analysis_job_ids()` was not present on `MemoryStore`.
+  * Solution:
+    1. Strictly requires `get_active_analysis_job_ids()` and `get_committed_artifact_paths()` from `MemoryStore`.
+    2. Completely removed the `list_analysis_jobs(limit=1000000)` fallback.
+    3. If either method is missing on `MemoryStore`, immediately returns `OrphanReconciliationReport`
+       with `STORE_METHOD_MISSING` and performs ZERO deletions.
+    4. If either query raises an exception (e.g. database locked/corrupted), immediately returns
+       `OrphanReconciliationReport` with `ACTIVE_JOB_QUERY_FAILED` or `COMMITTED_RECORD_QUERY_FAILED`
+       and performs ZERO deletions.
+    5. Verified with targeted unit tests:
+       - `test_medium07_store_missing_active_jobs_method_aborts_with_zero_deletions`: Missing method
+         aborts with `STORE_METHOD_MISSING` and 0 deletions.
+       - `test_medium07_store_missing_committed_paths_method_aborts_with_zero_deletions`: Missing method
+         aborts with `STORE_METHOD_MISSING` and 0 deletions.
+       - `test_medium07_store_active_jobs_query_exception_aborts_with_zero_deletions`: Active job
+         query exception aborts with `ACTIVE_JOB_QUERY_FAILED` and 0 deletions.
+       - `test_medium07_store_committed_paths_query_exception_aborts_with_zero_deletions`: Committed
+         paths query exception aborts with `COMMITTED_RECORD_QUERY_FAILED` and 0 deletions.
+
+2. CRYPTOGRAPHIC CHECKSUMS (SHA-256)
+--------------------------------------------------------------------------------
+a8dba249c961789ed0757ffae89a265f9b2f09a74d135817f2763341073b2a94  D6_5_5_audit.zip
+17c14a51d2e2aff0a8e0f215c1c7278f9e1476d66eebf29627811705ac08aef0  repomind/pipeline/static_executor.py
+5e5159279c7fe0f72980918dae2a4e75afebd6cd16b4cbcbc26cf9043ac578d2  repomind/pipeline/artifact_reconciler.py
+37b12fbbf336ef1b896e5bacc27f133b04497cd7af032bc0440d4ccf75ea433d  repomind/memory/store.py
+8779a352af7595ef260c74585ca41b9a2d6a00d2be1c4d4427853a86954a0003  repomind/pipeline/__init__.py
+c670bc294a879f06466ff48445dbae96a389913897b61e55704eea2c8c95310c  tests/test_d6_5_static_analysis.py
+c5f4dc87602f6f3220bf8e194bb98101f5695feef41e79fca6f2b695802ab528  repomind/sandbox/executor.py
+85e235b55f7e2dbb4b7b73927bb3f695e443948b60d3b2b8a6df49e2498d9b92  repomind/pipeline/orchestrator.py
+
+3. MODIFIED & CREATED FILES
+--------------------------------------------------------------------------------
+- repomind/pipeline/static_executor.py:
+  * Removed lockfile creation, lock tracking, and `os.replace` fallback entirely.
+  * Implemented `_posix_no_replace_publish()` with ctypes `renameat2(RENAME_NOREPLACE)` and hardlink fallback.
+  * Configured proper `ctypes` argtypes/restype with `use_errno=True`.
+  * Added fail-closed `ATOMIC_PUBLISH_UNSUPPORTED` error when atomic no-replace publication is unsupported.
+
+- repomind/pipeline/artifact_reconciler.py:
+  * Strictly requires `get_active_analysis_job_ids()` and `get_committed_artifact_paths()`.
+  * Removed `list_analysis_jobs(limit=1000000)` fallback.
+  * Enforced fail-closed behavior on missing store methods or query exceptions (0 deletions).
+
+- repomind/memory/store.py:
+  * Implemented `get_active_analysis_job_ids()` without arbitrary limits.
+  * Implemented `get_committed_artifact_paths()` querying committed tool executions.
+
+- tests/test_d6_5_static_analysis.py:
+  * Preserved all 68 prior D6.5 tests.
+  * Added 12 new tests for HIGH-08 and MEDIUM-07 (80 tests total).
+
+- D6_5_5_audit.zip:
+  * Complete reproducible archive (58 files).
+  * Verified by extracting into an isolated temporary directory and executing regression suites.
+
+- D6_5_5_final_report.txt:
+  * This documentation report.
+
+4. TEST VERIFICATION RESULTS
+--------------------------------------------------------------------------------
+A. Target D6.5 Test Suite:
+   Command: python -m pytest tests/test_d6_5_static_analysis.py -q
+   Result: 80 passed in 9.55s
+
+B. Unpacked D6_5_5_audit.zip Verification in Clean Temporary Directory:
+   Command: python -m pytest tests/test_d6_5_static_analysis.py -q (in tempdir)
+   Result: 80 passed in 9.80s
+
+C. Regression Suite (D6.2, D6.3, D6.4, D6.5) from Unpacked Archive:
+   Command: python -m pytest tests/test_d6_2_models_and_config.py tests/test_d6_2_sqlite_idempotency.py tests/test_d6_2_state_and_orchestrator.py tests/test_d6_3_snapshot_and_discovery.py tests/test_d6_4_analysis_planner.py tests/test_d6_5_static_analysis.py -q
+   Result: 227 passed in 18.44s
+
+D. Workspace Full Regression Suite:
+   Command: python -m pytest -q
+   Result: 336 passed in 24.19s
+
+E. Code Quality & Formatting:
+   Command: python -m ruff check repomind/pipeline/static_executor.py repomind/pipeline/artifact_reconciler.py repomind/memory/store.py repomind/pipeline/__init__.py tests/test_d6_5_static_analysis.py
+   Result: All checks passed!
+
+================================================================================
+CONCLUSION: Stage D6.5.5 resolves HIGH-08 and MEDIUM-07 completely.
+All 80 static analysis tests and all 336 workspace tests pass cleanly in strict
+offline mode with zero live Sprites, strict no-replace publication (no lockfiles,
+no os.replace), and fail-closed store query enforcement with zero deletions.
+================================================================================

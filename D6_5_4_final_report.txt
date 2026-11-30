@@ -1,0 +1,144 @@
+================================================================================
+RepoMind AI — Stage D6.5.4: Reconciler Boundary & Atomic No-Replace Hardening — Final Report
+================================================================================
+STATUS: COMPLETE & AUDIT READY
+DATE: 2026-11-29
+INTERPRETER: Python 3.11.15 (D:\Work\Vibe Code\CS2\.venv\Scripts\python.exe)
+
+1. REMEDIATED AUDIT DEFECTS
+--------------------------------------------------------------------------------
+- HIGH-06: Prevent Symlink Escapes in ArtifactReconciler
+  * Defect: In D6.5.3, `ArtifactReconciler` walked `artifacts_dir` with `rglob("*")`,
+    resolved paths via `item.resolve()`, and unlinked the resolved path. A symlink
+    pointing outside `artifacts_dir` could cause deletion of an external file or traverse
+    external directory trees, and recursive symlink loops could cause unbounded recursion.
+  * Solution:
+    1. Switched directory traversal to `os.walk(self.artifacts_dir, followlinks=False)`.
+       Directory symlinks are never traversed.
+    2. Explicitly detects directory symlinks in `dirnames`: removes them from traversal,
+       records them in `symlinks_skipped`, and prevents any recursion into them.
+    3. Explicitly detects file symlinks via `is_symlink()` / `os.path.islink()`:
+       records them in `symlinks_skipped`, skips them without resolving, and never
+       unlinks them or their targets.
+    4. Enforces strict containment under `artifacts_dir` with `is_relative_to()`.
+    5. Completely eliminated `.resolve()` calls on filesystem entries during scanning
+       and deletion. Unlink operations are performed strictly on confirmed non-symlink
+       paths contained within `artifacts_dir`.
+    6. Verified with comprehensive unit tests:
+       - `test_high06_symlink_to_external_file_target_untouched`: External file remains untouched.
+       - `test_high06_symlink_to_external_directory_no_traversal_or_deletion`: External directory
+         contents are neither traversed nor deleted.
+       - `test_high06_symlink_loop_terminates_safely`: Recursive symlink loop terminates safely.
+       - `test_high06_ordinary_stale_orphan_still_deleted`: Stale orphans are pruned as expected.
+       - `test_high06_committed_artifact_remains_protected`: Committed artifacts remain untouched.
+
+- HIGH-07: Fail Closed When Active-Job or Committed-Record Lookup Fails
+  * Defect: Previously, an exception during active-job lookup fell back to an empty set
+    `active_job_ids = set()`, allowing subsequent deletion logic to run and delete files
+    of active jobs. Additionally, `list_analysis_jobs(limit=10000)` had an arbitrary
+    row limit that could omit older active jobs.
+  * Solution:
+    1. Implemented dedicated query methods in `MemoryStore` ([repomind/memory/store.py]):
+       - `get_active_analysis_job_ids()`: Executes `SELECT job_id FROM analysis_jobs WHERE status NOT IN (...)`
+         directly in SQL without arbitrary limits, returning all active/non-terminal job IDs.
+       - `get_committed_artifact_paths()`: Executes `SELECT artifact_path FROM tool_executions WHERE artifact_path IS NOT NULL`
+         returning all non-null committed artifact paths.
+    2. Fail-Closed Guarantee in `ArtifactReconciler`:
+       - If `get_active_analysis_job_ids()` raises any exception, reconciliation aborts
+         immediately with `ACTIVE_JOB_QUERY_FAILED` and executes ZERO deletions.
+       - If `get_committed_artifact_paths()` raises any exception, reconciliation aborts
+         immediately with `COMMITTED_RECORD_QUERY_FAILED` and executes ZERO deletions.
+    3. Verified with focused unit tests:
+       - `test_high07_active_job_query_exception_zero_files_deleted`: Exception aborts with 0 deletions.
+       - `test_high07_more_than_10000_jobs_older_active_job_protected`: Non-terminal jobs beyond
+         arbitrary limits remain protected.
+       - `test_high07_committed_record_query_failure_zero_files_deleted`: Database query failure aborts with 0 deletions.
+       - `test_high07_normal_successful_reconciliation_still_prunes_stale_orphans`: Clean runs prune orphans.
+
+- MEDIUM-06: Atomic No-Replace Artifact Publication
+  * Defect: `target_path.exists()` followed by `temp_path.replace(target_path)` had a TOCTOU race.
+    If another concurrent process or job created `target_path` between the check and rename,
+    `replace()` would overwrite the existing destination.
+  * Solution:
+    1. Implemented `_atomic_no_replace_publish(src, dst)` in `repomind/pipeline/static_executor.py`:
+       - Windows: Uses `os.rename(src, dst)` which natively fails with `FileExistsError` ([WinError 183])
+         if `dst` exists, normalized to `FileExistsError("Artifact destination already exists: ...")`.
+       - POSIX / Linux: Checks existence, utilizes `renameat2(..., RENAME_NOREPLACE)` kernel syscall
+         if available, falls back to atomic `os.link(src, dst)` + `os.unlink(src)` (failing on EEXIST),
+         and protects against races using an atomic lockfile.
+    2. Temp file creation remains exclusive (`"xb"`), tracked in `created_tracker` before writing,
+       flushed, and fsynced.
+    3. In the event of a race where `dst` is created, `FileExistsError` is raised, destination content
+       is preserved, and rollback safely unlinks the temporary file.
+    4. Verified with fault/race tests:
+       - `test_medium06_atomic_no_replace_race_destination_exists_rejected`: Concurrent file creation
+         right before rename raises `FileExistsError`, destination content is preserved, temp file unlinked.
+       - `test_medium06_no_replace_preserves_atomic_publication_on_clean_run`: Clean runs publish files
+         and sidecars without leftover `.tmp_*` files.
+
+2. CRYPTOGRAPHIC CHECKSUMS (SHA-256)
+--------------------------------------------------------------------------------
+1083ed7ae5a06e40ed8b20c299272d6baed307247c4c77992b571faac913cb7e  D6_5_4_audit.zip
+3b9ec27d9892fe9d28bcfb7901456d2e4db3ce78177979be8cf5bcd1d547c3b2  repomind/pipeline/static_executor.py
+59c0a9f615ba231556f9e4ec28a2b581485ad6b197212c2329747b283a26ccf5  repomind/pipeline/artifact_reconciler.py
+37b12fbbf336ef1b896e5bacc27f133b04497cd7af032bc0440d4ccf75ea433d  repomind/memory/store.py
+8779a352af7595ef260c74585ca41b9a2d6a00d2be1c4d4427853a86954a0003  repomind/pipeline/__init__.py
+8df9dcf1b2a65703a7e65d835cc6701799de44067f78aac124f613dc2ddeb54b  tests/test_d6_5_static_analysis.py
+c5f4dc87602f6f3220bf8e194bb98101f5695feef41e79fca6f2b695802ab528  repomind/sandbox/executor.py
+85e235b55f7e2dbb4b7b73927bb3f695e443948b60d3b2b8a6df49e2498d9b92  repomind/pipeline/orchestrator.py
+
+3. MODIFIED & CREATED FILES
+--------------------------------------------------------------------------------
+- repomind/pipeline/artifact_reconciler.py:
+  * Replaced `rglob` with `os.walk(followlinks=False)`.
+  * Added symlink detection for directories and files with report-and-skip policy.
+  * Enforced strict path containment under `artifacts_dir` without `.resolve()`.
+  * Implemented fail-closed handling for active-job and committed-record queries.
+
+- repomind/memory/store.py:
+  * Implemented `get_active_analysis_job_ids()` with SQL `status NOT IN (...)`.
+  * Implemented `get_committed_artifact_paths()` with SQL `artifact_path IS NOT NULL`.
+
+- repomind/pipeline/static_executor.py:
+  * Implemented `_atomic_no_replace_publish()` with strict no-replace semantics.
+  * Replaced `replace()` with `_atomic_no_replace_publish()` in `_atomic_write_artifact()`.
+
+- tests/test_d6_5_static_analysis.py:
+  * Preserved all 57 prior D6.5 tests.
+  * Added 11 new tests for HIGH-06, HIGH-07, and MEDIUM-06 (68 tests total).
+
+- D6_5_4_audit.zip:
+  * Complete reproducible archive (58 files).
+  * Verified by extracting into an isolated temporary directory and executing regression suites.
+
+- D6_5_4_final_report.txt:
+  * This documentation report.
+
+4. TEST VERIFICATION RESULTS
+--------------------------------------------------------------------------------
+A. Target D6.5 Test Suite:
+   Command: python -m pytest tests/test_d6_5_static_analysis.py -v
+   Result: 68 passed in 9.47s
+
+B. Unpacked D6_5_4_audit.zip Verification in Clean Temporary Directory:
+   Command: python -m pytest tests/test_d6_5_static_analysis.py -v (in tempdir)
+   Result: 68 passed in 9.53s
+
+C. Regression Suite (D6.2, D6.3, D6.4, D6.5) from Unpacked Archive:
+   Command: python -m pytest tests/test_d6_2_models_and_config.py tests/test_d6_2_sqlite_idempotency.py tests/test_d6_2_state_and_orchestrator.py tests/test_d6_3_snapshot_and_discovery.py tests/test_d6_4_analysis_planner.py tests/test_d6_5_static_analysis.py -q
+   Result: 215 passed in 18.41s
+
+D. Workspace Full Regression Suite:
+   Command: python -m pytest -q
+   Result: 324 passed in 23.83s
+
+E. Code Quality & Formatting:
+   Command: python -m ruff check repomind/pipeline/static_executor.py repomind/pipeline/artifact_reconciler.py repomind/memory/store.py repomind/pipeline/__init__.py tests/test_d6_5_static_analysis.py
+   Result: All checks passed!
+
+================================================================================
+CONCLUSION: Stage D6.5.4 resolves HIGH-06, HIGH-07, and MEDIUM-06 completely.
+All 68 static analysis tests and all 324 workspace tests pass cleanly in strict
+offline mode with zero live Sprites, atomic no-replace publication, and fail-closed
+symlink/query protection.
+================================================================================

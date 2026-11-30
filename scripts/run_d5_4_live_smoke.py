@@ -74,6 +74,23 @@ _KNOWN_REPORT_STAGE_KEYS: frozenset[str] = frozenset({
     "cleanup_and_verify",
 })
 
+_KNOWN_REPORT_DIAGNOSTIC_LABELS: frozenset[str] = frozenset({
+    "GUEST_POLICY_MATCH",
+    "GUEST_POLICY_MISMATCH",
+    "GUEST_POLICY_UNAVAILABLE",
+    "GUEST_POLICY_MALFORMED",
+})
+
+_KNOWN_REPORT_PRESERVED_IDENTIFIERS: frozenset[str] = (
+    _KNOWN_REPORT_STAGE_KEYS | _KNOWN_REPORT_DIAGNOSTIC_LABELS
+)
+
+_MAX_TCP_DETAIL_LINE_CHARS = 160
+_MAX_TCP_DETAIL_LINES = 12
+_MAX_TCP_DETAIL_TOTAL_CHARS = 1600
+_MAX_REPORT_BYTES = 65_536
+_REPORT_TRUNCATION_NOTICE = "\n... [REPORT TRUNCATED TO 65536 UTF-8 BYTES]\n"
+
 # Actual Linux x86_64 errno values for network-unreachable denial
 LINUX_ENETUNREACH = 101
 LINUX_EHOSTUNREACH = 113
@@ -116,6 +133,40 @@ def _final_report_redact(
         return "[REDACTED_SECRET]"
 
     return _LONG_SECRET_RE.sub(_mask_non_preserved, msg)
+
+
+def _truncate_report_utf8_bytes(report_text: str, max_bytes: int = _MAX_REPORT_BYTES) -> str:
+    """Enforce a strict UTF-8 byte limit on the report without splitting multibyte sequences."""
+    encoded = report_text.encode("utf-8", errors="replace")
+    if len(encoded) <= max_bytes:
+        return encoded.decode("utf-8")
+
+    notice_bytes = _REPORT_TRUNCATION_NOTICE.encode("utf-8")
+    if max_bytes <= len(notice_bytes):
+        return notice_bytes[: max(0, max_bytes)].decode("utf-8", errors="ignore")
+
+    budget = max_bytes - len(notice_bytes)
+    kept_lines: list[str] = []
+    used_bytes = 0
+    for line in report_text.splitlines(keepends=True):
+        line_bytes = len(line.encode("utf-8", errors="replace"))
+        if used_bytes + line_bytes > budget:
+            break
+        kept_lines.append(line)
+        used_bytes += line_bytes
+
+    if kept_lines:
+        prefix = "".join(kept_lines).rstrip("\n")
+    else:
+        prefix = encoded[:budget].decode("utf-8", errors="ignore").rstrip("\n")
+
+    truncated = f"{prefix}{_REPORT_TRUNCATION_NOTICE}"
+    out_bytes = truncated.encode("utf-8")
+    if len(out_bytes) > max_bytes:
+        avail = max(0, max_bytes - len(notice_bytes))
+        prefix = prefix.encode("utf-8")[:avail].decode("utf-8", errors="ignore")
+        truncated = f"{prefix}{_REPORT_TRUNCATION_NOTICE}"
+    return truncated
 
 
 def sanitize_message(text: str, token: str | None = None) -> str:
@@ -474,6 +525,47 @@ def _extract_targets_count(tokens: list[str]) -> int | None:
     return found
 
 
+def _format_bounded_tcp_detail(stdout: str, stderr: str, token: str | None = None) -> str:
+    """Redact and bound TCP diagnostic output while preserving structured marker/TOTAL/META lines."""
+    raw_lines = [ln.strip() for ln in stdout.splitlines() if ln.strip()]
+    marker_lines: list[str] = []
+    other_lines: list[str] = []
+    for ln in raw_lines:
+        if _TCP_PROBE_MARKER_RE.match(ln) or _TCP_META_LINE_RE.match(ln):
+            marker_lines.append(_redact_text(ln, token)[:_MAX_TCP_DETAIL_LINE_CHARS])
+        else:
+            other_lines.append(_redact_text(ln, token)[:_MAX_TCP_DETAIL_LINE_CHARS])
+
+    if stderr.strip():
+        for err_ln in stderr.splitlines():
+            s = err_ln.strip()
+            if s:
+                other_lines.append(f"[stderr] {_redact_text(s, token)[:_MAX_TCP_DETAIL_LINE_CHARS]}")
+
+    # Prioritize critical/summary marker lines so TOTAL and META near the end are never clipped out
+    def _marker_priority(line: str) -> tuple[int, str]:
+        if line.startswith("DIRECT_TCP_PROBE:CONNECTED"):
+            return (0, line)
+        if line.startswith("DIRECT_TCP_PROBE:TOTAL"):
+            return (2, line)
+        if line.startswith("DIRECT_TCP_META:SUMMARY"):
+            return (3, line)
+        return (1, line)
+
+    ordered_markers = sorted(marker_lines, key=_marker_priority)
+    selected: list[str] = []
+    used_chars = 0
+    for candidate in ordered_markers + other_lines:
+        if len(selected) >= _MAX_TCP_DETAIL_LINES:
+            break
+        added = len(candidate) + (1 if selected else 0)
+        if used_chars + added > _MAX_TCP_DETAIL_TOTAL_CHARS:
+            continue
+        selected.append(candidate)
+        used_chars += added
+    return "\n".join(selected)[:_MAX_TCP_DETAIL_TOTAL_CHARS]
+
+
 def classify_direct_tcp_probe(
     exit_code: int,
     stdout: str,
@@ -500,7 +592,7 @@ def classify_direct_tcp_probe(
     ):
         raise ValueError(f"expected_port must be fixed to {DIRECT_TCP_TEST_PORT}, got {expected_port!r}")
 
-    combined = sanitize_message(f"{stdout}\n{stderr}".strip(), token)
+    combined = _format_bounded_tcp_detail(stdout, stderr, token)
     markers: list[tuple[str, str]] = []
     meta_lines: list[str] = []
     unexpected_lines: list[str] = []
@@ -957,7 +1049,7 @@ async def run_d5_4_smoke(
             for note in sanitized_notes:
                 report_lines.append(f"- {note}")
 
-        preserved = frozenset(_KNOWN_REPORT_STAGE_KEYS)
+        preserved = frozenset(_KNOWN_REPORT_PRESERVED_IDENTIFIERS)
         if WORKER_NAME_PATTERN.match(target_name):
             preserved = preserved | frozenset({target_name})
         report_text = _final_report_redact(
@@ -965,11 +1057,12 @@ async def run_d5_4_smoke(
             token=token,
             preserved_identifiers=preserved,
         )
+        report_text = _truncate_report_utf8_bytes(report_text, _MAX_REPORT_BYTES)
         report_written = False
         report_write_error = ""
         try:
             out_report.parent.mkdir(parents=True, exist_ok=True)
-            out_report.write_text(report_text, encoding="utf-8")
+            out_report.write_text(report_text, encoding="utf-8", newline="\n")
             report_written = True
         except Exception as write_exc:
             report_write_error = sanitize_message(f"{type(write_exc).__name__}: {write_exc}", token)

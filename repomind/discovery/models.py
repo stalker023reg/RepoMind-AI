@@ -85,6 +85,7 @@ class ProjectDiscoveryResult:
     model_used: str = ""
     tool_plan: dict[str, Any] | None = None
     discovered_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
+    commit_sha: str | None = None
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> ProjectDiscoveryResult:
@@ -111,6 +112,7 @@ class ProjectDiscoveryResult:
             model_used=data.get("model_used", ""),
             tool_plan=data.get("tool_plan"),
             discovered_at=data.get("discovered_at", datetime.now(UTC).isoformat()),
+            commit_sha=data.get("commit_sha"),
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -123,6 +125,10 @@ class ProjectDiscoveryResult:
             f"# 🧭 RepoMind AI — Project Discovery Report: `{self.repo}`",
             "",
             f"- **Repository:** [{self.repo}]({self.html_url}) (`{self.branch}`)",
+        ]
+        if self.commit_sha:
+            lines.append(f"- **Commit SHA:** `{self.commit_sha}`")
+        lines.extend([
             f"- **Description:** {self.description or '_No description_'}",
             f"- **Total Files in Git Tree:** {self.total_files}"
             + (" *(Git tree truncated by GitHub API)*" if self.tree_truncated else ""),
@@ -131,7 +137,7 @@ class ProjectDiscoveryResult:
             f"- **Discovered At (UTC):** `{self.discovered_at}`",
             "",
             "## 1. 💻 Detected Languages",
-        ]
+        ])
 
         if self.languages:
             for lang in self.languages[:10]:

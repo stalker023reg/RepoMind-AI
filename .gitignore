@@ -35,3 +35,7 @@ reports/RAW_AGENT_AUDIT_TRACE*.json
 env/
 venv/
 ENV/
+.sprite
+artifacts/
+*.whl
+scripts/worker-wheels/

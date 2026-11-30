@@ -6,18 +6,22 @@ import json
 import shlex
 import time
 from pathlib import PurePosixPath
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from repomind.sandbox.client import SpritesClientError, SpritesClientProtocol
 from repomind.sandbox.models import (
+    WORKER_TOOLS_BIN,
     SandboxJobRequest,
     SandboxLimits,
     SanitizedArchive,
     ToolExecutionResult,
 )
 from repomind.sandbox.transfer import SpriteTransferManager
-from repomind.tools.catalog import ToolCatalog
-from repomind.tools.models import PlannedToolEntry
+
+if TYPE_CHECKING:
+    from repomind.pipeline.static_executor import StaticPhaseExecutor
+    from repomind.tools.catalog import ToolCatalog
+    from repomind.tools.models import PlannedToolEntry
 
 
 def _truncate_text(value: str, max_bytes: int) -> tuple[str, bool]:
@@ -58,7 +62,8 @@ def _extract_evidence_from_payload(
             if not isinstance(item, dict):
                 continue
             fname = str(item.get("filename") or item.get("path") or "")
-            loc = item.get("location") if isinstance(item.get("location"), dict) else {}
+            raw_loc = item.get("location")
+            loc: dict[str, Any] = raw_loc if isinstance(raw_loc, dict) else {}
             line = loc.get("row") or item.get("line") or item.get("line_number")
             candidates.append({
                 "tool_id": tool_id,
@@ -104,7 +109,11 @@ class SandboxToolExecutor:
         transfer: SpriteTransferManager | None = None,
     ) -> None:
         self.client = client
-        self.catalog = catalog or ToolCatalog()
+        if catalog is None:
+            from repomind.tools.catalog import ToolCatalog
+
+            catalog = ToolCatalog()
+        self.catalog = catalog
         self.limits = limits or SandboxLimits()
         self.transfer = transfer or SpriteTransferManager(client, self.limits)
 
@@ -163,17 +172,19 @@ class SandboxToolExecutor:
             safe_id = entry.tool_id.replace(".", "_")
             result_file_path = f"/workspace/results/{safe_id}.json"
 
-            # Strict ulimit -v (NO '|| true': if memory limit fails to apply, command will not run)
+            # Strict ulimit -v (NO '|| true') and user-writable venv PATH
+            path_export = f"export PATH={shlex.quote(WORKER_TOOLS_BIN)}:$PATH"
             if is_structured:
                 shell_script = (
-                    f"mkdir -p /workspace/results && cd /workspace && ulimit -v {ram_kb} && "
+                    f"mkdir -p /workspace/results && cd /workspace && {path_export} && "
+                    f"ulimit -v {ram_kb} && "
                     f"timeout --kill-after=5s {request.limits.per_tool_timeout_seconds} "
                     f"{quoted_cmd} > {shlex.quote(result_file_path)}"
                 )
                 stdout_cap = request.limits.max_result_json_bytes
             else:
                 shell_script = (
-                    f"cd /workspace && ulimit -v {ram_kb} && "
+                    f"cd /workspace && {path_export} && ulimit -v {ram_kb} && "
                     f"timeout --kill-after=5s {request.limits.per_tool_timeout_seconds} {quoted_cmd}"
                 )
                 stdout_cap = request.limits.max_stdout_bytes
@@ -250,3 +261,17 @@ class SandboxToolExecutor:
             )
 
         return results
+
+
+def __getattr__(name: str) -> Any:
+    if name == "StaticPhaseExecutor":
+        from repomind.pipeline.static_executor import StaticPhaseExecutor
+
+        return StaticPhaseExecutor
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+__all__ = [
+    "SandboxToolExecutor",
+    "StaticPhaseExecutor",
+]

@@ -1,0 +1,133 @@
+=== STAGE D6.3.3 FINAL REPORT ===
+Date: 2026-11-27 22:17:15
+
+=== GIT STATUS ===
+ M cs2_agent/agent/__pycache__/evidence.cpython-313.pyc
+ M cs2_agent/connectors/__pycache__/gateway_client.cpython-313.pyc
+ M cs2_agent/connectors/__pycache__/github_service.cpython-313.pyc
+ M cs2_agent/core/__pycache__/config.cpython-313.pyc
+ M cs2_agent/memory/__pycache__/store.cpython-313.pyc
+AM docs/STAGE_D5_5_REVIEW.md
+ M repomind/cli.py
+ M repomind/connectors/gateway.py
+ M repomind/connectors/github.py
+ M repomind/discovery/engine.py
+ M repomind/discovery/models.py
+ M repomind/memory/store.py
+ M repomind/sandbox/client.py
+ M repomind/sandbox/diagnostics.py
+ M repomind/sandbox/executor.py
+ M repomind/sandbox/lifecycle.py
+ M repomind/sandbox/models.py
+ M scripts/run_d5_4_live_smoke.py
+ M tests/test_d5_5_5_diagnostics.py
+ M tests/test_sandbox_remediation.py
+?? D6_2_1_audit.zip
+?? D6_2_2_audit.zip
+?? D6_2_3_audit.zip
+?? D6_3_1_audit.zip
+?? D6_3_2_audit.zip
+?? D6_3_3_audit.zip
+?? D6_3_audit.zip
+?? docs/STAGE_C1_CLEANUP_AND_FAILURE_TESTS.md
+?? docs/STAGE_C1_CONNECTOR_REVERIFICATION.md
+?? docs/STAGE_C1_INFRASTRUCTURE_REPORT.md
+?? docs/STAGE_C1_NETWORK_ISOLATION_TESTS.md
+?? docs/STAGE_C2_EGRESS_FINAL.md
+?? docs/STAGE_C2_FINAL_REVIEW.md
+?? docs/STAGE_C2_NETWORK_AND_WORKER_SECURITY.md
+?? docs/STAGE_C3_SPRITES_SANDBOX_EVALUATION.md
+?? docs/STAGE_C_FLY_IO_VERIFICATION.md
+?? docs/STAGE_C_IMPLEMENTATION_PLAN.md
+?? docs/STAGE_C_SANDBOX_ARCHITECTURE.md
+?? docs/STAGE_C_THREAT_MODEL.md
+?? docs/STAGE_D5_2_CHECKPOINT_DESIGN.md
+?? docs/STAGE_D5_2_CHECKPOINT_MANIFEST.md
+?? docs/STAGE_D5_2_FINAL_REMEDIATION.md
+?? docs/STAGE_D5_2_FINAL_REVIEW.md
+?? docs/STAGE_D5_3_1_REMEDIATION.md
+?? docs/STAGE_D5_3_PATH_A_DESIGN.md
+?? docs/STAGE_D5_3_SECURITY_REVIEW.md
+?? docs/STAGE_D5_4_1_REMEDIATION.md
+?? docs/STAGE_D5_4_2_REMEDIATION.md
+?? docs/STAGE_D5_4_3_REMEDIATION.md
+?? docs/STAGE_D5_4_4_REMEDIATION.md
+?? docs/STAGE_D5_4_5_REMEDIATION.md
+?? docs/STAGE_D5_4_6_REMEDIATION.md
+?? docs/STAGE_D5_4_LIVE_SMOKE_REPORT.md
+?? docs/STAGE_D5_5_4_NETWORK_ISOLATION_REVIEW.md
+?? docs/STAGE_D5_5_5_NETWORK_DIAGNOSTICS.md
+?? docs/STAGE_D5_5_6_POST_RUN_DIAGNOSTICS.md
+?? docs/STAGE_D5_5_7_REMEDIATION.md
+?? docs/STAGE_D5_5_8_ROOT_CAUSE_ANALYSIS.md
+?? docs/STAGE_D6_1_ANALYSIS_PIPELINE_DESIGN.md
+?? docs/STAGE_D6_1_IMPLEMENTATION_ROADMAP.md
+?? docs/STAGE_D6_1_OPEN_QUESTIONS.md
+?? docs/STAGE_D6_1_PIPELINE_SCHEMAS.md
+?? docs/STAGE_D6_1_SECURITY_BOUNDARIES.md
+?? docs/STAGE_D6_2_PIPELINE_MODELS_AND_ORCHESTRATOR.md
+?? docs/STAGE_D6_3_REPOSITORY_SNAPSHOT_AND_DISCOVERY.md
+?? docs/STAGE_D_AUTH_DESIGN.md
+?? docs/STAGE_D_IMPLEMENTATION_PLAN.md
+?? docs/STAGE_D_SECURITY_MODEL.md
+?? docs/STAGE_D_SPRITE_SANDBOX_ARCHITECTURE.md
+?? repomind/jobs/
+?? repomind/pipeline/
+?? repomind/sandbox/wheels.py
+?? repomind/snapshots/
+?? scripts/requirements-worker.lock
+?? scripts/run_d5_1_smoke.py
+?? tests/test_d5_1_smoke_script.py
+?? tests/test_d6_2_models_and_config.py
+?? tests/test_d6_2_sqlite_idempotency.py
+?? tests/test_d6_2_state_and_orchestrator.py
+?? tests/test_d6_3_snapshot_and_discovery.py
+?? tests/test_sandbox_d5_3_1.py
+?? tests/test_sandbox_path_a.py
+
+=== GIT DIFF STAT ===
+ .../agent/__pycache__/evidence.cpython-313.pyc     |  Bin 6452 -> 10639 bytes
+ .../__pycache__/gateway_client.cpython-313.pyc     |  Bin 6272 -> 411 bytes
+ .../__pycache__/github_service.cpython-313.pyc     |  Bin 10294 -> 12628 bytes
+ cs2_agent/core/__pycache__/config.cpython-313.pyc  |  Bin 2196 -> 2196 bytes
+ cs2_agent/memory/__pycache__/store.cpython-313.pyc |  Bin 6556 -> 9414 bytes
+ docs/STAGE_D5_5_REVIEW.md                          |    6 +-
+ repomind/cli.py                                    |  108 ++
+ repomind/connectors/gateway.py                     |  278 +++++
+ repomind/connectors/github.py                      |  129 ++-
+ repomind/discovery/engine.py                       |   23 +-
+ repomind/discovery/models.py                       |    8 +-
+ repomind/memory/store.py                           | 1074 +++++++++++++++++++-
+ repomind/sandbox/client.py                         |   21 +-
+ repomind/sandbox/diagnostics.py                    |   28 +-
+ repomind/sandbox/executor.py                       |   23 +-
+ repomind/sandbox/lifecycle.py                      |  131 ++-
+ repomind/sandbox/models.py                         |   16 +-
+ scripts/run_d5_4_live_smoke.py                     |   99 +-
+ tests/test_d5_5_5_diagnostics.py                   |  230 ++++-
+ tests/test_sandbox_remediation.py                  |    2 +-
+ 20 files changed, 2120 insertions(+), 56 deletions(-)
+
+=== GIT DIFF CHECK ===
+warning: in the working copy of 'docs/STAGE_D5_5_REVIEW.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'repomind/cli.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'repomind/connectors/gateway.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'repomind/connectors/github.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'repomind/discovery/engine.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'repomind/discovery/models.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'repomind/memory/store.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'repomind/sandbox/client.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'repomind/sandbox/diagnostics.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'repomind/sandbox/executor.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'repomind/sandbox/lifecycle.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'repomind/sandbox/models.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/run_d5_4_live_smoke.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/test_d5_5_5_diagnostics.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/test_sandbox_remediation.py', LF will be replaced by CRLF the next time Git touches it
+tests/test_d5_5_5_diagnostics.py:722: new blank line at EOF.
+
+=== TEST RESULTS ===
+Paste the final pytest, Ruff, Mypy and CLI smoke results here.
+
+=== GEMINI FINAL SUMMARY ===
+Paste the final Gemini report here.

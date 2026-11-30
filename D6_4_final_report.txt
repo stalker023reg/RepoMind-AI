@@ -1,0 +1,193 @@
+================================================================================
+RepoMind AI — Stage D6.4: Deterministic Analysis Planner — Final Report
+================================================================================
+STATUS: READY FOR INDEPENDENT AUDIT
+
+1. IMPLEMENTED CLASSES, PROTOCOLS, AND INTERFACES
+--------------------------------------------------------------------------------
+- Module: repomind/pipeline/planner.py
+  * PipelinePlanner (implements AnalysisPlannerProtocol.plan(job, discovery, snapshot) -> AnalysisPlan)
+  * WorkerProfileCapabilities (frozen dataclass defining explicit offline Worker toolchain capabilities)
+  * PATH_A_CAPABILITIES (singleton config for profile path_a_python_3_13_offline)
+  * MypyConfigInspection (frozen dataclass returned by static config inspector)
+  * inspect_mypy_configurations(snapshot_files, *, extra_paths=())
+  * serialize_plan_canonical(plan: AnalysisPlan) -> bytes
+  * PlannerError(ValueError) (fail-closed planning error with error_code)
+
+- Minimal User-Approved Model Integration: repomind/pipeline/models.py
+  * UnavailableToolEntry updated to allow:
+    - analysis_outcome: Literal[AnalysisOutcome.NOT_APPLICABLE, AnalysisOutcome.INCONCLUSIVE] = AnalysisOutcome.NOT_APPLICABLE
+    - exit_code: int | None = None
+  * Motivation: D6.1.4 & D6.4 Section 6 require python.mypy unsafe/unverifiable configurations to emit UnavailableToolEntry with execution_status="UNAVAILABLE", analysis_outcome="INCONCLUSIVE", exit_code=None, and reason_code="INCONCLUSIVE_UNSAFE_CONFIGURATION".
+  * Contradiction Resolution (Confirmed with User):
+    - Config policy for python.mypy uses "REPOMIND_CONTROLLED_NO_PLUGINS" (aligns with D6.1.4 Schema Section 3.2 and accepted D6.2 PreExecutionSafetyGate + tests/test_d6_2_state_and_orchestrator.py), instead of changing accepted D6.2 safety_gate.py for "isolated_config".
+
+2. MODIFIED AND CREATED FILES (D6.4 SCOPE ONLY)
+--------------------------------------------------------------------------------
+Created:
+  - repomind/pipeline/planner.py
+  - tests/test_d6_4_analysis_planner.py
+  - D6_4_audit.zip
+  - D6_4_final_report.txt
+
+Modified (minimal user-confirmed integration change):
+  - repomind/pipeline/models.py (UnavailableToolEntry only)
+
+Untouched (strictly excluded from D6.4 edits):
+  - cs2_agent/
+  - repomind/sandbox/
+  - Stage A Discovery (repomind/discovery/)
+  - Stage B Tool Catalog (repomind/tools/)
+  - SQLite schema & migrations (repomind/memory/store.py)
+  - Accepted D6.2 & D6.3 orchestrator/safety_gate/snapshot modules
+
+3. OFFLINE WORKER CAPABILITY MAPPING (path_a_python_3_13_offline)
+--------------------------------------------------------------------------------
+Profile ID:           path_a_python_3_13_offline
+Python Version:       3.13
+Target Worker OS:     linux (zero host OS or host PATH probing)
+Provisioned Tools:    python.ruff, python.bandit, python.mypy, python.pytest
+Provisioned Binaries: /home/sprite/.repomind-tools/bin/{ruff,bandit,mypy,pytest}
+Approved ResultFiles:
+  - python.ruff   -> /workspace/results/python_ruff.json
+  - python.bandit -> /workspace/results/python_bandit.json
+  - python.mypy   -> None (stdout text)
+  - python.pytest -> None (junit_xml)
+
+Non-Python / Unprovisioned Tools (ts.*, solidity.*, general.semgrep, general.trivy, general.git):
+  -> Mapped deterministically to UnavailableToolEntry:
+     execution_status="UNAVAILABLE", analysis_outcome="NOT_APPLICABLE",
+     exit_code=None, reason_code="DEFERRED_UNPROVISIONED_TOOLCHAIN"
+     (except test runners when allow_tests=False -> SkippedToolEntry TEST_EXECUTION_DISABLED).
+
+4. TOOL PLANNING MATRIX
+--------------------------------------------------------------------------------
+| Tool ID          | Category         | Static / Test / Skipped / Unavailable Condition                                       | RAM / ulimit -v      | Timeout Cap |
+|------------------|------------------|---------------------------------------------------------------------------------------|----------------------|-------------|
+| python.ruff      | linter           | Static phase (when Python relevant and budgets valid)                                 | 128 MB / 131072 KiB  | <= 60s      |
+| python.bandit    | security_scanner | Static phase (when Python relevant and budgets valid)                                 | 192 MB / 196608 KiB  | <= 60s      |
+| python.mypy      | type_checker     | Static phase ONLY if mypy configs verified free of plugins; else UNAVAILABLE (INCONCLUSIVE) | 384 MB / 393216 KiB | <= 60s      |
+| python.pytest    | test_runner      | Test phase ONLY if allow_tests=True (requires_static_evidence_frozen=True & requires_allow_tests_true=True); if allow_tests=False -> skipped_tools (TEST_EXECUTION_DISABLED) | 256 MB / 262144 KiB | <= 60s |
+| ts.* / solidity.*| various          | UNAVAILABLE (DEFERRED_UNPROVISIONED_TOOLCHAIN); test_runners follow allow_tests=False rule first | N/A | N/A |
+| general.semgrep  | security_scanner | UNAVAILABLE (DEFERRED_UNPROVISIONED_TOOLCHAIN)                                        | N/A                  | N/A         |
+| general.trivy    | security_scanner | UNAVAILABLE (DEFERRED_UNPROVISIONED_TOOLCHAIN)                                        | N/A                  | N/A         |
+| general.git      | vcs              | UNAVAILABLE (DEFERRED_UNPROVISIONED_TOOLCHAIN)                                        | N/A                  | N/A         |
+
+5. ALLOW_TESTS STRICT CONSENT POLICY
+--------------------------------------------------------------------------------
+- Default: TaskConfig.allow_tests = False (strict bool; never inferred from TaskProfile.FULL_AUDIT, pytest dependencies, pytest.ini, test_frameworks, or tests/ directory).
+- When allow_tests=False:
+  * test_phase_steps = []
+  * python.pytest never appears in static_phase_steps or test_phase_steps
+  * Recorded in skipped_tools with reason_code="TEST_EXECUTION_DISABLED", analysis_outcome="NOT_APPLICABLE", counts_as_tool_failure=False
+  * Zero ToolExecution / ToolFailureRecord created.
+- When allow_tests=True (and profile permits test_runner, e.g. full_audit or test_only):
+  * python.pytest scheduled strictly in test_phase_steps with:
+    requires_static_evidence_frozen=True, requires_allow_tests_true=True.
+
+6. MYPY CONFIG SECURITY POLICY (ZERO EXECUTION, FAIL-CLOSED)
+--------------------------------------------------------------------------------
+- Inspected exclusively from verified in-memory sanitized snapshot files (zero code execution, zero imports, zero subprocess):
+  * INI files: mypy.ini, .mypy.ini (all sections + [DEFAULT]); setup.cfg, tox.ini ([mypy] / [mypy-*] sections). Parsed via configparser.ConfigParser(interpolation=None, allow_no_value=True).
+  * TOML files: pyproject.toml, mypy.toml, .mypy.toml ([tool.mypy] recursively, including [[tool.mypy.overrides]]). Parsed via stdlib tomllib.loads().
+- Disallowed non-empty/malformed options: plugins, plugin, python_executable.
+- Fail-closed behavior: missing snapshot payload (payload=None), non-UTF-8 bytes, syntax/parse errors, or detected plugin/executable directive -> python.mypy excluded from static_phase_steps and emitted in unavailable_tools with execution_status="UNAVAILABLE", analysis_outcome="INCONCLUSIVE", exit_code=None, reason_code="INCONCLUSIVE_UNSAFE_CONFIGURATION".
+- Safe configs schedule python.mypy with HARDENED_MYPY_COMMAND:
+  ("mypy", "--config-file", "/tmp/.repomind-mypy.ini", "--no-incremental", "--no-error-summary", ".")
+  and config_policy="REPOMIND_CONTROLLED_NO_PLUGINS".
+
+7. DETERMINISM AND PLAN_ID GENERATION
+--------------------------------------------------------------------------------
+- plan_id format: f"plan_{sha256_hex[:24]}"
+- Hash input: canonical UTF-8 JSON (sort_keys=True, separators=(",", ":"), ensure_ascii=False) containing:
+  * planner_version ("d6.4-v1")
+  * job_id, repo, commit_sha, task_profile, task_config.canonical_dict()
+  * worker_toolchain_profile, worker_capabilities, sandbox_limits, snapshot_sha256
+  * detected_profile, canonical clock-free discovery signature (excluding volatile discovered_at; lists sorted deterministically)
+  * deterministically sorted static_phase_steps, test_phase_steps, skipped_tools, unavailable_tools
+- AnalysisPlan.created_at is "" (deterministic clock-free default allowed by model validator).
+- serialize_plan_canonical(plan) yields byte-identical UTF-8 JSON across repeated runs, different discovered_at timestamps, and reordered snapshot file / JSON dict keys.
+
+8. RESOURCE BUDGETS
+--------------------------------------------------------------------------------
+- Control Plane ceiling: job_timeout_seconds <= 180
+- Worker hard ceilings:
+  * max_ram_mb <= 1024 (ulimit -v <= 1048576 KiB)
+  * max_processes <= 64 (ulimit -u 64)
+  * per_tool_timeout_seconds <= 60 (timeout --kill-after=5s 60)
+- Step budgets validated against min(limits.max_ram_mb, capabilities.max_ram_mb, 1024) and min(limits.per_tool_timeout_seconds, effective_job_timeout, 60).
+- Unknown, None, <= 0, or oversized RAM/timeout requirements fail closed to UnavailableToolEntry (RESOURCE_BUDGET_UNKNOWN / RESOURCE_BUDGET_EXCEEDED). Invalid SandboxLimits fail closed via validate_sandbox_limits + PlannerError.
+- Zero shell command string interpolation; commands originate strictly from ToolCatalog / HARDENED_MYPY_COMMAND.
+
+9. TEST AND STATIC CHECK VERIFICATION RESULTS (ACTUAL OBSERVED RUNS)
+--------------------------------------------------------------------------------
+Python interpreter: D:\Work\Vibe Code\CS2\.venv\Scripts\python.exe (Python 3.11.15)
+
+1) D6.4 unit tests:
+   Command: python -m pytest tests/test_d6_4_analysis_planner.py -v
+   Exit code: 0
+   Result: 30 passed in 0.48s
+
+2) Existing D6.2 tests:
+   Command: python -m pytest tests/test_d6_2_models_and_config.py tests/test_d6_2_state_and_orchestrator.py tests/test_d6_2_sqlite_idempotency.py -v
+   Exit code: 0
+   Result: 79 passed in 6.86s
+
+3) Existing D6.3 tests:
+   Command: python -m pytest tests/test_d6_3_snapshot_and_discovery.py -v
+   Exit code: 0
+   Result: 35 passed in 2.68s
+
+4) Full offline test suite:
+   Command: python -m pytest tests/ -q
+   Exit code: 0
+   Result: 253 passed in 15.31s (offline mocked test suite per pyproject.toml)
+
+5) Static lint (Ruff):
+   Command: python -m ruff check repomind/pipeline repomind/jobs repomind/snapshots tests/test_d6_2_models_and_config.py tests/test_d6_2_state_and_orchestrator.py tests/test_d6_2_sqlite_idempotency.py tests/test_d6_3_snapshot_and_discovery.py tests/test_d6_4_analysis_planner.py
+   Exit code: 0
+   Result: All checks passed!
+
+6) Static type check (Mypy):
+   Command (D6.4 + pipeline scope): python -m mypy --follow-imports=silent repomind/pipeline/planner.py repomind/pipeline/models.py repomind/pipeline/safety_gate.py repomind/pipeline/orchestrator.py repomind/jobs/models.py tests/test_d6_4_analysis_planner.py
+   Exit code: 0
+   Result: Success: no issues found in 6 source files
+   (Note: An earlier un-scoped run without --follow-imports=silent showed 4 pre-existing mypy errors in untouched Stage D5 modules repomind/sandbox/{client,executor,lifecycle}.py; 0 issues in D6.4/D6.2 files.)
+
+7) Unpacked Audit Archive Verification:
+   Command: python -m pytest tests/test_d6_4_analysis_planner.py tests/test_d6_2_models_and_config.py tests/test_d6_2_state_and_orchestrator.py tests/test_d6_2_sqlite_idempotency.py tests/test_d6_3_snapshot_and_discovery.py -q (executed in clean temp dir from extracted D6_4_audit.zip)
+   Exit code: 0
+   Result: 144 passed in 9.69s
+
+10. CLI SMOKE
+--------------------------------------------------------------------------------
+Not applicable in Stage D6.4 (PipelinePlanner is a pure deterministic planning stage; no Worker provisioning, Sprite execution, or live CLI workflow permitted).
+
+11. GIT STATUS AND DIFF SUMMARY
+--------------------------------------------------------------------------------
+- git diff --check: exit code 0 (pre-existing whitespace notice in untouched tests/test_d5_5_5_diagnostics.py:722 only; zero warnings in D6.4 files).
+- git diff --stat: shows only pre-existing unstaged changes from prior stages (20 tracked files: cs2_agent __pycache__, docs/STAGE_D5_5_REVIEW.md, Stage A/D5 repomind & scripts/tests files); D6.4 deliverables live cleanly in untracked D6 files (repomind/pipeline/planner.py, tests/test_d6_4_analysis_planner.py, D6_4_audit.zip, D6_4_final_report.txt, plus repomind/pipeline/models.py).
+- No commit created.
+
+12. AUDIT ARCHIVE DETAILS (D6_4_audit.zip)
+--------------------------------------------------------------------------------
+- Path: D6_4_audit.zip
+- Size: 222,221 bytes
+- File count: 63 files
+- Contents:
+  * pyproject.toml
+  * repomind/ package sources (including pipeline/planner.py, pipeline/models.py, pipeline/*, jobs/*, tools/*, discovery/*, snapshots/*, sandbox/*, connectors/*, memory/*, core/*, cli.py)
+  * scripts/requirements-worker.lock
+  * tests/test_d6_4_analysis_planner.py, tests/test_d6_2_*.py, tests/test_d6_3_*.py
+  * docs/STAGE_D6_1_*.md, docs/STAGE_D6_2_*.md, docs/STAGE_D6_3_*.md
+- Excluded: .venv, __pycache__, *.pyc, .env, credentials, prior audit ZIPs, cs2_agent/.
+- Verified unpackable and self-contained (144 passed / exit code 0).
+
+13. LIMITATIONS AND KNOWN NOTES
+--------------------------------------------------------------------------------
+- Stage D6.4 produces deterministic AnalysisPlan objects only; runtime Worker execution, static freeze verification, and conditional pytest execution remain deferred to subsequent D6 stages (D6.5+).
+- Pre-existing repository working-tree modifications in Stage D5 / cs2_agent / prior D6 artifacts were left untouched.
+
+================================================================================
+FINAL STATUS: READY FOR INDEPENDENT AUDIT
+================================================================================

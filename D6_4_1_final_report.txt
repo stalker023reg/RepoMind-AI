@@ -1,0 +1,158 @@
+================================================================================
+RepoMind AI — Stage D6.4.1: Snapshot & Discovery Identity Hardening — Final Report
+================================================================================
+STATUS: READY FOR INDEPENDENT AUDIT
+
+1. REMEDIATED AUDIT DEFECTS
+--------------------------------------------------------------------------------
+- MEDIUM-01: Strict Snapshot Validation in PipelinePlanner
+  * Problem: _extract_verified_snapshot_files() previously allowed missing payload (payload=None), raw mappings, or SanitizedArchive payloads to pass through without full manifest verification, allowing partial plan construction on incomplete snapshots.
+  * Solution:
+    - PipelinePlanner now strictly requires a validated RepositorySnapshot payload adhering to the Stage D6.3 contract.
+    - Raw mappings, missing payloads, and unverified archive payloads immediately raise PlannerError (fail-closed).
+    - Enforced full verification of:
+      1) snapshot_id and SHA-256 pattern against SnapshotOutput;
+      2) cross-job isolation (snapshot.payload.job_id == job.job_id);
+      3) repository match (snapshot.payload.repo == job.repo == manifest.repo);
+      4) commit SHA match and format (snapshot.payload.commit_sha == job.resolved_commit_sha == manifest.commit_sha);
+      5) snapshot hash match and format (snapshot.payload.snapshot_sha256 == snapshot.snapshot_sha256 == manifest.snapshot_sha256);
+      6) stripped_count matches stripped_entries length;
+      7) verify_snapshot_manifest(manifest, files, ...) recomputed digest and entry verification.
+    - Zero network calls and zero fallback queries to external services.
+
+- MEDIUM-02: Mandatory Discovery Commit SHA
+  * Problem: Discovery commit SHA was optional or allowed empty strings, potentially bypassing commit binding.
+  * Solution:
+    - Discovery is now strictly required to contain a non-empty, 40-character lowercase hexadecimal commit SHA matching COMMIT_SHA_PATTERN.
+    - The discovery commit SHA must strictly equal job.resolved_commit_sha.
+    - Any missing, empty, malformed, or mismatched commit SHA immediately raises PlannerError (DISCOVERY_MISSING_COMMIT_SHA, DISCOVERY_INVALID_COMMIT_SHA, or DISCOVERY_COMMIT_MISMATCH).
+    - Zero fallback or reconstruction from secondary sources.
+
+- LOW: UnavailableToolEntry exit_code Invariant
+  * Problem: UnavailableToolEntry allowed non-None integer exit_code values (e.g., exit_code=0 or exit_code=1).
+  * Solution:
+    - In repomind/pipeline/models.py, UnavailableToolEntry.exit_code is now strictly typed as Literal[None] = None with an explicit field validator _validate_exit_code_strictly_none.
+    - Passing any non-None value (0, 1, -1, "0", etc.) raises ValidationError.
+    - Preserved extra="forbid", reason_code, execution_status="UNAVAILABLE", and allowed analysis_outcomes (NOT_APPLICABLE, INCONCLUSIVE).
+
+2. MODIFIED FILES
+--------------------------------------------------------------------------------
+- repomind/pipeline/models.py
+  * Hardened UnavailableToolEntry.exit_code invariant to strictly Literal[None] = None with validation.
+- repomind/pipeline/planner.py
+  * Enforced fail-closed RepositorySnapshot-only validation in _extract_verified_snapshot_files().
+  * Enforced mandatory 40-hex matching commit_sha in plan() and _canonical_discovery_signature().
+- tests/test_d6_4_analysis_planner.py
+  * Updated test_scenario_07b to assert PlannerError on missing snapshot payload.
+  * Added test_d6_4_1_medium01_strict_snapshot_validation covering all 7 required snapshot scenarios.
+  * Added test_d6_4_1_medium02_mandatory_discovery_commit_sha covering all 5 required discovery SHA scenarios.
+  * Added test_d6_4_1_low_unavailable_tool_entry_exit_code_invariant covering positive and negative invariants.
+
+3. NEW AND UPDATED TESTS
+--------------------------------------------------------------------------------
+1) test_d6_4_1_medium01_strict_snapshot_validation:
+   - Case 1: Valid RepositorySnapshot accepted.
+   - Case 2: Missing payload rejected with MISSING_SNAPSHOT_PAYLOAD.
+   - Case 3: Raw Mapping payload rejected with UNSUPPORTED_SNAPSHOT_PAYLOAD.
+   - Case 4: SanitizedArchive without verified manifest rejected with UNSUPPORTED_SNAPSHOT_PAYLOAD.
+   - Case 5: Wrong snapshot hash rejected with SNAPSHOT_IDENTITY_MISMATCH.
+   - Case 5b: Tampered file content rejected with SNAPSHOT_INTEGRITY_FAILED.
+   - Case 6: Mismatched repo rejected with SNAPSHOT_REPO_MISMATCH.
+   - Case 7: Mismatched commit SHA rejected with COMMIT_SHA_MISMATCH.
+
+2) test_d6_4_1_medium02_mandatory_discovery_commit_sha:
+   - Case 1: Matching 40-hex commit SHA accepted.
+   - Case 2: commit_sha=None rejected with DISCOVERY_MISSING_COMMIT_SHA.
+   - Case 3: commit_sha="" rejected with DISCOVERY_MISSING_COMMIT_SHA.
+   - Case 4: Invalid SHA format ("not-a-sha", "1234", uppercase) rejected with DISCOVERY_INVALID_COMMIT_SHA.
+   - Case 5: Different valid SHA rejected with DISCOVERY_COMMIT_MISMATCH.
+
+3) test_d6_4_1_low_unavailable_tool_entry_exit_code_invariant:
+   - Case 1 (Positive): Default construction yields exit_code is None.
+   - Case 2 (Positive): Explicit exit_code=None with INCONCLUSIVE outcome accepted.
+   - Case 3 (Positive): Serializes to JSON and round-trips via model_validate_json.
+   - Case 4 (Negative): exit_code=0 rejected with ValidationError.
+   - Case 5 (Negative): exit_code=1 rejected with ValidationError.
+   - Case 6 (Negative): exit_code=-1 rejected with ValidationError.
+   - Case 7 (Negative): exit_code="0" rejected with ValidationError.
+   - Case 8 (Negative): Extra fields rejected with ValidationError (extra="forbid").
+
+4. ACTUAL TEST RUNS AND VERIFICATION RESULTS
+--------------------------------------------------------------------------------
+Python Interpreter: D:\Work\Vibe Code\CS2\.venv\Scripts\python.exe (Python 3.11.15)
+
+1) D6.4 test suite:
+   Command: python -m pytest tests/test_d6_4_analysis_planner.py -v
+   Exit code: 0
+   Result: 33 passed in 0.85s
+
+2) Existing D6.2 test suite:
+   Command: python -m pytest tests/test_d6_2_models_and_config.py tests/test_d6_2_state_and_orchestrator.py tests/test_d6_2_sqlite_idempotency.py -v
+   Exit code: 0
+   Result: 79 passed in 6.76s
+
+3) Existing D6.3 test suite:
+   Command: python -m pytest tests/test_d6_3_snapshot_and_discovery.py -v
+   Exit code: 0
+   Result: 35 passed in 2.66s
+
+4) Full offline test suite:
+   Command: python -m pytest tests/ -q
+   Exit code: 0
+   Result: 256 passed in 15.09s
+
+5) Static Lint (Ruff):
+   Command: python -m ruff check repomind/pipeline repomind/jobs repomind/snapshots tests/test_d6_2_models_and_config.py tests/test_d6_2_state_and_orchestrator.py tests/test_d6_2_sqlite_idempotency.py tests/test_d6_3_snapshot_and_discovery.py tests/test_d6_4_analysis_planner.py
+   Exit code: 0
+   Result: All checks passed!
+
+6) Static Type Check (Mypy):
+   Command: python -m mypy --follow-imports=silent repomind/pipeline/planner.py repomind/pipeline/models.py repomind/pipeline/safety_gate.py repomind/pipeline/orchestrator.py repomind/jobs/models.py tests/test_d6_4_analysis_planner.py
+   Exit code: 0
+   Result: Success: no issues found in 6 source files
+
+7) Extracted Audit Package Verification:
+   Command: python -m pytest tests/test_d6_4_analysis_planner.py tests/test_d6_2_models_and_config.py tests/test_d6_2_state_and_orchestrator.py tests/test_d6_2_sqlite_idempotency.py tests/test_d6_3_snapshot_and_discovery.py -q (in temporary clean directory extracted from D6_4_1_audit.zip)
+   Exit code: 0
+   Result: 147 passed in 9.52s
+
+5. GIT STATUS AND DIFF SUMMARY
+--------------------------------------------------------------------------------
+- git diff --check: exit code 0 (only pre-existing trailing newline notice in untouched tests/test_d5_5_5_diagnostics.py:722; zero notices in D6 files).
+- git diff --stat: only pre-existing changes in cs2_agent __pycache__, docs/STAGE_D5_5_REVIEW.md, and prior Stage D5/A files.
+- Untracked/modified D6 files:
+  * repomind/pipeline/planner.py (remediated)
+  * repomind/pipeline/models.py (remediated)
+  * tests/test_d6_4_analysis_planner.py (33 tests)
+  * D6_4_1_audit.zip
+  * D6_4_1_final_report.txt
+- Zero git commits created.
+
+6. AUDIT ARCHIVE DETAILS (D6_4_1_audit.zip)
+--------------------------------------------------------------------------------
+- Archive Path: D6_4_1_audit.zip
+- Size: 223,780 bytes
+- Total file count: 63 files
+- Key inclusions:
+  * repomind/pipeline/planner.py
+  * repomind/pipeline/models.py
+  * repomind/pipeline/ (safety_gate.py, orchestrator.py, interfaces.py, __init__.py)
+  * repomind/snapshots/ (manifest.py, models.py, provider.py, sanitizer.py, service.py, discovery_adapter.py, github_provider.py)
+  * repomind/connectors/ (gateway.py, gemini.py, github.py)
+  * repomind/discovery/ (engine.py, models.py)
+  * repomind/jobs/ (models.py, service.py)
+  * repomind/tools/ (catalog.py, manager.py, models.py)
+  * repomind/sandbox/ (models.py, wheels.py)
+  * tests/test_d6_4_analysis_planner.py
+  * tests/test_d6_2_*.py, tests/test_d6_3_*.py
+  * docs/STAGE_D6_1_*.md, docs/STAGE_D6_2_*.md, docs/STAGE_D6_3_*.md
+- Exclusions verified: .venv, __pycache__, *.pyc, .env, credentials, old audit ZIPs, cs2_agent/.
+
+7. LIMITATIONS AND KNOWN NOTES
+--------------------------------------------------------------------------------
+- Pipeline execution, worker provisioning, static evidence freeze verification, and test execution remain deferred to Stage D6.5+ per specification.
+- Pre-existing working copy modifications in Stage D5 / cs2_agent / prior audit logs remain untouched.
+
+================================================================================
+FINAL STATUS: READY FOR INDEPENDENT AUDIT
+================================================================================

@@ -7,8 +7,11 @@ from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from typing import TypeVar
 
-from repomind.sandbox.client import SpritesClientProtocol
+from repomind.core.logging import get_logger
+from repomind.sandbox.client import SpritesClientError, SpritesClientProtocol
 from repomind.sandbox.models import WORKER_NAME_PREFIX, SandboxLimits
+
+logger = get_logger("sandbox_watchdog")
 
 T = TypeVar("T")
 
@@ -17,7 +20,7 @@ def _parse_iso_utc(value: str) -> datetime | None:
     if not value:
         return None
     try:
-        dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        dt = datetime.fromisoformat(value)
         return dt if dt.tzinfo is not None else dt.replace(tzinfo=UTC)
     except ValueError:
         return None
@@ -35,7 +38,7 @@ class SandboxWatchdog:
         coro: Awaitable[T],
         *,
         sprite_name: str,
-        timeout_seconds: int | None = None,
+        timeout_seconds: float | None = None,
         on_timeout: Callable[[], Awaitable[None]] | None = None,
     ) -> tuple[T | None, bool]:
         """Run coroutine under hard timeout; destroy Worker immediately on TimeoutError."""
@@ -62,11 +65,13 @@ class OrphanSweeper:
         self,
         *,
         active_sprite_names: set[str] | None = None,
+        protected_sprite_names: set[str] | None = None,
         now: datetime | None = None,
         force_all_inactive: bool = False,
     ) -> list[str]:
         """Destroy stale repomind-worker-* Sprites; never touches non-RepoMind Sprites."""
         active = active_sprite_names or set()
+        protected = protected_sprite_names or set()
         current_time = now or datetime.now(UTC)
         candidates = await self.client.list_sprites(prefix=WORKER_NAME_PREFIX)
         destroyed: list[str] = []
@@ -76,7 +81,7 @@ class OrphanSweeper:
             # Strict ownership guard: only repomind-worker-* and never Control Plane
             if not name.startswith(WORKER_NAME_PREFIX) or name.startswith("cs2-intelligence-agent"):
                 continue
-            if name in active:
+            if name in active or name in protected:
                 continue
 
             should_destroy = force_all_inactive
@@ -92,8 +97,13 @@ class OrphanSweeper:
                 try:
                     await self.client.destroy_sprite(name)
                     destroyed.append(name)
-                except Exception:
+                except (SpritesClientError, TimeoutError) as exc:
                     # Best-effort sweep; continue checking remaining orphans
+                    logger.warning(
+                        "orphan_sprite_destroy_failed",
+                        sprite_name=name,
+                        error_type=type(exc).__name__,
+                    )
                     continue
 
         return destroyed

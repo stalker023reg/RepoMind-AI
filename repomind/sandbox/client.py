@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import shlex
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any, Protocol
@@ -158,6 +157,8 @@ class SpritesPyAdapter:
         max_stdout_bytes: int = 262_144,
         max_stderr_bytes: int = 131_072,
     ) -> tuple[int, str, str]:
+        from sprites.exceptions import ExecError
+
         client = self._get_client()
         sprite = client.sprite(name)
         out_buf = BoundedStreamBuffer(max_stdout_bytes)
@@ -168,9 +169,26 @@ class SpritesPyAdapter:
             stderr=err_buf,
             timeout=float(timeout_seconds),
         )
-        exit_code = await asyncio.wait_for(cmd.run(), timeout=float(timeout_seconds) + 2.0)
+        exit_code = 0
+        try:
+            res = await asyncio.wait_for(cmd.run(), timeout=float(timeout_seconds) + 2.0)
+            if isinstance(res, int):
+                exit_code = res
+        except ExecError as exc:
+            code_attr = getattr(exc, "exit_code", None)
+            raw_code = code_attr() if callable(code_attr) else code_attr
+            if not isinstance(raw_code, int) or raw_code == 0:
+                raise
+            exit_code = raw_code
+            raw_stdout = exc.__dict__.get("stdout", b"")
+            raw_stderr = exc.__dict__.get("stderr", b"")
+            if not out_buf.getvalue() and isinstance(raw_stdout, bytes):
+                out_buf.write(raw_stdout)
+            if not err_buf.getvalue() and isinstance(raw_stderr, bytes):
+                err_buf.write(raw_stderr)
+
         return (
-            int(exit_code or 0),
+            exit_code,
             out_buf.getvalue().decode("utf-8", errors="replace"),
             err_buf.getvalue().decode("utf-8", errors="replace"),
         )

@@ -1,0 +1,235 @@
+================================================================================
+RepoMind AI — Stage D6.5: Static Analysis Integration — Final Report
+================================================================================
+STATUS: COMPLETE & AUDIT READY
+DATE: 2026-11-29
+INTERPRETER: Python 3.11.15 (D:\Work\Vibe Code\CS2\.venv\Scripts\python.exe)
+
+1. EXECUTIVE SUMMARY
+--------------------------------------------------------------------------------
+Stage D6.5 ("Static Analysis Integration") has been fully implemented and verified
+offline according to the D6.1–D6.4 architecture and security requirements.
+
+Key Accomplishments:
+- Phase-Separated Static Execution:
+  * Static phase executes exclusively static analyzers (python.ruff, python.bandit, python.mypy).
+  * Strict prohibition of pytest, dynamic execution, or Gemini synthesis during the static phase.
+- Hardened Mypy Configuration Injection:
+  * Injects a controlled /tmp/.repomind-mypy.ini into the worker environment prior to execution.
+  * Explicitly enforces `plugins = `, `no_incremental = True`, and `ignore_missing_imports = True`.
+  * Drops any malicious or arbitrary user plugins defined in repository configuration files.
+- Remote Result Path Containment & Traversal Protection:
+  * Strict POSIX path validation on result files ensuring containment within /workspace/results/
+    and preventing any path traversal (e.g., ../../etc/passwd).
+- Robust Evidence Parsers with Path Provenance Verification:
+  * Ruff JSON parser (_parse_ruff_findings).
+  * Bandit JSON parser (_parse_bandit_findings).
+  * Mypy text diagnostic parser (_parse_mypy_findings).
+  * Path provenance validation: any finding referencing files not present in the verified
+    RepositorySnapshot manifest is silently dropped as ungrounded evidence.
+- Bounded Artifact & Output Collection:
+  * Strict byte ceilings enforced for stdout, stderr, and collected artifact files
+    (SandboxLimits: max_stdout_bytes, max_stderr_bytes, max_result_json_bytes).
+  * Truncation flags accurately tracked on ToolExecution models.
+- 5-Step Durable Static-Evidence Freeze Barrier:
+  1. Terminal Record Invariant: Every planned static tool step has an execution record.
+  2. Bounded Artifact Collection: All files safely collected within size boundaries.
+  3. Integrity Verification: SHA-256 manifests verified against expected digests.
+  4. Atomic Persistence: Executions, evidence items, findings, and failures persisted in a single
+     SQLite transaction (BEGIN IMMEDIATE ... COMMIT). Rollback guaranteed on any failure.
+  5. Immutable Freeze: static_evidence_frozen flag committed to the AnalysisJob record.
+- Terminal Status Normalization:
+  * 0 -> COMPLETED (CLEAN if 0 findings, FINDINGS if > 0 findings).
+  * 1 -> COMPLETED (FINDINGS if parsed, or INCONCLUSIVE failure if 0 findings).
+  * 124 -> TIMED_OUT (AnalysisOutcome.INCONCLUSIVE, ToolFailureEpistemicStatus.INCONCLUSIVE).
+  * Non-zero abnormal (>1, e.g. 2, 127, 137) -> CRASHED (AnalysisOutcome.INCONCLUSIVE,
+    ToolFailureEpistemicStatus.TOOL_FAILURE).
+  * UNAVAILABLE -> UNAVAILABLE (AnalysisOutcome.INCONCLUSIVE, ToolFailureEpistemicStatus.INCONCLUSIVE).
+- Fail-Closed Safety:
+  * Any freeze barrier failure leaves static_evidence_frozen=False, immediately blocking
+    subsequent test execution.
+  * Worker cleanup is unconditionally guaranteed via shielded task management.
+
+2. ARTIFACT & DELIVERABLE CHECKSUMS (SHA-256)
+--------------------------------------------------------------------------------
+683bf1422c344913c1cab2ac7a6e196d4a22b3ce0f64b77def8dbe284c166e9f  D6_5_audit.zip
+2e2498061755d55561177e2dbb356c4910fe8f4158d926c5a9e048f99e571337  repomind/pipeline/static_executor.py
+c5f4dc87602f6f3220bf8e194bb98101f5695feef41e79fca6f2b695802ab528  repomind/sandbox/executor.py
+ce49cc32101e90dce4c2b79fff2f5b1eeea8d6ecb3098639dcaf40f7ec1aed3a  repomind/memory/store.py
+85e235b55f7e2dbb4b7b73927bb3f695e443948b60d3b2b8a6df49e2498d9b92  repomind/pipeline/orchestrator.py
+fe7c625e9e4cf57521a771cf5817d2bbbbc4092de415770e564819ad7e3df194  tests/test_d6_5_static_analysis.py
+
+3. MODIFIED & CREATED FILES
+--------------------------------------------------------------------------------
+- repomind/pipeline/static_executor.py (CREATED)
+  * Implements `StaticPhaseExecutor` satisfying `StaticExecutorProtocol`.
+  * Implements hardened mypy ini writer, path validation, result parsers, artifact collector,
+    and the 5-step freeze barrier.
+- repomind/sandbox/executor.py (UPDATED)
+  * Decoupled circular imports; cleanly re-exports `StaticPhaseExecutor` lazily via __getattr__.
+- repomind/memory/store.py (UPDATED)
+  * Implemented `save_static_execution_batch(...)` with atomic IMMEDIATE SQLite transaction.
+  * Implemented query methods `list_tool_executions`, `list_pipeline_evidence_items`,
+    `list_findings` (with pipeline_evidence_items join for tool_id), and `list_tool_failures`.
+  * Implemented `insert_analysis_job_direct` for deterministic test setup.
+- repomind/pipeline/orchestrator.py (UPDATED)
+  * Passes `cancellation_token` to `execute_static_and_freeze` for responsive cancellation checks.
+- tests/test_d6_5_static_analysis.py (CREATED)
+  * 20 exhaustive offline verification scenarios covering all required test cases.
+
+4. 20 MANDATORY VERIFICATION SCENARIOS
+--------------------------------------------------------------------------------
+[PASSED] Scenario 01: Successful Ruff, Bandit, Mypy execution
+  - Input: Clean repo with F401 unused import and B105 hardcoded password.
+  - Verifications:
+    * Hardened mypy config written to /tmp/.repomind-mypy.ini without plugins.
+    * Freeze succeeded: 3 steps recorded, 2 findings, 0 failures.
+    * 3 ToolExecution records (FINDINGS, FINDINGS, CLEAN) in SQLite.
+    * 2 Finding records (epistemic_status=CONFIRMED_FINDING).
+
+[PASSED] Scenario 02: Partial tool failure with freeze success
+  - Input: Bandit exits with code 2 (fatal crash). Ruff and Mypy succeed.
+  - Verifications:
+    * Freeze succeeded (partial execution allowed).
+    * 3 ToolExecution records persisted.
+    * 1 ToolFailure record with epistemic_status=TOOL_FAILURE, execution_status=CRASHED, counts_as_clean=False.
+
+[PASSED] Scenario 03: Mypy unavailable due to unsafe configuration
+  - Input: Plan marks mypy as UNAVAILABLE due to repository plugins.
+  - Verifications:
+    * 0 commands executed on worker for mypy.
+    * Hardened config not written.
+    * 1 ToolExecution with execution_status=UNAVAILABLE, exit_code=None.
+    * 1 ToolFailure with epistemic_status=INCONCLUSIVE, failure_reason="INCONCLUSIVE_UNSAFE_CONFIGURATION".
+
+[PASSED] Scenario 04: Missing tool binary in worker
+  - Input: Ruff binary missing, worker returns exit code 127 ("command not found").
+  - Verifications:
+    * ExecutionStatus.CRASHED, epistemic_status=TOOL_FAILURE recorded.
+    * Freeze succeeds with failure recorded.
+
+[PASSED] Scenario 05: Command timeout (exit code 124)
+  - Input: Tool exceeds timeout ceiling, runner returns exit code 124.
+  - Verifications:
+    * ExecutionStatus.TIMED_OUT, exit_code=124.
+    * ToolFailure with epistemic_status=INCONCLUSIVE, counts_as_clean=False.
+
+[PASSED] Scenario 06: Tool crash (exit code 137 / OOM)
+  - Input: Bandit killed by OOM (exit code 137).
+  - Verifications:
+    * ExecutionStatus.CRASHED, epistemic_status=TOOL_FAILURE recorded.
+
+[PASSED] Scenario 07: Corrupted / malformed JSON output
+  - Input: Result file contains invalid JSON text.
+  - Verifications:
+    * PARSE_ERROR captured; execution_status=COMPLETED, outcome=INCONCLUSIVE.
+    * Epistemic status=INCONCLUSIVE recorded in tool_failures.
+
+[PASSED] Scenario 08: Missing terminal execution record blocks freeze
+  - Input: Execution output missing one of the planned steps.
+  - Verifications:
+    * Freeze barrier fails (freeze_succeeded=False).
+    * Failure reason identifies missing terminal record.
+    * Database records remain intact without false freeze.
+
+[PASSED] Scenario 09: Bounded output overflow truncation
+  - Input: Output file size exceeds max_result_json_bytes limit.
+  - Verifications:
+    * File is safely truncated at limit boundary.
+    * stdout_truncated / stderr_truncated flags recorded.
+    * Result marked INCONCLUSIVE due to truncation.
+
+[PASSED] Scenario 10: Artifact path traversal rejected
+  - Input: Step specifies result_file="../../etc/passwd".
+  - Verifications:
+    * Traversal detected before file collection.
+    * Step immediately marked CRASHED/TOOL_FAILURE.
+    * Freeze barrier returns freeze_succeeded=False.
+
+[PASSED] Scenario 11: Artifact SHA mismatch detected
+  - Input: Expected SHA provided that differs from collected artifact hash.
+  - Verifications:
+    * SHA mismatch flagged.
+    * Freeze barrier fails with SHA mismatch reason.
+
+[PASSED] Scenario 12: SQLite transaction rollback on persistence failure
+  - Input: Database error injected during batch commit.
+  - Verifications:
+    * Entire static execution batch rolled back atomically.
+    * Zero partial executions or orphaned findings left in database.
+
+[PASSED] Scenario 13: Freeze barrier failure blocks subsequent test execution
+  - Input: Traversal result file causes freeze barrier failure in orchestrator.
+  - Verifications:
+    * Pipeline transitions to FAILED.
+    * Test executor is NOT invoked.
+    * static_evidence_frozen remains False in DB.
+
+[PASSED] Scenario 14: Freeze success sets static_evidence_frozen=True
+  - Input: Clean static phase execution through orchestrator.
+  - Verifications:
+    * Pipeline completes successfully.
+    * static_evidence_frozen is True in SQLite AnalysisJob record.
+
+[PASSED] Scenario 15: Worker cleanup failure forces job to FAILED
+  - Input: Static phase succeeds, but worker cleanup fails to confirm destruction.
+  - Verifications:
+    * Job terminal status is FAILED with error_code="CLEANUP_NOT_CONFIRMED".
+    * worker_destroyed is False.
+
+[PASSED] Scenario 16: Policy verification failure aborts before transfer
+  - Input: Provisioner returns policy_config_verified=False.
+  - Verifications:
+    * Pipeline aborts immediately; workspace transfer NOT called.
+    * Worker is cleaned up; job status is FAILED.
+
+[PASSED] Scenario 17: Resource limit denial aborts execution
+  - Input: SandboxLimits configured with excessive RAM (2048 MB > 1024 MB ceiling).
+  - Verifications:
+    * PreExecutionSafetyGate rejects limits.
+    * Job transitions to FAILED with error_code="SAFETY_GATE_DENIED".
+
+[PASSED] Scenario 18: Cancellation during execution triggers cleanup
+  - Input: CancellationToken cancelled prior to / during execution.
+  - Verifications:
+    * Execution halts cooperatively.
+    * Worker cleanup is executed.
+    * Job transitions to CANCELLED.
+
+[PASSED] Scenario 19: allow_tests=False omits pytest execution
+  - Input: Job configured with allow_tests=False.
+  - Verifications:
+    * Static phase executes normally.
+    * Test phase executor is NOT called.
+
+[PASSED] Scenario 20: StaticPhaseExecutor NEVER runs test steps even if allow_tests=True
+  - Input: Plan containing pytest test step passed to StaticPhaseExecutor.
+  - Verifications:
+    * Static executor runs 0 commands for test steps.
+    * Pytest is strictly ignored during static phase.
+
+5. VERIFICATION SUITE TEST EXECUTION RESULTS
+--------------------------------------------------------------------------------
+1) Stage D6.5 Test Suite:
+   Command: python -m pytest tests/test_d6_5_static_analysis.py -v
+   Result: 20 passed in 3.86s (Exit code: 0)
+
+2) Regression Test Suite (D6.2 + D6.3 + D6.4 + D6.5):
+   Command: python -m pytest tests/test_d6_2_state_and_orchestrator.py tests/test_d6_3_snapshot_and_discovery.py tests/test_d6_4_analysis_planner.py tests/test_d6_5_static_analysis.py -v
+   Result: 137 passed in 12.65s (Exit code: 0)
+
+3) Full Project Test Suite:
+   Command: python -m pytest -q
+   Result: 276 passed in 18.19s (Exit code: 0)
+
+4) Audit ZIP Reproducibility Verification:
+   Command: Unpack D6_5_audit.zip into temp directory and run pytest
+   Result: 20 passed in 3.38s (Exit code: 0)
+
+5) Linter & Code Quality:
+   Command: python -m ruff check repomind/pipeline/static_executor.py repomind/sandbox/executor.py repomind/memory/store.py repomind/pipeline/orchestrator.py tests/test_d6_5_static_analysis.py
+   Result: All checks passed! (Exit code: 0)
+
+================================================================================
+END OF REPORT — STAGE D6.5 IS AUDIT-READY
+================================================================================

@@ -1,0 +1,145 @@
+================================================================================
+RepoMind AI — Stage D6.5.6: Atomic Artifact Publication & Report Integrity — Final Report
+================================================================================
+STATUS: READY FOR INDEPENDENT AUDIT
+DATE: 2026-11-29
+INTERPRETER: Python 3.11.15 (D:\Work\Vibe Code\CS2\.venv\Scripts\python.exe)
+
+1. REMEDIATED AUDIT DEFECTS
+--------------------------------------------------------------------------------
+- HIGH-09: Hardlink Publication Consistency & Unlink Failure Handling
+  * Defect: In D6.5.5 POSIX fallback (`os.link(src, dst)` + `os.unlink(src)`),
+    if `os.link(src, dst)` succeeded in creating `dst`, but `os.unlink(src)` failed
+    (e.g. `PermissionError`), `_posix_no_replace_publish` raised an exception.
+    Consequently, `dst` was already published on disk, but the outer `_atomic_write_artifact`
+    treated the publication as failed, left `dst` unrecorded in `created_tracker`,
+    and caller rollback unlinked `src`, leaving `dst` as an untracked phantom orphan.
+  * Solution:
+    1. Publication Semantics: Once `os.link(src, dst)` succeeds without exception,
+       atomic publication of `dst` is finalized.
+    2. Cleanup Warning: Failure of subsequent `os.unlink(src)` is handled as a
+       cleanup warning (`PUBLISH_CLEANUP_WARNING`) rather than a publication failure.
+       `_posix_no_replace_publish` does NOT raise an error when `os.link` succeeded.
+    3. Artifact Registration: Because publication succeeded, `_atomic_write_artifact`
+       registers `target_path` in `created_tracker`, writes metadata sidecars, and
+       records the artifact in `ToolExecution` and SQLite.
+    4. Pending Cleanup Tracker: If unlinking temporary `src` fails, `src` is tracked
+       in `pending_cleanup_files` for subsequent idempotent retry via `retry_cleanup_pending()`
+       or `retry_cleanup_file()`.
+    5. Safe Rollback Policy (`safe_rollback_artifacts`): Implemented `preserve_published`
+       flag in `_rollback_created_artifacts` and `safe_rollback_artifacts`. If an error
+       occurs after publication, rollback only removes uncommitted temporary files (`.tmp_*`),
+       preserving published artifacts (`dst`) and their sidecars on disk so sufficient
+       information is retained for reconciliation without silently lost artifacts.
+    6. Verified with comprehensive unit, fault-injection, and concurrency tests:
+       - `test_high09_hardlink_succeeds_unlink_fails_publication_succeeds_and_registers`:
+         `os.link` succeeds and `os.unlink` raises `PermissionError`. Verifies `dst` is
+         published, content matches, operation succeeds without raising, `src` is tracked
+         in pending cleanup, warning is recorded, and `target_path` is registered in tracker.
+       - `test_high09_existing_destination_preservation`: Pre-existing `dst` is preserved
+         when `os.link` encounters `FileExistsError`. Neither `dst` nor `src` is lost.
+       - `test_high09_concurrent_publication`: Two threads race to publish different contents
+         to the same `dst`. Exactly one succeeds; the second receives `FileExistsError`.
+         Destination matches winner content; neither thread deletes the other's file.
+       - `test_high09_cleanup_retry_idempotent`: Retrying cleanup of `.tmp_*` files is
+         idempotent, safe, and strictly refuses to delete non-temporary files.
+       - `test_high09_rollback_after_publication_preserves_dst_for_reconciliation`:
+         Rollback after publication with `preserve_published=True` preserves `dst` and
+         sidecar, unlinking only temporary files.
+       - `test_high09_fault_injection_hardlink_and_unlink`: Exhaustive testing of `EEXIST`,
+         `EPERM`, `EXDEV`, `ENOSPC`, `FileNotFoundError`, and `PermissionError`.
+
+- MEDIUM-08: Cleanup and Reconciliation Consistency
+  * Solution:
+    1. Verified that published `dst` is never treated as an orphan by `ArtifactReconciler`
+       even if temporary `src` unlinking failed. `dst` is registered in SQLite
+       `tool_executions.artifact_path` and protected by Rule 1 (`committed_normalized_paths`).
+    2. Leftover temporary files (`.tmp_*`) have a recognizable lifecycle: protected during
+       active job execution (Rule 2) and grace period (Rule 3), then safely pruned as
+       orphans once stale without touching published artifacts.
+    3. Idempotent cleanup retry via `retry_cleanup_pending()`.
+    4. Reconciler fail-closed behavior verified: zero deletions if SQLite active-job or
+       committed-record queries fail.
+    5. Tested in `test_medium08_reconciler_published_dst_not_orphan_when_temp_unlink_failed`.
+
+- MEDIUM-09: Integrity of Final Report and Manifest Generation
+  * Defect: In D6.5.5, the report attempted to include its own SHA-256 digest within itself,
+    creating a self-referential paradox that resulted in checksum mismatch.
+  * Solution:
+    1. Segregated internal deliverables reporting from the standalone master manifest.
+    2. The final report documents the calculated SHA-256 and sizes of all code, tests, docs,
+       and the archive `D6_5_6_audit.zip`.
+    3. Master checksum verification is recorded in `D6_5_6_manifest.sha256`, which contains
+       the digests of all deliverables including `D6_5_6_audit.zip` and `D6_5_6_final_report.txt`.
+    4. Verified archive CRC via `zipfile.testzip()`.
+    5. Validated that all checksums in manifest match disk content identically.
+
+2. CRYPTOGRAPHIC CHECKSUMS (SHA-256)
+--------------------------------------------------------------------------------
+45fb798cac6d6095b81c437bf9c7fac68c9945ec4158a7d8c276ecd775463843  D6_5_6_audit.zip (208,080 bytes)
+c313beb512045c657566125c1eb7eac5cf06e6a39f8c7e0517f36ce86e63e8b6  docs/STAGE_D6_5_6_HARDLINK_CONSISTENCY.md (3,486 bytes)
+57004ece91b2e0ad526db35a45ebd1ed86db260c04dbc4d2e5773f06057fb811  repomind/pipeline/static_executor.py (75,801 bytes)
+0fcb334cea4721dd708d568ae6868cd17179ffaf4a3ec0b716d5a7dfe1b82c01  repomind/pipeline/__init__.py (2,740 bytes)
+5e5159279c7fe0f72980918dae2a4e75afebd6cd16b4cbcbc26cf9043ac578d2  repomind/pipeline/artifact_reconciler.py (8,685 bytes)
+37b12fbbf336ef1b896e5bacc27f133b04497cd7af032bc0440d4ccf75ea433d  repomind/memory/store.py (76,071 bytes)
+85e235b55f7e2dbb4b7b73927bb3f695e443948b60d3b2b8a6df49e2498d9b92  repomind/pipeline/orchestrator.py (27,847 bytes)
+c5f4dc87602f6f3220bf8e194bb98101f5695feef41e79fca6f2b695802ab528  repomind/sandbox/executor.py (11,193 bytes)
+6f8756930017946a441fe0503253ccc4bc37fdb0b61091418e20bd853e7ceb80  tests/test_d6_5_static_analysis.py (135,831 bytes)
+
+Note: The SHA-256 digest and size of this report (D6_5_6_final_report.txt) are recorded
+in D6_5_6_manifest.sha256 to ensure non-self-referential cryptographic integrity.
+
+3. ARCHIVE CONTENTS (D6_5_6_audit.zip — 59 files)
+--------------------------------------------------------------------------------
+- pyproject.toml
+- docs/STAGE_D6_5_6_HARDLINK_CONSISTENCY.md
+- tests/test_d6_2_models_and_config.py
+- tests/test_d6_2_sqlite_idempotency.py
+- tests/test_d6_2_state_and_orchestrator.py
+- tests/test_d6_3_snapshot_and_discovery.py
+- tests/test_d6_4_analysis_planner.py
+- tests/test_d6_5_static_analysis.py
+- repomind/ (all 51 Python source files)
+
+4. TEST VERIFICATION RESULTS
+--------------------------------------------------------------------------------
+A. Target D6.5 Test Suite:
+   Command: python -m pytest tests/test_d6_5_static_analysis.py -q
+   Result: 87 passed in 9.84s
+
+B. Unpacked D6_5_6_audit.zip Verification in Clean Temporary Directory:
+   Command: python -m pytest tests/test_d6_5_static_analysis.py -q (in tempdir)
+   Result: 87 passed in 10.12s
+
+C. Regression Suite (D6.2, D6.3, D6.4, D6.5) from Unpacked Archive:
+   Command: python -m pytest tests/test_d6_2_models_and_config.py tests/test_d6_2_sqlite_idempotency.py tests/test_d6_2_state_and_orchestrator.py tests/test_d6_3_snapshot_and_discovery.py tests/test_d6_4_analysis_planner.py tests/test_d6_5_static_analysis.py -q
+   Result: 234 passed in 19.12s
+
+D. Workspace Full Regression Suite:
+   Command: python -m pytest -q
+   Result: 343 passed in 23.82s
+
+E. Code Quality & Formatting:
+   Command: python -m ruff check repomind/pipeline/static_executor.py repomind/pipeline/artifact_reconciler.py repomind/memory/store.py repomind/pipeline/__init__.py tests/test_d6_5_static_analysis.py
+   Result: All checks passed!
+
+F. ZIP CRC Verification:
+   Command: zipfile.ZipFile.testzip()
+   Result: PASSED (None returned, 0 CRC errors)
+
+5. KNOWN CONSTRAINTS & LIMITATIONS
+--------------------------------------------------------------------------------
+- Native Linux `renameat2(..., RENAME_NOREPLACE)` syscall requires Linux kernel 3.15+ and glibc 2.28+.
+  On kernels or filesystems where `renameat2` returns ENOSYS, EINVAL, or EOPNOTSUPP, the POSIX
+  fallback uses `os.link(src, dst)` with strict atomic destination collision protection.
+- Hardlinks require source and destination to reside on the same filesystem (EXDEV boundary).
+  If hardlink publication fails with EXDEV, safe publication fails closed with
+  ATOMIC_PUBLISH_UNSUPPORTED. Cross-device publication is deliberately disallowed.
+- Strict offline mode: zero live Sprites created, zero network requests executed, zero git commits.
+
+================================================================================
+CONCLUSION: Stage D6.5.6 successfully resolves HIGH-09, MEDIUM-08, and MEDIUM-09.
+All 87 static analysis tests and all 343 workspace tests pass cleanly in strict
+offline mode with zero live Sprites, atomic publication consistency, and
+verified report/manifest integrity.
+================================================================================

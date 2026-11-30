@@ -11,6 +11,7 @@ import pytest
 from cs2_agent.memory.store import MemoryStore as CS2MemoryStore
 from repomind.connectors.gemini import GeminiConnectorClient
 from repomind.connectors.github import RepoMetadata
+from repomind.core.config import settings
 from repomind.discovery import (
     ArchitectureDetector,
     DependencyDetector,
@@ -202,7 +203,10 @@ def test_memory_store_coexists_with_cs2_agent_tables(tmp_path: Path):
 
 
 @pytest.mark.asyncio
-async def test_discovery_engine_end_to_end_with_mocked_function_calling(tmp_path: Path):
+async def test_discovery_engine_end_to_end_with_mocked_function_calling(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setattr(settings, "sprites_gemini_connector_id", "synthetic-test-connector")
     # Mock GitHub Connector
     mock_gh = MagicMock()
     mock_gh.get_repo_metadata = AsyncMock(
@@ -252,7 +256,8 @@ async def test_discovery_engine_end_to_end_with_mocked_function_calling(tmp_path
                         {"thoughtSignature": "sig-1"},
                         {"functionCall": {"name": "list_directory_files", "args": {"directory": "src"}}},
                     ],
-                }
+                },
+                "finishReason": "STOP",
             }]
         },
         {
@@ -268,7 +273,8 @@ async def test_discovery_engine_end_to_end_with_mocked_function_calling(tmp_path
                             "notes": "Verified Hono entry point.",
                         }}},
                     ],
-                }
+                },
+                "finishReason": "STOP",
             }]
         },
         {
@@ -276,7 +282,8 @@ async def test_discovery_engine_end_to_end_with_mocked_function_calling(tmp_path
                 "content": {
                     "role": "model",
                     "parts": [{"text": "- TypeScript HTTP service built on Hono and tested with Vitest.\n- Primary entry point is `src/index.ts`."}],
-                }
+                },
+                "finishReason": "STOP",
             }]
         },
     ]

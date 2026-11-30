@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path, PurePosixPath
+import re
 from typing import Any
 
 from repomind.connectors.gateway import SpritesGatewayError
@@ -20,6 +21,7 @@ from repomind.memory.store import MemoryStore
 from repomind.tools.manager import ToolManager
 
 logger = get_logger("discovery.engine")
+_DISCOVERY_COMMIT_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 
 DISCOVERY_SYSTEM_INSTRUCTION = """You are RepoMind AI's Project Discovery Engine.
 You are inspecting a software repository strictly READ-ONLY through GitHub Connector tools.
@@ -155,18 +157,32 @@ class ProjectDiscoveryEngine:
         reports_dir: str = "reports",
         include_tool_plan: bool = True,
         analysis_task: str = "full_audit",
+        commit_sha: str | None = None,
     ) -> ProjectDiscoveryResult:
         """
         Discover repository technologies, dependencies, CI/CD, entry points, and architecture.
 
         Executes zero third-party code; reads metadata/tree/manifests selectively via GitHub Connector
-        and verifies key paths autonomously with Gemini Function Calling.
+        (or a sanitized snapshot adapter) and verifies key paths autonomously with Gemini Function Calling.
+        When commit_sha is supplied, pins execution strictly to that immutable 40-hex commit.
         """
-        logger.info("discovery_started", repo=repo, branch=branch or "default", use_ai=use_ai)
+        if commit_sha is not None and not _DISCOVERY_COMMIT_SHA_RE.match(commit_sha):
+            raise ValueError(f"commit_sha must be immutable 40-hex SHA, got: {commit_sha!r}")
+
+        logger.info(
+            "discovery_started",
+            repo=repo,
+            branch=commit_sha or branch or "default",
+            use_ai=use_ai,
+        )
 
         repo_meta = await self.github.get_repo_metadata(repo)
-        target_ref = branch or repo_meta.default_branch
+        target_ref = commit_sha or branch or repo_meta.default_branch
         resolved_ref, blob_items, truncated = await self.github.get_repo_tree(repo, ref=target_ref)
+        if commit_sha is not None and resolved_ref != commit_sha:
+            raise ValueError(
+                f"Discovery tree ref mismatch: expected commit {commit_sha!r}, got {resolved_ref!r}"
+            )
         file_paths = [str(item["path"]) for item in blob_items if item.get("path")]
 
         # 1. Deterministic Language Detection
@@ -270,6 +286,7 @@ class ProjectDiscoveryEngine:
             inspected_files_during_ai=inspected_files_during_ai,
             tool_calls_log=tool_calls_log,
             model_used=model_used,
+            commit_sha=commit_sha,
         )
 
         if include_tool_plan:

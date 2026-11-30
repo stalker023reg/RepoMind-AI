@@ -2,14 +2,28 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+import re
 from typing import Any
 
-from repomind.connectors.gateway import SpritesGatewayClient
+from repomind.connectors.gateway import SpritesGatewayClient, SpritesGatewayError
 from repomind.core.config import settings
 from repomind.core.logging import get_logger
 
 logger = get_logger("github_connector")
+_COMMIT_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+
+
+@dataclass(frozen=True)
+class TarballDownloadResult:
+    """Verified repository tarball download bound to an immutable commit SHA."""
+
+    repo: str
+    commit_sha: str
+    verified_commit_sha: str
+    raw_bytes: bytes
+    source_url: str
+    headers: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass
@@ -122,3 +136,114 @@ class GitHubConnectorClient:
         url = f"{self.base_url}/repos/{repo}/commits"
         resp = await self.client.get(url, params={"per_page": per_page})
         return resp.json()
+
+    async def resolve_commit_sha(self, repo: str, requested_ref: str | None = None) -> str:
+        """Resolve a branch/tag/SHA ref into an immutable lowercase 40-hex commit SHA."""
+        ref = requested_ref
+        if not ref:
+            meta = await self.get_repo_metadata(repo)
+            ref = meta.default_branch
+        if not ref or any(ch.isspace() for ch in ref) or "\x00" in ref:
+            raise ValueError(f"Invalid git ref: {ref!r}")
+
+        url = f"{self.base_url}/repos/{repo}/commits/{ref}"
+        resp = await self.client.get(url)
+        data = resp.json()
+        sha = str(data.get("sha") or "") if isinstance(data, dict) else ""
+        if not _COMMIT_SHA_RE.match(sha):
+            raise ValueError(
+                f"GitHub gateway did not return a valid 40-hex commit SHA for {repo}@{ref!r}: {sha!r}"
+            )
+        return sha
+
+    async def verify_commit_sha(self, repo: str, commit_sha: str) -> str:
+        """Confirm that commit_sha is an immutable 40-hex SHA resolving cleanly on the repo."""
+        if not _COMMIT_SHA_RE.match(commit_sha):
+            raise ValueError(
+                f"Immutable 40-hex commit_sha required (never mutable ref/HEAD): {commit_sha!r}"
+            )
+        url = f"{self.base_url}/repos/{repo}/commits/{commit_sha}"
+        resp = await self.client.get(url)
+        data = resp.json()
+        returned_sha = str(data.get("sha") or "") if isinstance(data, dict) else ""
+        if returned_sha != commit_sha:
+            raise ValueError(
+                f"Commit SHA mismatch for {repo}: expected {commit_sha!r}, got {returned_sha!r}"
+            )
+        return returned_sha
+
+    async def download_tarball(
+        self,
+        repo: str,
+        commit_sha: str,
+        *,
+        max_bytes: int = 10 * 1024 * 1024,
+        verify_commit: bool = True,
+    ) -> TarballDownloadResult:
+        """
+        Download tarball strictly pinned to an immutable 40-hex commit_sha.
+
+        Never falls back to HEAD or a branch ref; verifies commit identity first when enabled
+        and enforces compressed size ceiling <= max_bytes.
+        """
+        if not _COMMIT_SHA_RE.match(commit_sha):
+            raise ValueError(
+                f"download_tarball requires immutable 40-hex commit_sha, got: {commit_sha!r}"
+            )
+        if max_bytes <= 0:
+            raise ValueError("max_bytes must be positive")
+
+        verified_sha = (
+            await self.verify_commit_sha(repo, commit_sha) if verify_commit else commit_sha
+        )
+        if verified_sha != commit_sha:
+            raise ValueError(
+                f"Verified commit SHA {verified_sha!r} != requested {commit_sha!r}"
+            )
+
+        url = f"{self.base_url}/repos/{repo}/tarball/{commit_sha}"
+        has_custom_get_bytes = isinstance(self.client, SpritesGatewayClient) or (
+            "get_bytes" in type(self.client).__dict__
+            or "get_bytes" in getattr(self.client, "__dict__", {})
+        )
+        if has_custom_get_bytes:
+            raw_bytes, headers = await self.client.get_bytes(url, max_bytes=max_bytes)
+        else:
+            resp = await self.client.get(url)
+            headers = {
+                str(k).lower(): str(v)
+                for k, v in (getattr(resp, "headers", None) or {}).items()
+            }
+            content_len = headers.get("content-length")
+            if content_len is not None:
+                try:
+                    advertised = int(content_len)
+                except ValueError:
+                    advertised = -1
+                if advertised > max_bytes:
+                    raise SpritesGatewayError(
+                        f"Tarball Content-Length {advertised} exceeds max_bytes {max_bytes}",
+                        status_code=413,
+                    )
+            raw_bytes = bytes(getattr(resp, "content", b"") or b"")
+
+        if len(raw_bytes) > max_bytes:
+            raise SpritesGatewayError(
+                f"Downloaded tarball size {len(raw_bytes)} exceeds max_bytes {max_bytes}",
+                status_code=413,
+            )
+
+        header_sha = headers.get("x-github-commit")
+        if header_sha is not None and header_sha != commit_sha:
+            raise ValueError(
+                f"Tarball response commit header mismatch: {header_sha!r} != {commit_sha!r}"
+            )
+
+        return TarballDownloadResult(
+            repo=repo,
+            commit_sha=commit_sha,
+            verified_commit_sha=verified_sha,
+            raw_bytes=raw_bytes,
+            source_url=url,
+            headers=headers,
+        )

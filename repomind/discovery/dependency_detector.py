@@ -103,8 +103,10 @@ class DependencyDetector:
         meta: dict[str, Any] = {}
         try:
             data = tomllib.loads(content)
-        except Exception:
-            return deps, entries, meta
+        except tomllib.TOMLDecodeError:
+            return deps, entries, {"pyproject_parse_error": "invalid_toml"}
+        if not isinstance(data, dict):
+            return deps, entries, {"pyproject_parse_error": "invalid_shape"}
 
         project = data.get("project", {})
         if isinstance(project, dict):
@@ -167,8 +169,10 @@ class DependencyDetector:
         meta: dict[str, Any] = {}
         try:
             data = json.loads(content)
-        except Exception:
-            return deps, entries, meta
+        except json.JSONDecodeError:
+            return deps, entries, {"package_json_parse_error": "invalid_json"}
+        if not isinstance(data, dict):
+            return deps, entries, {"package_json_parse_error": "invalid_shape"}
 
         for grp_key, grp_label in (
             ("dependencies", "runtime"),
@@ -204,9 +208,11 @@ class DependencyDetector:
         stripped = re.sub(r"/\*.*?\*/", "", stripped, flags=re.DOTALL)
         try:
             data = json.loads(stripped)
-            return [], [], {"tsconfig": data.get("compilerOptions", {})}
-        except Exception:
-            return [], [], {"tsconfig_present": True}
+        except json.JSONDecodeError:
+            return [], [], {"tsconfig_present": True, "tsconfig_parse_error": "invalid_json"}
+        if not isinstance(data, dict):
+            return [], [], {"tsconfig_present": True, "tsconfig_parse_error": "invalid_shape"}
+        return [], [], {"tsconfig": data.get("compilerOptions", {})}
 
     @staticmethod
     def _parse_foundry_toml(
@@ -216,9 +222,13 @@ class DependencyDetector:
         meta: dict[str, Any] = {}
         try:
             data = tomllib.loads(content)
-            meta["foundry_profile"] = data.get("profile", {})
-        except Exception:
-            pass
+        except tomllib.TOMLDecodeError:
+            meta["foundry_profile_parse_error"] = "invalid_toml"
+        else:
+            if isinstance(data, dict):
+                meta["foundry_profile"] = data.get("profile", {})
+            else:
+                meta["foundry_profile_parse_error"] = "invalid_shape"
         return deps, [], meta
 
     @staticmethod
@@ -252,8 +262,10 @@ class DependencyDetector:
         meta: dict[str, Any] = {}
         try:
             data = tomllib.loads(content)
-        except Exception:
-            return deps, [], meta
+        except tomllib.TOMLDecodeError:
+            return deps, [], {"cargo_parse_error": "invalid_toml"}
+        if not isinstance(data, dict):
+            return deps, [], {"cargo_parse_error": "invalid_shape"}
         for grp_key, grp_label in (("dependencies", "runtime"), ("dev-dependencies", "dev")):
             block = data.get(grp_key, {})
             if isinstance(block, dict):

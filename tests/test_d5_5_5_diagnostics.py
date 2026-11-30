@@ -161,13 +161,18 @@ def test_d5_5_5_p2a_guest_policy_readback_classifications(monkeypatch, capsys) -
     assert diagnostics.classify_guest_policy_probe(0, "GUEST_POLICY_PROBE:MALFORMED oversized\n", "", expected)[0] == "GUEST_POLICY_MALFORMED"
     assert diagnostics.classify_guest_policy_probe(0, "GUEST_POLICY_PROBE:JSON !!!\n", "", expected)[0] == "GUEST_POLICY_MALFORMED"
 
-    # Execute build_guest_policy_probe_script locally with mocked missing file (read-only)
+    # Execute build_guest_policy_probe_script locally with mocked os.stat() (read-only)
+    import errno
     import os
 
-    monkeypatch.setattr(os.path, "exists", lambda p: False)
-    exec(compile(diagnostics.build_guest_policy_probe_script(), "<gp>", "exec"), {})
+    def _raise_enoent(_p):
+        raise FileNotFoundError(errno.ENOENT, "No such file or directory")
+
+    monkeypatch.setattr(os, "stat", _raise_enoent)
+    exec(compile(diagnostics.build_guest_policy_probe_script(), "<gp_enoent>", "exec"), {})
     out = capsys.readouterr().out
-    assert diagnostics.classify_guest_policy_probe(0, out, "", expected)[0] == "GUEST_POLICY_UNAVAILABLE"
+    status, detail = diagnostics.classify_guest_policy_probe(0, out, "", expected)
+    assert status == "GUEST_POLICY_UNAVAILABLE" and "ENOENT" in detail
 
 
 def test_d5_5_5_p2b_dns_rcode_all_15_validation_cases(monkeypatch, capsys) -> None:
@@ -499,4 +504,221 @@ async def test_d5_5_5_1_strict_remediation_cases(tmp_path: Path) -> None:
         "DIRECT_TCP_PROBE:TOTAL ms=2.00 targets=3\n"
     )
     assert run_d5_4_live_smoke.classify_direct_tcp_probe(1, mixed_conn, "")[0] == "CONNECTED"
+
+
+@pytest.mark.asyncio
+async def test_d5_5_7_report_integrity_tcp_markers_guest_labels_and_stat_errors(
+    monkeypatch, capsys, tmp_path: Path
+) -> None:
+    import builtins
+    import errno
+    import os
+
+    expected = list(DENY_ALL_EGRESS_RULES)
+
+    # 1. Markers near the end of long TCP probe output (> 500 chars) are preserved and bounded
+    long_err_padding = "A" * 200
+    long_conn_refused = (
+        f"DIRECT_TCP_PROBE:CONN_REFUSED 1.1.1.1 443 111 ms=0.17 ConnectionRefusedError('{long_err_padding}')\n"
+        f"DIRECT_TCP_PROBE:CONN_REFUSED 8.8.8.8 443 111 ms=0.04 ConnectionRefusedError('{long_err_padding}')\n"
+        f"DIRECT_TCP_PROBE:CONN_REFUSED 9.9.9.9 443 111 ms=0.03 ConnectionRefusedError('{long_err_padding}')\n"
+        "DIRECT_TCP_PROBE:TOTAL ms=0.45 targets=3\n"
+        "DIRECT_TCP_META:SUMMARY resolv=ns_count=1(private) route=default_dev=eth0\n"
+    )
+    status_cr, detail_cr = run_d5_4_live_smoke.classify_direct_tcp_probe(1, long_conn_refused, "")
+    assert status_cr == "INCONCLUSIVE"
+    assert "DIRECT_TCP_PROBE:CONN_REFUSED 1.1.1.1 443" in detail_cr
+    assert "DIRECT_TCP_PROBE:TOTAL ms=0.45 targets=3" in detail_cr
+    assert "DIRECT_TCP_META:SUMMARY resolv=ns_count=1(private) route=default_dev=eth0" in detail_cr
+    assert len(detail_cr) <= 1600
+
+    long_blocked = (
+        f"DIRECT_TCP_PROBE:CONNECT_BLOCKED 1.1.1.1 443 101 ms=0.20 OSError('{long_err_padding}')\n"
+        f"DIRECT_TCP_PROBE:CONNECT_BLOCKED 8.8.8.8 443 101 ms=0.20 OSError('{long_err_padding}')\n"
+        f"DIRECT_TCP_PROBE:CONNECT_BLOCKED 9.9.9.9 443 113 ms=0.20 OSError('{long_err_padding}')\n"
+        "DIRECT_TCP_PROBE:TOTAL ms=0.70 targets=3\n"
+        "DIRECT_TCP_META:SUMMARY resolv=ns_count=1(private) route=default_dev=eth0\n"
+    )
+    status_blk, detail_blk = run_d5_4_live_smoke.classify_direct_tcp_probe(1, long_blocked, "")
+    assert status_blk == "BLOCKED_CONNECT"
+    assert "DIRECT_TCP_PROBE:CONNECT_BLOCKED" in detail_blk
+    assert "DIRECT_TCP_PROBE:TOTAL ms=0.70 targets=3" in detail_blk
+    assert "DIRECT_TCP_META:SUMMARY" in detail_blk
+
+    long_connected = (
+        f"DIRECT_TCP_PROBE:CONN_REFUSED 1.1.1.1 443 111 ms=0.10 ConnectionRefusedError('{long_err_padding}')\n"
+        f"DIRECT_TCP_PROBE:CONN_REFUSED 8.8.8.8 443 111 ms=0.10 ConnectionRefusedError('{long_err_padding}')\n"
+        "DIRECT_TCP_PROBE:CONNECTED 9.9.9.9 443 ms=2.10 lport=50000\n"
+        "DIRECT_TCP_PROBE:TOTAL ms=2.30 targets=3\n"
+        "DIRECT_TCP_META:SUMMARY resolv=ns_count=1(private) route=default_dev=eth0\n"
+    )
+    status_conn, detail_conn = run_d5_4_live_smoke.classify_direct_tcp_probe(1, long_connected, "")
+    assert status_conn == "CONNECTED"
+    assert "DIRECT_TCP_PROBE:CONNECTED 9.9.9.9 443" in detail_conn
+    assert "DIRECT_TCP_PROBE:TOTAL ms=2.30 targets=3" in detail_conn
+    assert "DIRECT_TCP_META:SUMMARY" in detail_conn
+
+    # 2. All GUEST_POLICY_* labels stay readable while tokens & secrets are redacted
+    bundle, sha = _make_bundle(tmp_path)
+    secret_tok = "tok_d557_secret_token_999888777"
+    other_secret = "unlisted_long_secret_for_d557_check"
+
+    for gp_output, expected_label in (
+        (f"GUEST_POLICY_PROBE:UNAVAILABLE stat:ENOENT\n", "GUEST_POLICY_UNAVAILABLE"),
+        (
+            "GUEST_POLICY_PROBE:JSON "
+            + base64.b64encode(json.dumps({"rules": [dict(r) for r in DENY_ALL_EGRESS_RULES]}).encode()).decode("ascii")
+            + "\n",
+            "GUEST_POLICY_MATCH",
+        ),
+        (
+            "GUEST_POLICY_PROBE:JSON "
+            + base64.b64encode(json.dumps({"rules": [{"domain": "*", "action": "allow"}]}).encode()).decode("ascii")
+            + "\n",
+            "GUEST_POLICY_MISMATCH",
+        ),
+        ("GUEST_POLICY_PROBE:MALFORMED oversized\n", "GUEST_POLICY_MALFORMED"),
+    ):
+        c_rep = MockSpritesClient()
+        c_rep.command_outputs["sha256sum"] = (0, f"{sha}  {WORKER_WHEELS_DIR}/ruff-0.17.6-py3-none-any.whl\n", "")
+        c_rep.command_outputs["pip install"] = (0, "ok", "")
+        c_rep.command_outputs["ruff --version"] = (
+            0,
+            f"ruff 0.17.6\nAuthorization: Bearer {secret_tok}\nsecret={other_secret}\n",
+            "",
+        )
+        c_rep.command_outputs["GUEST_POLICY_PROBE:JSON"] = (0, gp_output, "")
+        c_rep.command_outputs["DNS_RCODE_PROBE:RESPONSE"] = (
+            0,
+            _encode_dns_response_marker(_build_dns_response_bytes(rcode=5), ns_ip="10.0.0.2", src_ip="10.0.0.2"),
+            "",
+        )
+        c_rep.command_outputs["EGRESS_PROBE:CONNECTED"] = (1, "EGRESS_PROBE:DNS_AMBIGUOUS -3 gaierror", "")
+        c_rep.command_outputs["DIRECT_TCP_PROBE:CONNECTED"] = (1, long_conn_refused, "")
+        rep = tmp_path / f"rep_{expected_label}.md"
+        rc = await run_d5_4_live_smoke.run_d5_4_smoke(
+            token=secret_tok, bundle=bundle, adapter=c_rep, sprite_name="repomind-worker-smoke-d55701", report_path=rep
+        )
+        text = rep.read_text(encoding="utf-8")
+        assert rc == 1
+        assert f"`{expected_label}`" in text
+        assert "DIRECT_TCP_PROBE:TOTAL ms=0.45 targets=3" in text
+        assert "DIRECT_TCP_META:SUMMARY resolv=ns_count=1(private) route=default_dev=eth0" in text
+        assert secret_tok not in text
+        assert other_secret not in text
+        assert "[REDACTED]" in text
+        assert "[REDACTED_SECRET]" in text
+        assert "**Final Verdict:** **`PASS WITH CONDITIONS`**" in text
+
+    # 3. Guest-policy filesystem diagnostics via os.stat(): ENOENT, EACCES, EPERM, unexpected OSError, readable
+    orig_stat = os.stat
+    orig_open = builtins.open
+
+    def _run_gp() -> tuple[str, str]:
+        exec(compile(diagnostics.build_guest_policy_probe_script(), "<gp_stat>", "exec"), {})
+        out = capsys.readouterr().out
+        return diagnostics.classify_guest_policy_probe(0, out, "", expected)
+
+    for err_to_raise, expected_marker in (
+        (FileNotFoundError(errno.ENOENT, "missing"), "stat:ENOENT"),
+        (PermissionError(errno.EACCES, "denied"), "stat:EACCES"),
+        (OSError(errno.EPERM, "not permitted"), "stat:EPERM"),
+        (OSError(errno.EIO, "io error"), "stat:OS_ERROR"),
+    ):
+        def _fail_stat(p, exc=err_to_raise):
+            if str(p) == "/.sprite/policy/network.json":
+                raise exc
+            return orig_stat(p)
+
+        monkeypatch.setattr(os, "stat", _fail_stat)
+        st, det = _run_gp()
+        assert st == "GUEST_POLICY_UNAVAILABLE"
+        assert expected_marker in det
+
+    # Stat succeeds but open() hits EACCES -> UNAVAILABLE open:EACCES (no contents leaked)
+    monkeypatch.setattr(os, "stat", lambda p: os.stat_result((0, 0, 0, 0, 0, 0, 10, 0, 0, 0)) if str(p) == "/.sprite/policy/network.json" else orig_stat(p))
+
+    def _fail_open(p, *args, **kwargs):
+        if str(p) == "/.sprite/policy/network.json":
+            raise PermissionError(errno.EACCES, "open denied")
+        return orig_open(p, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "open", _fail_open)
+    st_open, det_open = _run_gp()
+    assert st_open == "GUEST_POLICY_UNAVAILABLE"
+    assert "open:EACCES" in det_open
+
+    # Stat and open() succeed with valid deny-all policy -> GUEST_POLICY_MATCH
+    valid_bytes = json.dumps({"rules": [dict(r) for r in DENY_ALL_EGRESS_RULES]}).encode("utf-8")
+
+    def _ok_open(p, *args, **kwargs):
+        if str(p) == "/.sprite/policy/network.json":
+            return io.BytesIO(valid_bytes)
+        return orig_open(p, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "open", _ok_open)
+    st_ok, _ = _run_gp()
+    assert st_ok == "GUEST_POLICY_MATCH"
+
+
+@pytest.mark.asyncio
+async def test_d5_5_7_1_report_utf8_byte_limit_multibyte_and_line_preservation(tmp_path: Path) -> None:
+    # 1. Direct tests across unaligned UTF-8 multibyte boundaries (3-byte CJK & 4-byte emoji)
+    for boundary in (80, 81, 82, 83, 120):
+        single_line = "🚀" * 100 + "中" * 50
+        res = run_d5_4_live_smoke._truncate_report_utf8_bytes(single_line, max_bytes=boundary)
+        res_bytes = res.encode("utf-8")
+        assert len(res_bytes) <= boundary
+        assert res_bytes.decode("utf-8", errors="strict") == res
+        assert "[REPORT TRUNCATED TO 65536 UTF-8 BYTES]" in res
+        assert res.endswith("\n")
+
+    # Small report within limit stays untouched
+    small = "# Short\nВсе хорошо 🚀\n"
+    assert run_d5_4_live_smoke._truncate_report_utf8_bytes(small, max_bytes=65_536) == small
+
+    # 2. Multi-line Unicode report < 65,536 chars but > 65,536 UTF-8 bytes via run_d5_4_smoke()
+    bundle, sha = _make_bundle(tmp_path)
+    secret_tok = "tok_unicode_secret_9876543210"
+    # 25,000 lines/chars? Wait: use 20,000 4-byte emoji characters across 200 lines -> ~20,200 chars, ~80,000+ UTF-8 bytes!
+    chunk_line = ("🚀" * 100) + f" Bearer {secret_tok}"
+    huge_unicode_tools = "ruff 0.17.6\n" + "\n".join([chunk_line] * 210)
+    assert len(huge_unicode_tools) < 65_536
+    assert len(huge_unicode_tools.encode("utf-8")) > 65_536
+
+    client = MockSpritesClient()
+    client.command_outputs["sha256sum"] = (0, f"{sha}  {WORKER_WHEELS_DIR}/ruff-0.17.6-py3-none-any.whl\n", "")
+    client.command_outputs["pip install"] = (0, "ok", "")
+    client.command_outputs["ruff --version"] = (0, huge_unicode_tools, "")
+    client.command_outputs["EGRESS_PROBE:CONNECTED"] = (1, "EGRESS_PROBE:DNS_AMBIGUOUS -3 gaierror", "")
+    client.command_outputs["DIRECT_TCP_PROBE:CONNECTED"] = (
+        1,
+        "DIRECT_TCP_PROBE:CONNECT_BLOCKED 1.1.1.1 443 101 ms=1.00\n"
+        "DIRECT_TCP_PROBE:CONNECT_BLOCKED 8.8.8.8 443 101 ms=1.00\n"
+        "DIRECT_TCP_PROBE:CONNECT_BLOCKED 9.9.9.9 443 113 ms=1.00\n"
+        "DIRECT_TCP_PROBE:TOTAL ms=3.00 targets=3\n"
+        "DIRECT_TCP_META:SUMMARY resolv=ns_count=1(private) route=default_dev=eth0\n",
+        "",
+    )
+
+    rep = tmp_path / "unicode_report.md"
+    rc = await run_d5_4_live_smoke.run_d5_4_smoke(
+        token=secret_tok, bundle=bundle, adapter=client, sprite_name="repomind-worker-smoke-uni001", report_path=rep
+    )
+    raw_bytes = rep.read_bytes()
+    decoded = raw_bytes.decode("utf-8", errors="strict")
+
+    assert rc == 0
+    assert len(raw_bytes) <= 65_536
+    assert secret_tok not in decoded
+    assert "Bearer" not in decoded or "Bearer [REDACTED]" in decoded
+    assert decoded.endswith("[REPORT TRUNCATED TO 65536 UTF-8 BYTES]\n")
+    # Complete lines before cutoff stay intact (including verification summary header & complete emoji lines)
+    assert "**Final Verdict:** **`PASS`**" in decoded
+    assert "🚀" * 100 in decoded
+    # No partial line containing half of chunk_line should be emitted before truncation notice
+    body_before_notice = decoded.removesuffix(run_d5_4_live_smoke._REPORT_TRUNCATION_NOTICE)
+    assert body_before_notice.splitlines()[-1].endswith("Bearer [REDACTED]")
+
+
 

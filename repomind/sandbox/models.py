@@ -5,14 +5,20 @@ from __future__ import annotations
 import re
 from dataclasses import asdict, dataclass, field
 from enum import Enum
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from repomind.tools.models import ToolPlan
+if TYPE_CHECKING:
+    from repomind.tools.models import ToolPlan
 
 WORKER_NAME_PREFIX = "repomind-worker-"
 WORKER_NAME_PATTERN = re.compile(r"^repomind-worker-[a-z0-9][a-z0-9_-]{3,47}$")
 COMMIT_SHA_PATTERN = re.compile(r"^[0-9a-f]{40}$")
 REPO_NAME_PATTERN = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+
+# User-writable paths for uid=1001(sprite) (never relies on root or /opt)
+WORKER_WHEELS_DIR = "/home/sprite/.repomind-wheels"
+WORKER_TOOLS_VENV = "/home/sprite/.repomind-tools"
+WORKER_TOOLS_BIN = "/home/sprite/.repomind-tools/bin"
 
 DENY_ALL_EGRESS_RULES: tuple[dict[str, str], ...] = (
     {"domain": "*", "action": "deny"},
@@ -55,7 +61,13 @@ class SandboxLimits:
 
     max_concurrent_workers: int = 1
     job_timeout_seconds: int = 180
+    create_timeout_seconds: int = 20
+    policy_timeout_seconds: int = 15
+    transfer_timeout_seconds: int = 60
+    install_timeout_seconds: int = 60
+    verify_tools_timeout_seconds: int = 15
     per_tool_timeout_seconds: int = 60
+    cleanup_timeout_seconds: int = 15
     max_ram_mb: int = 1024
     max_compressed_bytes: int = 10 * 1024 * 1024
     max_extracted_bytes: int = 50 * 1024 * 1024

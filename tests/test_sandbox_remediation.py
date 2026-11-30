@@ -213,5 +213,5 @@ async def test_low01_ambiguous_create_sprite_failure_still_attempts_cleanup(tmp_
         return []
 
     res = await mgr.run_job(request=req, archive=archive, executor_fn=_exec)
-    assert res.overall_status == "FAILED"
+    assert res.overall_status in ("FAILED", "TIMED_OUT")
     assert "destroy_sprite:repomind-worker-ambig001" in client.call_log

@@ -35,23 +35,37 @@ _DNS_RCODE_NAMES: dict[int, str] = {
 
 
 def build_guest_policy_probe_script() -> str:
-    """Return a read-only Worker Python snippet that reads /.sprite/policy/network.json."""
+    """Return a read-only Worker Python snippet inspecting /.sprite/policy/network.json via os.stat()."""
     return (
-        "import base64, os\n"
+        "import base64, errno, os\n"
         "_P = '/.sprite/policy/network.json'\n"
         f"_CAP = {MAX_GUEST_POLICY_BYTES}\n"
-        "try:\n"
-        "    if not os.path.exists(_P):\n"
-        "        print('GUEST_POLICY_PROBE:UNAVAILABLE missing')\n"
+        "def _emit_os_err(stage, err):\n"
+        "    eno = getattr(err, 'errno', None)\n"
+        "    if eno == errno.ENOENT:\n"
+        "        print('GUEST_POLICY_PROBE:UNAVAILABLE', f'{stage}:ENOENT')\n"
+        "    elif eno == errno.EACCES:\n"
+        "        print('GUEST_POLICY_PROBE:UNAVAILABLE', f'{stage}:EACCES')\n"
+        "    elif eno == errno.EPERM:\n"
+        "        print('GUEST_POLICY_PROBE:UNAVAILABLE', f'{stage}:EPERM')\n"
         "    else:\n"
+        "        print('GUEST_POLICY_PROBE:UNAVAILABLE', f'{stage}:OS_ERROR', eno, type(err).__name__)\n"
+        "try:\n"
+        "    os.stat(_P)\n"
+        "except OSError as err:\n"
+        "    _emit_os_err('stat', err)\n"
+        "else:\n"
+        "    try:\n"
         "        with open(_P, 'rb') as f:\n"
         "            raw = f.read(_CAP + 1)\n"
         "        if len(raw) > _CAP:\n"
         "            print('GUEST_POLICY_PROBE:MALFORMED oversized')\n"
         "        else:\n"
         "            print('GUEST_POLICY_PROBE:JSON', base64.b64encode(raw).decode('ascii'))\n"
-        "except Exception as err:\n"
-        "    print('GUEST_POLICY_PROBE:UNAVAILABLE', repr(err))\n"
+        "    except OSError as err:\n"
+        "        _emit_os_err('open', err)\n"
+        "    except Exception as err:\n"
+        "        print('GUEST_POLICY_PROBE:UNAVAILABLE', type(err).__name__)\n"
     )
 
 
@@ -253,7 +267,8 @@ def decode_dns_name(packet: bytes, offset: int) -> tuple[str, int]:
         else:
             raise ValueError(f"Unsupported DNS label type bits: {tag_bits:#x}")
 
-    assert end_offset is not None
+    if end_offset is None:
+        raise ValueError("Compressed DNS name did not terminate")
     return ".".join(labels), end_offset
 
 
@@ -267,7 +282,7 @@ def parse_dns_response_packet(
 ) -> tuple[int, str]:
     """Strictly validate a UDP DNS response packet and return (rcode, summary)."""
     if not isinstance(packet, (bytes, bytearray)):
-        raise ValueError("DNS packet must be bytes")
+        raise TypeError("DNS packet must be bytes")
     pkt = bytes(packet)
     if len(pkt) < 12:
         raise ValueError(f"Truncated DNS header ({len(pkt)} bytes)")
